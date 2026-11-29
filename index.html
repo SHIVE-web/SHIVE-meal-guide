@@ -326,14 +326,14 @@
       <div class="welcome-card">
         <label>Welcome</label>
         <input id="nameInput" type="text" placeholder="Enter your name to start" autocomplete="off" maxlength="24" />
-        <input id="contactInput" type="text" placeholder="WhatsApp number (optional)" autocomplete="off" maxlength="30" />
+        <input id="contactInput" type="text" placeholder="Phone number (WhatsApp)" autocomplete="off" maxlength="30" />
         <input id="keyInput" type="text" placeholder="License key (from your purchase email)" autocomplete="off" hidden />
         <div id="werr" class="werr"></div>
         <div class="welcome-actions">
           <button class="btn btn-primary" id="startBtn">Start</button>
           <button class="btn btn-ghost" onclick="resetData()">Reset my data</button>
         </div>
-        <div class="welcome-foot"><div>Your saved dishes and shopping ticks stay on your own phone.</div><div id="trackNote">Your name and the dishes you open are sent to the guide’s owner to count users.</div></div>
+        <div class="welcome-foot"><div>Your saved dishes and shopping ticks stay on your own phone.</div><div id="trackNote">Your name, phone number and the dishes you open are sent to the guide’s owner (SHIVE) to count users and contact you.</div></div>
       </div>
     </div>
   </section>
@@ -764,9 +764,9 @@ var lang=S.get("mmg_lang","en"),T={ms:{},ta:{}};
 ["Welcome","Selamat datang","வரவேற்கிறோம்"],
 ["Enter your name to start. Your saved dishes and shopping ticks stay on your own phone.","Masukkan nama anda untuk bermula. Hidangan tersimpan dan tanda beli-belah kekal dalam telefon anda.","தொடங்க உங்கள் பெயரை உள்ளிடுங்கள். சேமித்த உணவுகளும் டிக் குறிகளும் உங்கள் தொலைபேசியிலேயே இருக்கும்."],
 ["Your name","Nama anda","உங்கள் பெயர்"],
-["WhatsApp number (optional)","Nombor WhatsApp (pilihan)","வாட்ஸ்அப் எண் (விருப்பம்)"],
+["Phone number (WhatsApp)","Nombor telefon (WhatsApp)","தொலைபேசி எண் (வாட்ஸ்அப்)"],
 ["License key (from your purchase email)","Kunci lesen (daripada e-mel pembelian anda)","உரிம விசை (உங்கள் வாங்கல் மின்னஞ்சலில் இருந்து)"],
-["Your name and the dishes you open are sent to the guide’s owner to count users.","Nama anda dan hidangan yang anda buka dihantar kepada pemilik panduan untuk mengira pengguna.","பயனர்களை எண்ண, உங்கள் பெயரும் நீங்கள் திறக்கும் உணவுகளும் வழிகாட்டியின் உரிமையாளருக்கு அனுப்பப்படும்."],
+["Your name, phone number and the dishes you open are sent to the guide’s owner (SHIVE) to count users and contact you.","Nama, nombor telefon dan hidangan yang anda buka dihantar kepada pemilik panduan (SHIVE) untuk mengira pengguna dan menghubungi anda.","உங்கள் பெயர், தொலைபேசி எண் மற்றும் நீங்கள் திறக்கும் உணவுகள் பயனர்களை எண்ணவும் உங்களைத் தொடர்பு கொள்ளவும் வழிகாட்டியின் உரிமையாளருக்கு (SHIVE) அனுப்பப்படும்."],
 ["Start","Mula","தொடங்கு"],["Reset my data","Set semula data saya","என் தரவை மீட்டமை"],
 ["Browse dishes","Lihat hidangan","உணவுகள்"],["What can I cook?","Apa boleh masak?","என்ன சமைக்கலாம்?"],["Weekly Plan","Pelan Mingguan","வாராந்திரத் திட்டம்"],
 ["Diet","Diet","உணவு முறை"],
@@ -1352,7 +1352,8 @@ function recheck(){if(!LIC.productId||!me||!me.key)return;if(navigator.onLine&&D
   gr(me.key,false).then(function(d){var p=(d&&d.purchase)||{};if(!d||d.success===false||p.refunded||p.disputed||p.chargebacked||p.subscription_ended_at||p.subscription_failed_at)lapse("Your subscription has ended or a payment failed. Renew on Gumroad, then enter your key again.");else{me.chk=Date.now();S.set("mmg_me",me)}},function(){})}
 setInterval(recheck,36e5);
 $("startBtn").onclick=function(){var n=$("nameInput").value.trim();if(!n){$("werr").textContent=tr("Please type your name.");return}
-  var fin=function(lic){me={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:n,contact:lic?lic.email:$("contactInput").value.trim(),email:lic?lic.email:"",licensed:!!lic,key:lic?lic.key:"",chk:Date.now(),since:new Date().toISOString()};S.set("mmg_me",me);state=loadState();sv=state.sv;$("werr").textContent="";enterApp(true)};
+  var ph=$("contactInput").value.trim(),dg=ph.replace(/\D/g,"");if(dg.length<9||dg.length>15){$("werr").textContent=tr("Please enter a valid phone number.");return}
+  var fin=function(lic){me={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:n,contact:lic?ph+(lic.email?" | "+lic.email:""):ph,email:lic?lic.email:"",licensed:!!lic,key:lic?lic.key:"",chk:Date.now(),since:new Date().toISOString()};S.set("mmg_me",me);state=loadState();sv=state.sv;$("werr").textContent="";enterApp(true)};
   if(!LIC.productId){fin(null);return}var k=$("keyInput").value.trim();if(!k){$("werr").textContent=tr("Please type your license key.");return}
   $("startBtn").disabled=true;$("werr").textContent=tr("Checking your key…");
   verifyKey(k).then(function(lic){fin(lic)},function(m){$("werr").textContent=tr(typeof m==="string"?m:"Something went wrong. Please try again.")}).then(function(){$("startBtn").disabled=false})};
@@ -1361,6 +1362,7 @@ $("ingInput").addEventListener("keydown",function(e){if(e.key==="Enter")addIngre
 
 /* ===================== Step timers + budget translations ===================== */
 addT([
+["Please enter a valid phone number.","Sila masukkan nombor telefon yang sah.","சரியான தொலைபேசி எண்ணை உள்ளிடவும்."],
 ["Budget per person","Bajet seorang","ஒருவருக்கான பட்ஜெட்"],["Any budget","Mana-mana bajet","எந்த பட்ஜெட்டும்"],
 ["≤ RM 3","Sehingga RM 3","RM 3 வரை"],["≤ RM 5","Sehingga RM 5","RM 5 வரை"],["≤ RM 8","Sehingga RM 8","RM 8 வரை"],
 ["Start timer","Mula pemasa","டைமரைத் தொடங்கு"],["Pause","Jeda","இடைநிறுத்து"],["Resume","Sambung","தொடர்"],["Start","Mula","தொடங்கு"],["Restart","Mula semula","மீண்டும் தொடங்கு"],
