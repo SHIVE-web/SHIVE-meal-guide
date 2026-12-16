@@ -94,13 +94,40 @@ def concat_segments_crossfade(seg_wavs, out_wav, crossfade_sec=0.02):
     run_cmd(cmd)
 
 
+def music_volume_expr(vol, ducks):
+    """volume filter for the music; each duck [t0, t1, gain] dips it with short ramps."""
+    if not ducks:
+        return f"volume={vol}"
+    terms = "*".join(
+        f"(1-{1 - float(g):.3f}*clip(min((t-{float(a):.3f})/0.15,({float(b):.3f}-t)/0.25),0,1))" for a, b, g in ducks
+    )
+    return f"volume='{vol}*{terms}':eval=frame"
+
+
 def mix_voice_music_sfx(voice_wav, plan, out_mp3, sample_rate=44100):
     voice_dur = get_wav_duration(voice_wav)
     music_cfg = plan.get("music") or {}
     sfx_list = plan.get("sfx") or []
 
+    # optional extras: a silent tail after the last word, a light echo on the last word, music ducks
+    tail = float(plan.get("tail", 0.0) or 0.0)
+    echo_at = plan.get("tail_echo_at")
+    total_dur = voice_dur + tail
+    vchain = "volume=1.0"
+    if tail > 0:
+        vchain += f",apad=pad_dur={tail:.3f}"  # finite pad keeps amix duration=first working
     inputs = ["-i", voice_wav]
-    filter_lines = [f"[0:a]volume=1.0[v]"]  # no apad: amix duration=first needs a finite first input
+    if echo_at is not None:
+        # echo only the last word: two quieter, delayed copies of the voice from echo_at on
+        ea = float(echo_at)
+        filter_lines = [
+            f"[0:a]{vchain},asplit=3[vd][e1][e2]",
+            f"[e1]atrim=start={ea:.3f},asetpts=PTS-STARTPTS,volume=0.22,adelay={int((ea + 0.11) * 1000)}:all=1[ev1]",
+            f"[e2]atrim=start={ea:.3f},asetpts=PTS-STARTPTS,volume=0.10,adelay={int((ea + 0.23) * 1000)}:all=1[ev2]",
+            "[vd][ev1][ev2]amix=inputs=3:duration=first:normalize=0[v]",
+        ]
+    else:
+        filter_lines = [f"[0:a]{vchain}[v]"]
     mix_labels = ["[v]"]
     next_idx = 1
 
@@ -109,7 +136,8 @@ def mix_voice_music_sfx(voice_wav, plan, out_mp3, sample_rate=44100):
         music_vol = float(music_cfg.get("volume", 0.10))
         inputs.extend(["-stream_loop", "-1", "-i", music_file])
         filter_lines.append(
-            f"[{next_idx}:a]volume={music_vol},atrim=0:{voice_dur:.4f},afade=t=out:st={max(0.0, voice_dur - 0.8):.4f}:d=0.8[m]"
+            f"[{next_idx}:a]{music_volume_expr(music_vol, plan.get('music_duck') or [])},atrim=0:{total_dur:.4f},"
+            f"afade=t=out:st={max(0.0, total_dur - (1.2 if tail > 0 else 0.8)):.4f}:d={1.2 if tail > 0 else 0.8}[m]"
         )
         mix_labels.append("[m]")
         next_idx += 1

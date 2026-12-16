@@ -196,6 +196,16 @@ def main():
                     "name": name, "line": line, "word": word})
         cues.append({"t": round(t, 3), "name": name, "shake": SHAKE.get(name, 0.0)})
     plan["music"] = PROJECT["music"]
+    tail = float(PROJECT.get("tail", 0.0))
+    if tail > 0:
+        plan["tail"] = tail
+        plan["tail_echo_at"] = round(words[-1]["start"], 3)
+    ducks = []
+    for line, word, off0, off1, gain in PROJECT.get("music_duck", []):
+        t = find_word(words, line, word)
+        ducks.append([round(t + off0, 3), round(t + off1, 3), gain])
+    if ducks:
+        plan["music_duck"] = ducks
     plan["sfx"] = sfx
     with open(args.plan, "w", encoding="utf-8") as f:
         json.dump(plan, f, indent=2)
@@ -205,7 +215,9 @@ def main():
         w["accent"] = w["key"].strip("'") in ACCENT_WORDS
     timeline = {
         "project": PROJECT["name"],
-        "duration": vdur,
+        "duration": vdur + tail,
+        "voice_duration": vdur,
+        "tail": tail,
         "voice": voice,
         "lines": [dict(sp, text=lines[sp["line"] - 1]) for sp in spans],
         "words": [{k: w[k] for k in ("line", "text", "key", "start", "end", "accent")} for w in words],

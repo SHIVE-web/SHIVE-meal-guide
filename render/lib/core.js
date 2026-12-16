@@ -31,7 +31,7 @@ export function wt(key, line, which = "start", nth = 0) {
 }
 export const LS = (n) => TL.lines[n - 1].start;
 export const LE = (n) => TL.lines[n - 1].end;
-export const cueT = (name, nth = 0) => { const c = TL.cues.filter((c) => c.name === name)[nth]; if (!c) throw new Error("cue " + name); return c.t; };
+export const cueT = (name, nth = 0, after = -1) => { const c = TL.cues.filter((c) => c.name === name && c.t >= after)[nth]; if (!c) throw new Error("cue " + name); return c.t; };
 
 // ------------------------------------------------------------------ renderer
 export const out = document.getElementById("out");
@@ -473,9 +473,18 @@ export function installFrames({ segments, allSets, flash, warm = [], sat = 0.96,
   function renderSeg(sg, t) {
     for (const g of allSets) g.visible = sg.show.includes(g);
     const c = sg.setup(t);
-    camera.fov = c.fov; camera.updateProjectionMatrix();
+    // every shot breathes: a slow push-in over the shot plus a light handheld drift
+    const si = segments.indexOf(sg), span = Math.max(0.3, Math.min(sg.t1, DUR) - sg.t0);
+    const u = clamp((t - sg.t0) / span), push = sg.push ?? 0.05, hand = sg.hand ?? 1;
+    camera.fov = c.fov * (1 - push * easeIO(u)); camera.updateProjectionMatrix();
     camera.position.copy(c.pos); camera.up.set(0, 1, 0); camera.lookAt(c.look);
     if (c.roll) camera.rotateZ(c.roll);
+    if (hand) {
+      const d = Math.min(1, c.pos.distanceTo(c.look) / 4) * hand, ph = si * 1.7;
+      camera.translateX(d * 0.018 * Math.sin(t * 0.9 + ph) + d * 0.006 * Math.sin(t * 2.3 + ph * 2));
+      camera.translateY(d * 0.014 * Math.sin(t * 1.15 + ph + 1) + d * 0.005 * Math.sin(t * 2.9 + ph));
+      camera.rotateZ(0.004 * hand * Math.sin(t * 0.7 + ph));
+    }
     const sh = shakeAt(t); camera.translateX(sh.x); camera.translateY(sh.y); camera.rotateZ(sh.r);
     applyMood(c.mood, c.center || V(c.look.x, 0, c.look.z));
     setShadowBox(c.shadow || 14);

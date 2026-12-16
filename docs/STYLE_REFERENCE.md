@@ -69,3 +69,13 @@ so never use those; pick fresh alternatives and vary them between videos.
 - 1–3 words at a time, synced to the voice.
 - Bold rounded font, white fill, thick black outline, centered at about 64% height.
 - Written as spoken, keeping commas and full stops. Mostly white; an accent colour only on key words.
+
+## Edit rules from the elevator review (apply to every video)
+
+- **Ending tail:** never end on the last syllable. Leave a 0.5–1.0 s tail after the final word (set `"tail": 1.0` in `inputs/project.json`). The pipeline adds a light echo on the last word and an end sting.
+- **Cold open:** the first 3 seconds show the most dramatic visual of the story (the snap, the drop, the catch), as quick cuts under the hook line. Don't open on a calm establishing shot.
+- **Location continuity:** a reaction shot must keep the same place behind the characters. Close doors or reframe so an interior scene never shows the street.
+- **Micro-hook:** right before the big moment, add a beat: a close-up or low angle, a heartbeat or creak, and a music dip (`"music_duck"` in project.json).
+- **Sound on every cut:** a short `cut_whoosh` on each hard cut, plus tension sounds (rope creak) and impacts (chop, latch, clank).
+- **No frozen shots:** the frame loop gives every shot a slow push-in and a light handheld drift (per-segment `push` / `hand` to tune).
+- **Tight lines:** cut filler words so every line hits. Prefer short sentences over clauses.

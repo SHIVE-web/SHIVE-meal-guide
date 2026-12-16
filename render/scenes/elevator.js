@@ -342,6 +342,7 @@ const HZ0 = -36, HZ1 = -64, HX = 16, HWALL = 14;
 const TC = V(0, 0, -52.2);           // the Otis tower
 const GZ = -54.3, GY = 6.4;          // back gallery front edge + floor height
 const hall = new THREE.Group(); scene.add(hall);
+const hallDoors = new THREE.Group(); hall.add(hallDoors);   // closed once the camera is inside: interior shots never show the street
 const addH = (o) => { hall.add(o); return o; };
 {
   const glassM = MAT.glass;
@@ -353,6 +354,11 @@ const addH = (o) => { hall.add(o); return o; };
   const floor = mesh(new THREE.PlaneGeometry(2 * HX, HZ0 - HZ1), new THREE.MeshStandardMaterial({ map: TEX.planks, roughness: 0.75, color: 0xd8b890 }), false, true);
   floor.material.map = TEX.planks.clone(); floor.material.map.needsUpdate = true; floor.material.map.repeat.set(8, 7);
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.01, (HZ0 + HZ1) / 2); addH(floor);
+  for (const s of [-1, 1]) {
+    const d = mesh(new THREE.BoxGeometry(3.98, 10, 0.18), glassM, false, true); d.position.set(s * 2, 5, HZ0 + 0.05); hallDoors.add(d);
+    for (let y = 0.1; y <= 10; y += 2.475) box(4, 0.14, 0.26, MAT.iron, s * 2, y, HZ0 + 0.05, hallDoors);
+    for (const x of [0.07, 2, 3.93]) box(0.14, 10, 0.26, MAT.iron, s * 2 - 2 + x, 5, HZ0 + 0.05, hallDoors);
+  }
   // door arch + name board
   const arch = mesh(new THREE.TorusGeometry(4, 0.25, 8, 24, Math.PI), MAT.iron); arch.position.set(0, 10, HZ0 + 0.2); addH(arch);
   const nb = makeBoard(9, 1.2, (g, w, h) => { g.fillStyle = "#1e2e4a"; g.fillRect(0, 0, w, h); g.strokeStyle = "#e8d090"; g.lineWidth = 12; g.strokeRect(14, 14, w - 28, h - 28); signText(g, "NEW YORK CRYSTAL PALACE", w / 2, h / 2 + 6, 150, "#f6e6b0", null); }, { frame: false, glow: 0.5, parent: hall });
@@ -596,11 +602,13 @@ const painting = makeBoard(1.0, 1.3, drawPainting, { frameMat: MAT.gold, glow: 0
 painting.children[0].scale.set(1.12, 1.1, 1);
 // shaft (behind the wall), cab, cables, counterweight, safety brake
 const shaft = new THREE.Group(); addL(shaft);
+let shaftFront;
+const shSparks = makePuffs(20, TEX.glowWarm, 0xffc060, THREE.AdditiveBlending);
 {
   const cm = new THREE.MeshStandardMaterial({ map: T.concrete, roughness: 0.95 });
-  const wl = (w, h, d, x, y, z) => { const m = mesh(new THREE.BoxGeometry(w, h, d), cm, false, true); m.position.set(x, y, z); shaft.add(m); };
+  const wl = (w, h, d, x, y, z) => { const m = mesh(new THREE.BoxGeometry(w, h, d), cm, false, true); m.position.set(x, y, z); shaft.add(m); return m; };
   wl(3.2, SH_TOP + 2, 0.2, 0, SH_TOP / 2 - 1, SHZ - 1.6); wl(0.2, SH_TOP + 2, 3.4, -1.6, SH_TOP / 2 - 1, SHZ); wl(0.2, SH_TOP + 2, 3.4, 1.6, SH_TOP / 2 - 1, SHZ);
-  wl(3.2, SH_TOP - 4.4, 0.2, 0, 4.6 + (SH_TOP - 4.6) / 2, WALLZ - 0.3);
+  shaftFront = wl(3.2, SH_TOP - 4.4, 0.2, 0, 4.6 + (SH_TOP - 4.6) / 2, WALLZ - 0.3);
   for (const s of [-1, 1]) { const r = box(0.08, SH_TOP + 2, 0.14, MAT.steel, s * 1.3, SH_TOP / 2 - 1, SHZ, shaft); for (let y = 2; y < SH_TOP; y += 3) box(0.3, 0.08, 0.12, MAT.darkIron, s * 1.45, y, SHZ, shaft); }
   for (let f = 1; f <= 9; f++) { const nb = makeBoard(0.6, 0.45, (g, w, h) => { g.fillStyle = "#77736c"; g.fillRect(0, 0, w, h); signText(g, String(f + 1), w / 2, h / 2 + 4, 170, "#f2d04a", "#3a3020", "700", 0.06); }, { frame: false, glow: 0.4, parent: shaft }); nb.position.set(-0.9, f * 4 + 1.6, SHZ - 1.48); }
   for (let y = 3; y < SH_TOP; y += 6) { const bl = glowSprite(0xfff0c0, 0.9, TEX.glowWarm, shaft); bl.position.set(0.9, y, SHZ - 1.4); bl.material.opacity = 0.55; const bm = mesh(new THREE.SphereGeometry(0.05, 8, 6), M.std(0xffffff, { emissive: 0xfff0c0, emissiveIntensity: 2 })); bm.position.set(0.9, y, SHZ - 1.45); shaft.add(bm); }
@@ -651,25 +659,32 @@ Object.assign(MOODS, {
 // ================================================================== timing anchors
 const tStep = wt("step", 1), tCut1 = wt("cut", 1);
 const t1854 = wt("1854", 2), tBld = wt("buildings", 2), tFloors = wt("floors", 2), tLift = wt("lift", 2);
-const tSnap3 = wt("snap", 3), tDrops3 = wt("drops", 3), tRock = cueT("crash");
+const tSnap3 = wt("snap", 3), tDrops3 = wt("drops", 3), tRock = cueT("crash", 0, LS(3));
 const tOtis4 = wt("otis", 4), tTower = wt("tower", 4), tHall = wt("hall", 4);
 const tClimb = wt("climbs", 5), tRides = wt("rides", 5), tHelper = wt("helper", 5), tAxe = wt("axe", 5);
 const tWait = wt("wait", 6);
-const tSwing = cueT("axe_chop"), tSnap7 = wt("snaps", 7), tGasp = wt("gasps", 7);
-const tDrop8 = wt("drops", 8), tStop = cueT("clank", 0);
-const tHat = wt("hat", 9), tSafe1 = wt("safe", 10), tGent = wt("gentlemen", 10), tCheer = cueT("cheer");
+const tSwing = cueT("axe_chop", 0, LS(7)), tSnap7 = wt("snaps", 7), tGasp = wt("gasps", 7);
+const tDrop8 = wt("drops", 8), tStop = cueT("clank", 0, LS(8));
+const tHat = wt("hat", 9), tSafe1 = wt("safe", 10), tGent = wt("gentlemen", 10), tCheer = cueT("cheer", 0, LS(10));
 const tTrick = wt("trick", 11), tSpring = wt("spring", 11), tHeld = wt("held", 11), tPull = wt("pull", 11);
-const tSlack = wt("slack", 12), tSnapOpen = wt("snaps", 12), tJams = cueT("clank", 1), tHooks = wt("hooks", 12), tTeeth = wt("teeth", 12);
+const tSlack = wt("slack", 12), tSnapOpen = wt("snaps", 12), tJams = cueT("clank", 0, LS(12)), tHooks = wt("hooks", 12), tTeeth = wt("teeth", 12);
 const tYears = wt("years", 13), tElev13 = wt("elevator", 13), tStore = wt("store", 13);
 const tSudden = wt("suddenly", 14), tClimb14 = wt("climb", 14);
 const tCables = wt("cables", 15), tBrake = wt("brake", 15), tIdea = wt("idea", 15);
 const tElev16 = wt("elevator", 16), tCut16 = wt("cut", 16), tRope16 = wt("rope", 16);
+const tElevW = wt("elevator", 1), tYoure = wt("you're", 1), tHis1 = wt("his", 1), tRope1 = wt("rope", 1);
 
 // segment boundaries (dissolves where they overlap)
-const S1_END = LS(2) + 0.15;              // lobby -> street (through the portrait)
-const S2_START = S1_END - 0.6;
+// cold open (hook): cab drop + brake lock | axe cuts the rope | platform drops and locks
+const CO_1 = tYoure - 0.11;                // cut: shaft -> axe close-up
+const CO_2 = tHis1 + 0.06;                 // cut: axe -> platform lock
+const tLockP = tRope1 + 0.18;              // platform catches (clank)
+const S1_END = LS(2) + 0.35;               // cold open -> street 1854
+const S2_START = S1_END - 0.45;
 const CUT_A = tWait - 0.06;                // quick cut to the crowd close-up
-const CUT_B = LE(6) + 0.02;                // cut back to the wide
+const CUT_B = LE(6) + 0.02;                // cut to the raised axe (tension beat)
+const CUT_B2 = tSwing + 0.3;               // cut back to the wide
+const T_RAISE = Math.min(tSwing - 0.45, CUT_B - 0.15);
 const CUT_C = tGasp - 0.35;                // cut to the crowd's faces
 const CUT_D = LS(8) - 0.05;                // cut to the platform close-up
 const S3_START = LS(11) - 0.25, S2_END = S3_START + 0.5;
@@ -708,6 +723,7 @@ function lobbyCommon(t, cabY, open) {
   brakes.forEach((b) => (b.m.emissiveIntensity = 0));
   redrawBoard(indicator, Math.round(clamp(cabY / 36) * 20) / 20);
   brakeSign.position.set(1.2, -10, SHZ - 1.45);
+  shaftFront.visible = true; hidePool(shSparks);
 }
 function modernIdle(t, pos, ry, sip = 0) {
   modern.root.visible = true;
@@ -716,29 +732,71 @@ function modernIdle(t, pos, ry, sip = 0) {
   modern.setFace({ eyes: blinkAt(t, 0.3) ? "closed" : sip > 0.5 ? "happy" : "dot", mouth: sip > 0.5 ? "flat" : "smile" });
   cup.visible = true; cup.position.copy(modern.handWorld("r")); cup.rotation.set(sip > 0.5 ? -0.5 : 0, 0, 0);
 }
-const rigS1 = makeRig([
-  { t: 0, c: cam(LB.clone().add(V(2.75, 1.86, -0.35)), LB.clone().add(V(2.75, 1.86, WALLZ)), 44) },
-  { t: 0.55, c: cam(LB.clone().add(V(2.3, 1.8, 0.4)), LB.clone().add(V(1.6, 1.6, WALLZ)), 50) },
-  { t: tStep + 0.1, c: cam(LB.clone().add(V(1.2, 1.7, 3.2)), LB.clone().add(V(-0.2, 1.4, WALLZ - 0.5)), 50) },
-  { t: 2.2, c: cam(LB.clone().add(V(0.8, 1.7, 2.9)), LB.clone().add(V(0.3, 1.5, WALLZ - 0.6)), 50) },
-  { t: tCut1 - 0.15, c: cam(LB.clone().add(V(2.65, 1.86, -0.6)), LB.clone().add(V(2.75, 1.86, WALLZ)), 46) },
-  { t: S1_END, c: cam(LB.clone().add(V(2.75, 1.95, -2.25)), LB.clone().add(V(2.75, 1.95, WALLZ)), 40) },
-]);
-function setupS1(t) {
-  const open = sstep(-0.1, 0.5, t) * (1 - sstep(2.35, 2.95, t));
-  lobbyCommon(t, 0, open);
-  redrawBoard(painting, "normal");
-  const w = walkPath([MOD_START, MOD_DOOR, MOD_IN], 0.0, tStep + 0.75, t, 1.2, Math.PI, 0.9);
-  if (t < tStep + 0.75) {
-    modern.root.visible = true; const pose = Object.assign({}, w.pose, { rh: [0.26, 1.05, 0.22], rpole: [0.8, -0.4, -0.2] });
-    applyPose(modern, w.pos, w.ry, pose); modern.setFace({ eyes: blinkAt(t, 0.3) ? "closed" : "dot", mouth: "smile" });
-    cup.visible = true; cup.position.copy(modern.handWorld("r")); cup.rotation.set(0, 0, 0);
+// ================================================================== cold open: the hook (first ~4 s)
+// shot 1: a modern cab drops in its shaft and the safety brake bites ("Every time you step into an elevator")
+const CO_Y0 = 29, CO_YL = 21.6, CO_SNAP = 0.05, CO_LOCK = tElevW;
+const CO_G = (2 * (CO_Y0 - CO_YL)) / (CO_LOCK - CO_SNAP) ** 2;
+function coCabY(t) {
+  if (t < CO_SNAP) return CO_Y0;
+  if (t < CO_LOCK) return CO_Y0 - 0.5 * CO_G * (t - CO_SNAP) ** 2;
+  const d = t - CO_LOCK; return CO_YL - 0.1 * Math.exp(-d * 9) * Math.sin(d * 32);
+}
+function setupCO1(t) {
+  const cy = coCabY(t); lobbyCommon(t, cy, 0);
+  shaftFront.visible = false; hidePool(sparks); hidePool(fibers); hidePool(bpSparks);
+  const locked = t >= CO_LOCK;
+  if (t >= CO_SNAP) cables.forEach((c, i) => { // snapped cables: whipping stubs riding down with the cab
+    const len = lerp(SH_TOP - 0.5 - (CO_Y0 + 2.9), 2.2, easeOut(clamp((t - CO_SNAP) / 0.25)));
+    c.scale.y = len; c.position.y = cy + 2.9 + len / 2;
+    c.rotation.z = Math.sin(t * 18 + i * 1.3) * 0.14 * (locked ? Math.exp(-(t - CO_LOCK) * 3) : 1);
+  });
+  const hl = locked ? Math.max(0.4, Math.exp(-(t - CO_LOCK) * 2)) : 0;
+  brakes.forEach((b) => (b.m.emissiveIntensity = hl * 1.3));
+  if (locked) burst(shSparks, t, CO_LOCK - 0.02, LB.clone().add(V(1.22, cy + 0.05, SHZ + 0.15)), { life: 0.75, spread: 0.9, rise: 0.5, size: 0.15, grow: 0.2, op: 1, gravity: 1.6 });
+  // the passenger: calm, weightless panic, then the slam and a shaky relief
+  modern.root.visible = true;
+  const mp = LB.clone().add(V(0.3, cy + 0.12, SHZ + 0.05));
+  let pose, face;
+  if (t < CO_SNAP) { pose = P({ rh: [0.26, 1.05, 0.22], lh: [-0.28, 0.9, 0.06], rpole: [0.8, -0.4, -0.2] }); face = { eyes: "dot", mouth: "smile" }; }
+  else if (!locked) {
+    const fl = sstep(CO_SNAP, CO_SNAP + 0.25, t);
+    pose = blendPose(P({ rh: [0.26, 1.05, 0.22], lh: [-0.28, 0.9, 0.06] }), P({ lh: [-0.5, 2.0, 0.15], rh: [0.5, 2.0, 0.15], lpole: [-1, 0, -0.3], rpole: [1, 0, -0.3], lean: -0.1 }), fl);
+    mp.y += 0.2 * fl; face = { eyes: "wide", mouth: "shout", sweat: true };
   } else {
-    const turn = sstep(tStep + 0.75, tStep + 1.25, t);
-    modernIdle(t, MOD_IN, lerp(Math.PI, Math.PI * 2, turn), sstep(1.95, 2.1, t) * (1 - sstep(2.6, 2.75, t)));
+    const d = t - CO_LOCK, up = 1 - Math.exp(-d * 5);
+    pose = blendPose(P({ ...GASP, hipY: 0.66 }), P({ ...GASP, hipY: 0.78, nod: -0.1 }), up);
+    face = d < 0.3 ? { eyes: "wide", mouth: "o", sweat: true } : { eyes: "dot", mouth: "wavy", sweat: true, brow: 0.5 };
   }
-  const c = rigS1(t);
-  return { ...c, mood: "lobby", center: LB.clone().add(V(0, 0, -1)), shadow: 8 };
+  applyPose(modern, mp, 0.35, pose); modern.setFace(face);
+  cup.visible = true;
+  if (t < CO_SNAP) { cup.position.copy(modern.handWorld("r")); cup.rotation.set(0, 0, 0); }
+  else if (!locked) { cup.position.copy(modern.handWorld("r")).add(V(0.08, 0.4 * sstep(CO_SNAP, CO_SNAP + 0.45, t), 0.12)); cup.rotation.set(t * 7, 0, t * 5); }
+  else { cup.position.copy(LB).add(V(0.75, cy + 0.17, SHZ + 0.45)); cup.rotation.set(Math.PI / 2, 0, 0.4); }
+  // camera rides down with the cab, lagging high, then the stop throws it past and it settles in
+  const lag = locked ? 0.6 * Math.exp(-(t - CO_LOCK) * 8) - 0.12 * Math.exp(-(t - CO_LOCK) * 4) * Math.sin((t - CO_LOCK) * 14) : 0.6 * sstep(CO_SNAP, CO_SNAP + 0.5, t);
+  const z = locked ? easeOut(sstep(CO_LOCK, CO_1, t)) : 0;
+  const pos = LB.clone().add(V(lerp(1.25, 1.05, z), cy + 1.2 + lag + 0.15 * z, SHZ + lerp(2.9, 2.5, z)));
+  const look = LB.clone().add(V(lerp(0.45, 0.6, z), cy + 0.85 + lag * 0.4 + 0.2 * z, SHZ - 0.2));
+  return { pos, look, fov: lerp(60, 54, z), mood: "shaft", center: LB.clone().add(V(0, cy, SHZ)), shadow: 6 };
+}
+// shot 2: the axe comes down on the rope ("you're trusting a man who cut...")
+const coStory2 = (t) => (t < tCut1 ? tSwing - (tCut1 - t) : tSnap7 + (t - tCut1));
+function setupCO2(t) {
+  hideAll(); axe.visible = cup.visible = ropeEnd.visible = false; hidePool(shSparks); hallDoors.visible = true;
+  const ts = coStory2(t); streetAt(ts); hallAt(ts);
+  if (t > tCut1) burst(fibers, t, tCut1, V(CLEAT_X, GY + 1.0, GZ - 0.05), { life: 0.6, spread: 0.5, rise: 0.4, size: 0.07, op: 0.95, gravity: 1.0 });
+  const k = sstep(CO_1, tCut1, t), up = sstep(tCut1 + 0.02, CO_2, t);
+  const pos = V(lerp(-2.8, -2.6, k), GY + lerp(1.8, 1.65, k), GZ + lerp(3.4, 3.0, k));
+  const look = V(-1.6, GY + 1.3 + 0.45 * easeOut(up), GZ - 0.15);
+  return { pos, look, fov: lerp(48, 43, k), mood: "hallLight", center: V(-1.5, 0, GZ), shadow: 8 };
+}
+// shot 3: up on the platform, it drops and the hooks catch ("...his own rope")
+const coStory3 = (t) => (t < tLockP ? lerp(tDrop8 - 0.05, tStop, clamp((t - CO_2) / (tLockP - CO_2))) : tStop + (t - tLockP));
+function setupCO3(t) {
+  hideAll(); axe.visible = cup.visible = ropeEnd.visible = false; hidePool(shSparks); hallDoors.visible = true;
+  const ts = coStory3(t); streetAt(ts); hallAt(ts);
+  const k = sstep(CO_2, S1_END, t);
+  return { pos: HC(lerp(1.9, 1.5, k), PY1 + 2.1, lerp(3.8, 3.2, k)), look: HC(0.3, PY1 + 2.0, 0), fov: lerp(54, 47, k), mood: "hallLight", center: V(TC.x, 0, TC.z + 3), shadow: 13 };
 }
 
 // ================================================================== S2: street 1854 -> hall
@@ -852,9 +910,9 @@ function helperHall(t) {
   helper.root.visible = true;
   const pos = V(-1.7, GY, GZ - 0.25); let pose = P({ lh: [-0.28, 0.98, 0.1], rh: [0.28, 0.98, 0.1] }), face = { eyes: "dot", mouth: "smile" };
   if (t > tHelper - 0.3 && t < tAxe + 0.1) { pose = P({ rh: [-0.25, 1.2, 0.72], lean: 0.28, rpole: [0.9, -0.3, -0.2] }); face = { eyes: "wide", mouth: "o" }; }
-  if (t >= tAxe + 0.1 && t < tSwing - 0.45) { pose = P({ lh: [-0.05, 1.05, 0.32], rh: [0.08, 1.1, 0.36], lpole: [-0.8, -0.4, -0.2], rpole: [0.8, -0.4, -0.2] }); face = { eyes: "dot", mouth: "wavy", sweat: true, brow: 0.4 }; }
-  if (t >= tSwing - 0.45) {
-    const up = sstep(tSwing - 0.45, tSwing - 0.12, t), down = sstep(tSwing - 0.1, tSwing, t);
+  if (t >= tAxe + 0.1 && t < T_RAISE) { pose = P({ lh: [-0.05, 1.05, 0.32], rh: [0.08, 1.1, 0.36], lpole: [-0.8, -0.4, -0.2], rpole: [0.8, -0.4, -0.2] }); face = { eyes: "dot", mouth: "wavy", sweat: true, brow: 0.4 }; }
+  if (t >= T_RAISE) {
+    const up = sstep(T_RAISE, T_RAISE + 0.33, t), down = sstep(tSwing - 0.1, tSwing, t);
     const raised = P({ lh: [-0.02, 2.05, -0.05], rh: [0.06, 2.12, -0.02], lpole: [-1, 0, 0.2], rpole: [1, 0, 0.2], lean: -0.15 });
     const chop = P({ lh: [-0.02, 1.0, 0.5], rh: [0.06, 1.05, 0.55], lpole: [-1, 0.3, 0], rpole: [1, 0.3, 0], lean: 0.3 });
     pose = blendPose(blendPose(P({ lh: [-0.05, 1.05, 0.32], rh: [0.08, 1.1, 0.36] }), raised, up), chop, down);
@@ -921,8 +979,13 @@ function rigCutA(t) { // crowd close-up: "Wait, he's cutting it?!"
   const pos = head.clone().addScaledVector(f, lerp(2.0, 1.7, u)).add(V(0, -0.3, 0)).addScaledVector(V(f.z, 0, -f.x), 0.12);
   return cam(pos, head.clone().add(V(0, 0.02, 0)), 50);
 }
+const rigAxe = makeRig([ // low angle on the raised axe: the beat before the swing
+  { t: CUT_B, c: cam(V(-2.6, GY + 0.35, GZ + 2.6), V(-1.7, GY + 1.9, GZ - 0.25), 54) },
+  { t: tSwing - 0.1, c: cam(V(-2.45, GY + 0.45, GZ + 2.25), V(-1.7, GY + 1.85, GZ - 0.25), 46) },
+  { t: CUT_B2, c: cam(V(-2.4, GY + 0.5, GZ + 2.2), V(-1.65, GY + 1.5, GZ - 0.2), 45) },
+]);
 const rigS2b = makeRig([
-  { t: CUT_B, c: cam(HC(3.7, 3.3, 7.65), HC(0, 6.2, -1.6), 56) },
+  { t: CUT_B2, c: cam(HC(3.7, 3.3, 7.65), HC(0, 6.2, -1.6), 56) },
   { t: CUT_C, c: cam(HC(3.3, 3.6, 7.0), HC(0, 6.6, -1.4), 55) },
 ]);
 const rigS2c = makeRig([
@@ -939,10 +1002,11 @@ const rigS2d = makeRig([
   { t: S2_END, c: cam(HC(0.0, PY1 + 3.4, 2.2), HC(0, PY1 + 3.45, 0), 44) },
 ]);
 function setupS2(t) {
-  hideAll(); axe.visible = cup.visible = ropeEnd.visible = false;
+  hideAll(); axe.visible = cup.visible = ropeEnd.visible = false; hidePool(shSparks);
   streetAt(t); hallAt(t);
   let c, mood, center;
-  if (t < CUT_A) c = rigS2(t); else if (t < CUT_B) c = rigCutA(t); else if (t < CUT_C) c = rigS2b(t); else if (t < CUT_D) c = rigS2c(t); else c = rigS2d(t);
+  if (t < CUT_A) c = rigS2(t); else if (t < CUT_B) c = rigCutA(t); else if (t < CUT_B2) c = rigAxe(t); else if (t < CUT_C) c = rigS2b(t); else if (t < CUT_D) c = rigS2c(t); else c = rigS2d(t);
+  hallDoors.visible = c.pos.z < HZ0 - 0.6;
   const inHall = t > S2_FLY_T + 1.0;
   mood = inHall ? "hallLight" : "morning";
   center = inHall ? V(TC.x, 0, TC.z + 3) : (t < tLift - 0.6 ? V(-3, 0, -2) : V(-4.5, 0, -2));
@@ -1002,7 +1066,7 @@ function setupS4(t) {
   hideAll(); axe.visible = cup.visible = ropeEnd.visible = false; hidePool(dust); hidePool(fibers); debris.forEach((d) => (d.m.visible = false));
   tower.g.scale.set(1, 1, 1); tower.plat.position.set(0, PY0, 0); tower.setSpring(0, 0); towerRope.visible = false; hidePool(sparks);
   hoistPlat.position.set(HOIST.x, 0.18, HOIST.z); crates.forEach((c) => { c.visible = true; c.rotation.set(0, 0, 0); }); hoistRope.userData.set([V(HOIST.x, hoistTopY + 0.1, HOIST.z), V(HOIST.x, 1.78, HOIST.z)]);
-  redrawBoard(signpost.userData.board, "1857");
+  redrawBoard(signpost.userData.board, "1857"); hallDoors.visible = false;
   // the gentleman (now happy to ride) and a lady walk in and ride the cab up
   const cabRise = easeIO(clamp((t - tCab0) / (tCab1 - tCab0)));
   cab57.position.set(2.0, 0.15 + cabRise * 11.5, 0.4);
@@ -1075,10 +1139,13 @@ function setupS6(t) {
 const allSets = [street, hall, blue, lobby];
 installFrames({
   segments: [
-    { t0: 0, t1: S1_END, show: [lobby], setup: setupS1 },
+    { t0: 0, t1: CO_1, show: [lobby], setup: setupCO1, push: 0.02 },
+    { t0: CO_1, t1: CO_2, show: [street, hall], setup: setupCO2 },
+    { t0: CO_2, t1: S1_END, show: [street, hall], setup: setupCO3 },
     { t0: S2_START, t1: CUT_A, show: [street, hall], setup: setupS2, flash: 0.55 },
     { t0: CUT_A, t1: CUT_B, show: [street, hall], setup: setupS2 },
-    { t0: CUT_B, t1: CUT_C, show: [street, hall], setup: setupS2 },
+    { t0: CUT_B, t1: CUT_B2, show: [street, hall], setup: setupS2 },
+    { t0: CUT_B2, t1: CUT_C, show: [street, hall], setup: setupS2 },
     { t0: CUT_C, t1: CUT_D, show: [street, hall], setup: setupS2 },
     { t0: CUT_D, t1: S2_END, show: [street, hall], setup: setupS2 },
     { t0: S3_START, t1: S3_END, show: [blue], setup: setupS3, flash: 0.25 },
@@ -1087,5 +1154,5 @@ installFrames({
     { t0: S6_START, t1: DUR + 1, show: [lobby], setup: setupS6, flash: 0.15 },
   ],
   allSets, flash: true,
-  warm: [0.5, 8, 20, 30, 40, 48, 52, 56, 61],
+  warm: [0.5, 2.5, 3.8, 8, 20, 26, 30, 40, 48, 52, 56, 61],
 });

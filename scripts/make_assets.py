@@ -607,6 +607,69 @@ def music_bed():
     return fade_edges(out, 0.02, 0.02)
 
 
+def cable_snap():
+    """Steel cable letting go: sharp crack, metallic twang falling in pitch, ringing tail."""
+    d = 1.2
+    t = t_axis(d)
+    crack = hp(noise(d), 3000) * env_ad(len(t), 0.0003, 0.025, 8) * 1.6
+    f = 900 * np.exp(-t * 5) + 180
+    twang = np.sin(2 * np.pi * np.cumsum(f) / SR) * env_ad(len(t), 0.001, 0.7, 3) * 0.5
+    ring = sum(a * np.sin(2 * np.pi * fr * t) * np.exp(-t * dc) for fr, a, dc in ((1320, 0.4, 5), (2210, 0.25, 7), (3470, 0.15, 9)))
+    return fade_edges(crack + twang + ring * 0.5, 0.0003, 0.2)
+
+
+def heartbeat():
+    """Two low thumps (lub-dub) for a tension beat."""
+    d = 0.9
+    t = t_axis(d)
+    x = np.zeros(len(t))
+    for t0, a in ((0.0, 1.0), (0.24, 0.75)):
+        tt = np.clip(t - t0, 0, None)
+        x += a * np.sin(2 * np.pi * np.cumsum(45 + 40 * np.exp(-tt * 30)) / SR) * np.exp(-tt * 14) * (t >= t0)
+    return fade_edges(lp(x, 400), 0.002, 0.1)
+
+
+def rope_creak(dur=1.0):
+    """Hemp rope straining: slow stick-slip creaks."""
+    t = t_axis(dur)
+    x = np.zeros(len(t))
+    k = 0.0
+    while k < dur - 0.15:
+        n = int(RNG.uniform(0.08, 0.16) * SR)
+        tt = np.arange(n) / SR
+        f = RNG.uniform(260, 420) * (1 + 0.6 * tt / tt[-1])
+        pulse = (np.sin(2 * np.pi * np.cumsum(f) / SR) > 0.6).astype(float) - 0.2
+        seg = bp(pulse, 300, 2500) * np.sin(np.pi * tt / tt[-1]) * RNG.uniform(0.5, 1.0)
+        j = int(k * SR)
+        x[j:j + n] += seg[: len(x) - j]
+        k += RNG.uniform(0.12, 0.22)
+    return fade_edges(x * (0.4 + 0.6 * t / dur), 0.01, 0.1)
+
+
+def cut_whoosh():
+    """Short airy swish for hard cuts."""
+    d = 0.32
+    t = t_axis(d)
+    f_env = np.sin(np.pi * np.clip(t / d, 0, 1)) ** 3
+    x = bp(noise(d), 700, 4000) * f_env
+    return fade_edges(x, 0.003, 0.04)
+
+
+def end_sting():
+    """Final button: pizzicato chord plus a low tuba note with a soft bell on top."""
+    d = 1.6
+    n = int(d * SR)
+    x = np.zeros(n)
+    for fr in (196.0, 246.94, 293.66, 392.0):
+        p = pluck(fr, 1.2, 0.6, 0.6)
+        x[: len(p)] += p[:n]
+    tb = tuba(98.0, 1.0, 0.8)
+    x[: len(tb)] += tb[:n]
+    t = t_axis(d)[:n]
+    x += sum(a * np.sin(2 * np.pi * fr * t) * np.exp(-t * 3.5) for fr, a in ((1568, 0.12), (2349, 0.06)))
+    return fade_edges(x, 0.002, 0.4)
+
+
 def main():
     sfx = {
         "thwump": thwump(), "flame_whoosh": flame_whoosh(), "fire_crackle": fire_crackle(),
@@ -619,6 +682,8 @@ def main():
         "hammer": hammer(), "crowd_murmur": crowd_murmur(), "ratchet": ratchet(), "shing": shing(),
         "axe_chop": axe_chop(), "gasp": gasp(), "clank": clank(), "drop_whoosh": drop_whoosh(),
         "cheer": cheer(), "boing": boing(), "build_rise": build_rise(), "cable_hum": cable_hum(),
+        "cable_snap": cable_snap(), "heartbeat": heartbeat(), "rope_creak": rope_creak(), "cut_whoosh": cut_whoosh(),
+        "end_sting": end_sting(),
     }
     for name, x in sfx.items():
         save(os.path.join(ROOT, "sfx", name + ".wav"), x)
