@@ -36,9 +36,9 @@ Apply this to every new video unless the user says otherwise.
 - Wide establishing shot when a new place appears, then push in.
 - Big zoom into the hero object when explaining how it works.
 - The references cut or dissolve every 1–2 s.
-  - The user asked (2026-12-16) for ONE continuous story shot, so the default is one shot.
-  - Copy the angles and moves inside that one shot.
-  - Use quick dissolves only if the user asks for cuts.
+  - Mainly one flowing story shot (the user's preference), with these angles and moves inside it.
+  - Some cuts are fine where they help the story (the user said so on 2026-12-16):
+    a quick cut or dissolve to a new place, a reaction close-up or a hero-object insert.
 
 ## Voice and tone
 - Fast storyteller pace: about 200–225 words per minute.
@@ -52,13 +52,17 @@ Apply this to every new video unless the user says otherwise.
 - Audio is very even: about -14 LUFS with LRA around 2 LU. Quiet music bed, plus SFX on actions.
 
 ## Script shape (about 63 s, about 215–240 words)
-1. Cold-open hook: a weird claim ("If you flush the toilet on a spaceship, you'll never make it back to Earth.").
-2. "You see, ..." gives the setup and the problem.
-3. "So he ..." is a failed normal fix, then the crazy fix.
+Copy the structure, NOT the wording. Every Short in that channel uses the same
+catchphrases ("You see,", "So he", "Well,"). The user wants their own unique voice,
+so never use those; pick fresh alternatives and vary them between videos.
+
+1. Cold-open hook: one weird, surprising claim.
+2. Setup and problem, opened with e.g. "Here's the thing," / "Picture this:" / "Back in ...".
+3. A normal fix fails, then the crazy fix ("So he tries..." → e.g. "Fine. Then he...", "That's when he...").
 4. Someone reacts with a short, pitched-up quote.
-5. "But ..." is the twist, the thing nobody expected.
-6. "Now / Then ..." is the payoff, shown with a counter or a visible result.
-7. "Well, ..." is the plain science explanation.
+5. The twist, the thing nobody expected (e.g. "Except...", "Here's the catch...").
+6. The payoff, shown with a counter or a visible result.
+7. The plain science explanation (e.g. "Turns out...", "The secret?", "Here's why...").
 8. The last line repeats the opening hook so the video loops.
 
 ## Captions
