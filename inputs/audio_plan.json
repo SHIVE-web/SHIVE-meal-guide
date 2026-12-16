@@ -1,0 +1,268 @@
+{
+  "trim_silence": true,
+  "crossfade_ms": 20,
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 2.89,
+      "pitch_pct": 5.0,
+      "speed": 1.0,
+      "beat": "hook",
+      "line": 1
+    },
+    {
+      "start": 2.89,
+      "end": 6.4,
+      "pitch_pct": 4.0,
+      "speed": 1.0,
+      "beat": "hook",
+      "line": 2
+    },
+    {
+      "start": 6.4,
+      "end": 9.87,
+      "pitch_pct": 0.0,
+      "speed": 1.0,
+      "beat": "scene",
+      "line": 3
+    },
+    {
+      "start": 9.87,
+      "end": 12.8,
+      "pitch_pct": -4.0,
+      "speed": 0.96,
+      "beat": "setback",
+      "line": 4
+    },
+    {
+      "start": 12.8,
+      "end": 15.39,
+      "pitch_pct": 0.0,
+      "speed": 1.0,
+      "beat": "scene",
+      "line": 5
+    },
+    {
+      "start": 15.39,
+      "end": 18.56,
+      "pitch_pct": 6.0,
+      "speed": 1.0,
+      "beat": "dialogue",
+      "line": 6
+    },
+    {
+      "start": 18.56,
+      "end": 21.08,
+      "pitch_pct": 3.0,
+      "speed": 1.0,
+      "beat": "dialogue",
+      "line": 7
+    },
+    {
+      "start": 21.08,
+      "end": 23.56,
+      "pitch_pct": -5.0,
+      "speed": 0.95,
+      "beat": "tense",
+      "line": 8
+    },
+    {
+      "start": 23.56,
+      "end": 26.34,
+      "pitch_pct": 3.0,
+      "speed": 1.0,
+      "beat": "payoff",
+      "line": 9
+    },
+    {
+      "start": 26.34,
+      "end": 28.5,
+      "pitch_pct": 3.0,
+      "speed": 1.0,
+      "beat": "payoff",
+      "line": 10
+    },
+    {
+      "start": 28.5,
+      "end": 31.42,
+      "pitch_pct": 4.0,
+      "speed": 1.0,
+      "beat": "payoff",
+      "line": 11
+    },
+    {
+      "start": 31.42,
+      "end": 33.99,
+      "pitch_pct": 2.0,
+      "speed": 1.0,
+      "beat": "wrap",
+      "line": 12
+    },
+    {
+      "start": 33.99,
+      "end": 36.85,
+      "pitch_pct": 3.0,
+      "speed": 1.0,
+      "beat": "wrap",
+      "line": 13
+    },
+    {
+      "start": 36.85,
+      "end": 40.1314,
+      "pitch_pct": 3.0,
+      "speed": 1.0,
+      "beat": "punch",
+      "line": 14
+    }
+  ],
+  "music": {
+    "file": "assets/music/curious_marimba.wav",
+    "volume": 0.1
+  },
+  "sfx": [
+    {
+      "time": 0.04,
+      "file": "assets/sfx/thwump.wav",
+      "volume": 0.6,
+      "name": "thwump",
+      "line": 1,
+      "word": "slammed"
+    },
+    {
+      "time": 1.65,
+      "file": "assets/sfx/flame_whoosh.wav",
+      "volume": 0.38,
+      "name": "flame_whoosh",
+      "line": 1,
+      "word": "fire"
+    },
+    {
+      "time": 3.1,
+      "file": "assets/sfx/soft_whoosh.wav",
+      "volume": 0.18,
+      "name": "soft_whoosh",
+      "line": 2,
+      "word": null
+    },
+    {
+      "time": 4.72,
+      "file": "assets/sfx/pop.wav",
+      "volume": 0.25,
+      "name": "pop",
+      "line": 2,
+      "word": "flame"
+    },
+    {
+      "time": 6.34,
+      "file": "assets/sfx/jungle.wav",
+      "volume": 0.2,
+      "name": "jungle",
+      "line": 3,
+      "word": null
+    },
+    {
+      "time": 10.0,
+      "file": "assets/sfx/rain.wav",
+      "volume": 0.22,
+      "name": "rain",
+      "line": 4,
+      "word": null
+    },
+    {
+      "time": 11.42,
+      "file": "assets/sfx/rub_sticks.wav",
+      "volume": 0.32,
+      "name": "rub_sticks",
+      "line": 4,
+      "word": "rubbing"
+    },
+    {
+      "time": 13.14,
+      "file": "assets/sfx/carve.wav",
+      "volume": 0.32,
+      "name": "carve",
+      "line": 5,
+      "word": "carved"
+    },
+    {
+      "time": 20.56,
+      "file": "assets/sfx/soft_whoosh.wav",
+      "volume": 0.18,
+      "name": "soft_whoosh",
+      "line": 7,
+      "word": "watch"
+    },
+    {
+      "time": 23.04,
+      "file": "assets/sfx/thwump.wav",
+      "volume": 0.65,
+      "name": "thwump",
+      "line": 8,
+      "word": "slam"
+    },
+    {
+      "time": 23.98,
+      "file": "assets/sfx/hiss_rise.wav",
+      "volume": 0.3,
+      "name": "hiss_rise",
+      "line": 9,
+      "word": "squeezed"
+    },
+    {
+      "time": 26.72,
+      "file": "assets/sfx/ember_pop.wav",
+      "volume": 0.4,
+      "name": "ember_pop",
+      "line": 10,
+      "word": "lit"
+    },
+    {
+      "time": 29.52,
+      "file": "assets/sfx/blow.wav",
+      "volume": 0.35,
+      "name": "blow",
+      "line": 11,
+      "word": "blow"
+    },
+    {
+      "time": 30.71,
+      "file": "assets/sfx/flame_whoosh.wav",
+      "volume": 0.42,
+      "name": "flame_whoosh",
+      "line": 11,
+      "word": "fire"
+    },
+    {
+      "time": 30.96,
+      "file": "assets/sfx/fire_crackle.wav",
+      "volume": 0.22,
+      "name": "fire_crackle",
+      "line": 11,
+      "word": "fire"
+    },
+    {
+      "time": 31.46,
+      "file": "assets/sfx/soft_whoosh.wav",
+      "volume": 0.18,
+      "name": "soft_whoosh",
+      "line": 12,
+      "word": "squeeze"
+    },
+    {
+      "time": 35.33,
+      "file": "assets/sfx/engine_roar.wav",
+      "volume": 0.45,
+      "name": "engine_roar",
+      "line": 13,
+      "word": "diesel"
+    },
+    {
+      "time": 38.84,
+      "file": "assets/sfx/soft_whoosh.wav",
+      "volume": 0.22,
+      "name": "soft_whoosh",
+      "line": 14,
+      "word": "slam"
+    }
+  ]
+}

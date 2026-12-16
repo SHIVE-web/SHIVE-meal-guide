@@ -1,0 +1,6 @@
+render/node_modules/
+build/
+previews/
+assets/
+outputs/*.mp4
+__pycache__/

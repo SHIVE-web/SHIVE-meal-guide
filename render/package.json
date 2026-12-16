@@ -1,0 +1,10 @@
+{
+  "name": "fire-piston-render",
+  "private": true,
+  "type": "module",
+  "description": "Three.js 3D stickman renderer for the Shorts pipeline",
+  "dependencies": {
+    "@fontsource/fredoka": "^5.1.0",
+    "three": "0.170.0"
+  }
+}

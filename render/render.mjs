@@ -1,0 +1,103 @@
+// Drive render/index.html in headless Chromium and turn frames into video.
+//   node render/render.mjs preview [t1,t2,...]      -> previews/*.png (default: 3 stills per shot)
+//   node render/render.mjs video [--workers 4]       -> outputs/fire_piston_short.mp4 (with outputs/final_mix.mp3)
+import { createServer } from "node:http";
+import { readFile, mkdir, writeFile, rm } from "node:fs/promises";
+import { spawn } from "node:child_process";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".woff2": "font/woff2" };
+
+function serve() {
+  return new Promise((res) => {
+    const srv = createServer(async (req, rsp) => {
+      try {
+        const p = path.join(ROOT, decodeURIComponent(new URL(req.url, "http://x").pathname));
+        if (!p.startsWith(ROOT)) throw new Error("outside");
+        const body = await readFile(p);
+        rsp.writeHead(200, { "content-type": TYPES[path.extname(p)] || "application/octet-stream" }); rsp.end(body);
+      } catch { rsp.writeHead(404); rsp.end(); }
+    });
+    srv.listen(0, "127.0.0.1", () => res(srv));
+  });
+}
+
+async function openPage(browser, port) {
+  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+  page.on("pageerror", (e) => { console.error("PAGE ERROR", e.message); process.exit(2); });
+  page.on("console", (m) => { if (m.type() === "error") console.error("console:", m.text()); });
+  await page.goto(`http://127.0.0.1:${port}/render/index.html`);
+  await page.waitForFunction(() => window.READY === true, null, { timeout: 300000 });
+  return page;
+}
+const launch = () => chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const b64 = (d) => Buffer.from(d.split(",")[1], "base64");
+
+function run(cmd, args, opts = {}) {
+  return new Promise((res, rej) => { const p = spawn(cmd, args, { stdio: ["pipe", "inherit", "inherit"], ...opts }); p.on("close", (c) => (c === 0 ? res() : rej(new Error(cmd + " exited " + c)))); if (opts.input) { p.stdin.end(opts.input); } });
+}
+
+async function preview(times) {
+  const srv = await serve(); const browser = await launch(); const page = await openPage(browser, srv.address().port);
+  if (!times) {
+    const shots = await page.evaluate(() => window.SHOT_TIMES);
+    times = []; shots.forEach(([a, b]) => { b = Math.min(b, a + 30); times.push(a + 0.15, (a + b) / 2, b - 0.15); });
+  }
+  await mkdir(path.join(ROOT, "previews"), { recursive: true });
+  for (const t of times) {
+    const t0 = Date.now();
+    const d = await page.evaluate((t) => window.renderTime(t), t);
+    const name = `previews/t${t.toFixed(2).padStart(6, "0")}.png`;
+    await writeFile(path.join(ROOT, name), b64(d));
+    console.log(name, `${Date.now() - t0} ms`);
+  }
+  await browser.close(); srv.close();
+}
+
+async function renderChunk(port, a, b, outFile) {
+  const browser = await launch(); const page = await openPage(browser, port);
+  const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", "30", "-c:v", "mjpeg", "-i", "-",
+    "-vf", "unsharp=5:5:0.45:5:5:0", "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-pix_fmt", "yuv420p", "-r", "30", outFile], { stdio: ["pipe", "inherit", "inherit"] });
+  const done = new Promise((res, rej) => ff.on("close", (c) => (c === 0 ? res() : rej(new Error("ffmpeg " + c)))));
+  const t0 = Date.now();
+  for (let f = a; f < b; f++) {
+    const d = await page.evaluate((f) => window.renderFrame(f), f);
+    if (!ff.stdin.write(b64(d))) await new Promise((r) => ff.stdin.once("drain", r));
+    if ((f - a) % 60 === 0) console.log(`[${a}-${b}] frame ${f} (${((Date.now() - t0) / Math.max(1, f - a + 1)).toFixed(0)} ms/f)`);
+  }
+  ff.stdin.end(); await done; await browser.close();
+}
+
+async function video(workers) {
+  const srv = await serve(); const port = srv.address().port;
+  const tl = JSON.parse(await readFile(path.join(ROOT, "build/timeline.json"), "utf8"));
+  const total = Math.round(tl.duration * 30);
+  const dir = path.join(ROOT, "build/chunks"); await rm(dir, { recursive: true, force: true }); await mkdir(dir, { recursive: true });
+  const per = Math.ceil(total / workers); const files = [];
+  const jobs = [];
+  for (let w = 0; w < workers; w++) {
+    const a = w * per, b = Math.min(total, (w + 1) * per); if (a >= b) break;
+    const f = path.join(dir, `chunk_${w}.mp4`); files.push(f); jobs.push(renderChunk(port, a, b, f));
+  }
+  await Promise.all(jobs); srv.close();
+  const list = path.join(dir, "list.txt"); await writeFile(list, files.map((f) => `file '${f}'`).join("\n"));
+  const silent = path.join(dir, "video.mp4");
+  await run("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list, "-c", "copy", silent]);
+  await mkdir(path.join(ROOT, "outputs"), { recursive: true });
+  const outMp4 = path.join(ROOT, "outputs/fire_piston_short.mp4");
+  // master the mix to about -14 LUFS for Shorts; keep the picture untouched
+  await run("ffmpeg", ["-y", "-loglevel", "error", "-i", silent, "-i", path.join(ROOT, "outputs/final_mix.mp3"),
+    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "dynaudnorm=f=150:g=15:p=0.9:m=8,acompressor=threshold=-24dB:ratio=4:attack=5:release=200:makeup=3,loudnorm=I=-14.6:TP=-1.5:LRA=3", "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
+    "-shortest", "-movflags", "+faststart", outMp4]);
+  console.log("wrote", outMp4, `${total} frames`);
+}
+
+const [mode, arg, arg2] = process.argv.slice(2);
+if (mode === "preview") await preview(arg ? arg.split(",").map(Number) : null);
+else if (mode === "video") await video(arg === "--workers" ? Number(arg2) : 4);
+else console.log("usage: render.mjs preview [times] | video [--workers N]");
