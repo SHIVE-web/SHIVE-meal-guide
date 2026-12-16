@@ -50,17 +50,19 @@ SFX_CUES = [
     (3, None, "jungle", -0.1, 0.20),
     (4, None, "rain", -0.1, 0.22),
     (4, "rubbing", "rub_sticks", 0.0, 0.32),
-    (5, "carved", "carve", 0.0, 0.32),
+    (5, "tiny", "carve", 0.1, 0.32),      # he sits down and starts carving
     (7, "watch", "soft_whoosh", 0.0, 0.18),
     (8, "slam", "thwump", -0.02, 0.65),
+    (9, None, "soft_whoosh", -0.5, 0.22),  # camera pushes into the tube
     (9, "squeezed", "hiss_rise", -0.2, 0.30),
     (10, "lit", "ember_pop", 0.0, 0.40),
+    (11, None, "soft_whoosh", -0.25, 0.2),  # camera pulls back out of the ember
     (11, "blow", "blow", 0.0, 0.35),
     (11, "fire", "flame_whoosh", -0.05, 0.42),
     (11, "fire", "fire_crackle", 0.2, 0.22),
     (12, "squeeze", "soft_whoosh", 0.0, 0.18),
     (13, "diesel", "engine_roar", -0.15, 0.45),
-    (14, "slam", "soft_whoosh", 0.0, 0.22),
+    (14, "watch", "soft_whoosh", -0.05, 0.26),  # whip-pan back to grandpa
 ]
 # Cues that also shake the camera (strong physical impacts).
 SHAKE = {"thwump": 1.0, "engine_roar": 0.55, "flame_whoosh": 0.35}

@@ -177,12 +177,12 @@
       "word": "rubbing"
     },
     {
-      "time": 14.26,
+      "time": 14.8,
       "file": "assets/sfx/carve.wav",
       "volume": 0.32,
       "name": "carve",
       "line": 5,
-      "word": "carved"
+      "word": "tiny"
     },
     {
       "time": 22.42,
@@ -201,6 +201,14 @@
       "word": "slam"
     },
     {
+      "time": 25.2,
+      "file": "assets/sfx/soft_whoosh.wav",
+      "volume": 0.22,
+      "name": "soft_whoosh",
+      "line": 9,
+      "word": null
+    },
+    {
       "time": 26.04,
       "file": "assets/sfx/hiss_rise.wav",
       "volume": 0.3,
@@ -215,6 +223,14 @@
       "name": "ember_pop",
       "line": 10,
       "word": "lit"
+    },
+    {
+      "time": 31.19,
+      "file": "assets/sfx/soft_whoosh.wav",
+      "volume": 0.2,
+      "name": "soft_whoosh",
+      "line": 11,
+      "word": null
     },
     {
       "time": 32.14,
@@ -257,12 +273,12 @@
       "word": "diesel"
     },
     {
-      "time": 42.76,
+      "time": 42.31,
       "file": "assets/sfx/soft_whoosh.wav",
-      "volume": 0.22,
+      "volume": 0.26,
       "name": "soft_whoosh",
       "line": 14,
-      "word": "slam"
+      "word": "watch"
     }
   ]
 }

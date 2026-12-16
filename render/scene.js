@@ -457,7 +457,7 @@ function setFire(t, level) {
   fireLight.intensity = level * (14 + 3 * Math.sin(t * 17) + 2 * Math.sin(t * 29));
 }
 // huts
-function makeHut(x, z, ry, s = 1) {
+function makeHut(x, z, ry, s = 1, ladder = true) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; g.scale.setScalar(s); add(g);
   const bambooM = new THREE.MeshStandardMaterial({ map: TEX.bamboo, roughness: 0.8 });
   const stiltM = M.std(0x7a5a32);
@@ -468,8 +468,8 @@ function makeHut(x, z, ry, s = 1) {
   const win = mesh(new THREE.PlaneGeometry(0.8, 0.6), new THREE.MeshStandardMaterial({ color: 0xffc070, emissive: 0xff9a40, emissiveIntensity: 0.6 })); win.position.set(-1.0, 4.1, 1.505); g.add(win);
   const roof = mesh(new THREE.ConeGeometry(3.6, 2.2, 4, 1), new THREE.MeshStandardMaterial({ map: TEX.thatch, roughness: 0.95 })); roof.rotation.y = Math.PI / 4; roof.position.y = 6.05; roof.scale.set(1.25, 1, 1.05); g.add(roof);
   // ladder
-  for (const lx of [1.55, 2.15]) { const rail = mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.3, 8), stiltM); rail.position.set(lx, 1.5, 2.25); rail.rotation.x = -0.32; g.add(rail); }
-  for (let i = 0; i < 6; i++) { const rung = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.62, 8), stiltM); rung.rotation.z = Math.PI / 2; rung.position.set(1.85, 0.3 + i * 0.5, 2.55 - i * 0.165); g.add(rung); }
+  if (ladder) for (const lx of [1.55, 2.15]) { const rail = mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.3, 8), stiltM); rail.position.set(lx, 1.5, 2.25); rail.rotation.x = -0.32; g.add(rail); }
+  if (ladder) for (let i = 0; i < 6; i++) { const rung = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.62, 8), stiltM); rung.rotation.z = Math.PI / 2; rung.position.set(1.85, 0.3 + i * 0.5, 2.55 - i * 0.165); g.add(rung); }
   // underside storage: pots and woodpile
   const potM = M.std(0xb5603a, { roughness: 0.8 });
   const pts = []; for (let i = 0; i <= 10; i++) { const v = i / 10; pts.push(new THREE.Vector2(0.18 + Math.sin(v * Math.PI) * 0.16 - (v > 0.85 ? (v - 0.85) * 0.6 : 0), v * 0.5)); }
@@ -477,11 +477,11 @@ function makeHut(x, z, ry, s = 1) {
   const logM = new THREE.MeshStandardMaterial({ map: TEX.wood, color: 0x9a6a40 });
   for (let r = 0; r < 3; r++) for (let i = 0; i < 4 - r; i++) { const l = mesh(new THREE.CylinderGeometry(0.11, 0.11, 1.2, 10), logM); l.rotation.x = Math.PI / 2; l.position.set(1.0 + i * 0.23 + r * 0.11, 0.11 + r * 0.2, -1.0); g.add(l); }
   // hanging lantern under the deck
-  const lan = mesh(new THREE.SphereGeometry(0.12, 12, 10), new THREE.MeshStandardMaterial({ color: 0xffd090, emissive: 0xffa040, emissiveIntensity: 1.4 })); lan.position.set(-0.2, 2.45, 0.6); g.add(lan);
-  const cord = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 4), M.black); cord.position.set(-0.2, 2.67, 0.6); g.add(cord);
+  const lan = mesh(new THREE.SphereGeometry(0.12, 12, 10), new THREE.MeshStandardMaterial({ color: 0xffd090, emissive: 0xffa040, emissiveIntensity: 1.4 })); lan.position.set(-1.4, 2.45, -0.9); g.add(lan);
+  const cord = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 4), M.black); cord.position.set(-1.4, 2.67, -0.9); g.add(cord);
   return g;
 }
-const hut = makeHut(-5.2, -3.2, 0.35);
+const hut = makeHut(-5.2, -3.2, 0.35, 1, false);
 makeHut(7.5, -9, -0.5, 0.9);
 makeHut(-14, -14, 0.8, 0.85);
 // stool + workbench under main hut
@@ -512,14 +512,14 @@ function makePalm(x, z, h = 6, lean = 0.25, ry = 0) {
   for (let i = 0; i < 4; i++) { const c = mesh(new THREE.SphereGeometry(0.13, 10, 8), M.std(0x6a4a24)); c.position.copy(top).add(V(Math.cos(i * 1.6) * 0.16, -0.15, Math.sin(i * 1.6) * 0.16)); g.add(c); }
   return g;
 }
-const palmSpots = [[-9, -5, 7], [-7.5, 3, 6.2], [5.5, -4, 6.8], [9, 2, 7.4], [-3, -10, 7.8], [3, -12, 6.6], [-11, 6, 6], [12, -3, 6.5], [0.5, -16, 8], [-16, -4, 7], [15, 6, 6.8], [-4, 9, 6.4]];
+const palmSpots = [[-9, -5, 7], [-7.5, 3, 6.2], [5.5, -4, 6.8], [8.6, 2, 7.4], [-3, -10, 7.8], [3, -12, 6.6], [-11, 6, 6], [0.5, -16, 8], [-16, -4, 7], [-4, 9, 6.4], [7.5, 9, 6.6]];
 palmSpots.forEach(([x, z, h], i) => makePalm(x, z, h, R(0.15, 0.4), R(0, 6)));
 const bushM = [M.std(0x3f7a2c), M.std(0x4d8c34), M.std(0x5e9a3c), M.std(0x2f6624)];
 function makeBush(x, z, s = 1) { const g = new THREE.Group(); clutter.push(g); g.position.set(x, 0, z); g.scale.setScalar(s); for (let i = 0; i < 5; i++) { const b = mesh(new THREE.IcosahedronGeometry(R(0.35, 0.6), 1), bushM[i % 4]); b.position.set(R(-0.5, 0.5), R(0.25, 0.55), R(-0.4, 0.4)); g.add(b); } add(g); return g; }
-const bushSpots = [[-7, -2], [-6.5, 1.2], [4, -2.6], [6.4, 0.5], [-2.8, -6.5], [2.2, -7], [8.5, -5.5], [-10, 1], [10.5, 4.5], [-3.8, 5.8], [3.6, 6.4], [-12, -8], [13, -7], [0, -9], [-8.5, 8], [7, 8.5]];
+const bushSpots = [[-7, -2], [-6.5, 1.2], [4, -2.6], [6.4, 0.5], [-2.8, -6.5], [2.2, -7], [8.5, -5.5], [-10, 1], [-3.8, 5.8], [3.6, 6.4], [-12, -8], [0, -9], [-8.5, 8], [7, 8.5]];
 bushSpots.forEach(([x, z]) => makeBush(x, z, R(0.8, 1.4)));
 const fernM = new THREE.MeshStandardMaterial({ map: TEX.fern, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.85 });
-for (let i = 0; i < 40; i++) { const a = R(0, Math.PI * 2), r = R(4.2, 16); const g = new THREE.Group(); for (let k = 0; k < 3; k++) { const f = mesh(new THREE.PlaneGeometry(1.2, 1.2), fernM, false, false); f.position.y = 0.55; f.rotation.y = (k / 3) * Math.PI; g.add(f); } g.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); g.scale.setScalar(R(0.7, 1.3)); add(g); clutter.push(g); }
+for (let i = 0; i < 40; i++) { const a = R(0, Math.PI * 2), r = R(4.2, 16); if (Math.cos(a) * r > 8.5) continue; const g = new THREE.Group(); for (let k = 0; k < 3; k++) { const f = mesh(new THREE.PlaneGeometry(1.2, 1.2), fernM, false, false); f.position.y = 0.55; f.rotation.y = (k / 3) * Math.PI; g.add(f); } g.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); g.scale.setScalar(R(0.7, 1.3)); add(g); clutter.push(g); }
 for (let i = 0; i < 18; i++) { const a = R(0, Math.PI * 2), r = R(3, 12); const s = mesh(new THREE.DodecahedronGeometry(R(0.12, 0.3)), M.std(0x8a8680)); s.position.set(Math.cos(a) * r, 0.06, Math.sin(a) * r); s.scale.y = 0.6; add(s); clutter.push(s); }
 // bamboo fence
 for (let i = 0; i < 26; i++) { const p = mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.1 + R(0, 0.2), 8), M.std(0xb89a5a)); p.position.set(-1 + i * 0.32, 0.55, -7.5 + Math.sin(i * 0.3) * 0.3); add(p); }
@@ -529,7 +529,7 @@ for (let i = 0; i < 9; i++) { const hl = mesh(new THREE.SphereGeometry(R(10, 18)
 for (let i = 0; i < 7; i++) { const mt = mesh(new THREE.ConeGeometry(R(16, 24), R(18, 30), 8), M.std(0x5c7a7c, { flatShading: true }), false, false); const a = -Math.PI / 2 + (i - 3) * 0.55; mt.position.set(Math.cos(a) * 85, 6, Math.sin(a) * 85); add(mt); }
 // sign: SOUTHEAST ASIA
 const seaSign = makeSign(2.4, 0.9, (g, w, h) => { parchment(g, w, h, "#f6e7c1"); signText(g, "SOUTHEAST ASIA", w / 2, h * 0.5, h * 0.34, "#2f8f83", "#173a35"); }, { postH: 1.4 });
-seaSign.position.set(3.6, 1.8, 2.6); seaSign.rotation.y = -0.35; village.add(seaSign);
+seaSign.position.set(-3.6, 1.8, -6.4); seaSign.rotation.y = 0.35; village.add(seaSign);
 // "No spark / no match / no flame" placards
 function placard(label, icon) {
   return makeSign(1.15, 1.15, (g, w, h, state) => {
@@ -548,7 +548,8 @@ placards.forEach((p, i) => { p.position.set(-2.0 + i * 1.1, 1.425 * 0.85, -1.6 +
 // chalkboard for the plain-language why
 const chalk = makeSign(2.6, 1.7, (g, w, h, state) => {
   g.fillStyle = "#24352c"; g.fillRect(0, 0, w, h); speckle(g, w, h, 200, ["#2e4338", "#1c2a22"], 6, 30, 0.4);
-  const s = state || 0;
+  if (state === undefined || state < 0) return;
+  const s = state;
   g.strokeStyle = "#f4f1e4"; g.lineWidth = 8; g.lineCap = "round"; g.lineJoin = "round";
   // tube + plunger drawing
   const tx = w * 0.2, ty = h * 0.25;
@@ -637,12 +638,11 @@ function setLab(t, plungerY, heat, tinderHeat) {
 }
 
 // ------------------------------------------------------------------ ROAD SET at x=-70
-const ROAD = V(-70, 0, 0);
-const road = new THREE.Group(); road.position.copy(ROAD); scene.add(road);
+const ROAD = V(13, 0, 0);
+const road = new THREE.Group(); road.position.copy(ROAD); road.rotation.y = -Math.PI / 2; scene.add(road);
 const truck = new THREE.Group(); road.add(truck);
 const wheels = [];
 {
-  const ground = mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ map: TEX.grass, roughness: 0.95 }), false, true); ground.rotation.x = -Math.PI / 2; road.add(ground);
   const asphalt = mesh(new THREE.PlaneGeometry(7, 200), new THREE.MeshStandardMaterial({ map: TEX.asphalt, roughness: 0.9 }), false, true); asphalt.rotation.x = -Math.PI / 2; asphalt.rotation.z = Math.PI / 2; asphalt.position.y = 0.01; road.add(asphalt);
   for (let i = -40; i < 40; i++) { const d = mesh(new THREE.PlaneGeometry(1.6, 0.16), M.std(0xf2d24a), false, true); d.rotation.x = -Math.PI / 2; d.position.set(i * 3, 0.02, 0); road.add(d); }
   for (let i = -20; i < 20; i++) { for (const s of [-1, 1]) { const pole = mesh(new THREE.BoxGeometry(0.1, 0.8, 0.1), M.std(0xf4f4f0)); pole.position.set(i * 6, 0.4, s * 4.2); road.add(pole); } }
@@ -670,8 +670,8 @@ const wheels = [];
   truck.userData.stackTop = V(1.35, 4.15, 1.0);
   // roadside palms and hills
   const palmSpotsR = [[-30, -9], [-18, 10], [-6, -11], [8, 9], [20, -10], [34, 11], [-40, 12], [44, -12]];
-  for (const [x, z] of palmSpotsR) { const p = makePalm(ROAD.x + x, ROAD.z + z, R(6, 8), R(0.15, 0.35), R(0, 6)); village.remove(p); road.add(p); p.position.set(x, 0, z); }
-  for (let i = 0; i < 12; i++) { const b = makeBush(0, 0, R(1, 1.6)); village.remove(b); road.add(b); b.position.set(-50 + i * 9 + R(-2, 2), 0, (i % 2 ? 1 : -1) * R(6, 9)); }
+  for (const [x, z] of palmSpotsR.filter(([, z]) => z < 0)) { const p = makePalm(ROAD.x + x, ROAD.z + z, R(6, 8), R(0.15, 0.35), R(0, 6)); village.remove(p); road.add(p); p.position.set(x, 0, z); }
+  for (let i = 0; i < 12; i++) { const b = makeBush(0, 0, R(1, 1.6)); village.remove(b); road.add(b); b.position.set(-50 + i * 9 + R(-2, 2), 0, -R(6, 9)); }
   for (let i = 0; i < 8; i++) { const mt = mesh(new THREE.ConeGeometry(R(18, 26), R(20, 32), 8), M.std(0x6a7a96, { flatShading: true }), false, false); mt.position.set(-60 + i * 18, 6, -70 - R(0, 15)); road.add(mt); }
 }
 const compare = makeSign(3.4, 2.0, (g, w, h) => {
@@ -690,45 +690,11 @@ const compare = makeSign(3.4, 2.0, (g, w, h) => {
   signText(g, "=", w * 0.5, h * 0.52, h * 0.3, "#ffb347");
   signText(g, "SAME TRICK!", w * 0.5, h * 0.9, h * 0.1, "#fff7e0");
 }, { postH: 1.6, glow: 0.22 });
-compare.position.set(ROAD.x + 1.5, 2.55, ROAD.z - 5.6); compare.rotation.y = 0.1;
+road.add(compare); compare.position.set(1.5, 2.55, -5.6); compare.rotation.y = 0.1;
 
-// ------------------------------------------------------------------ SHOTS
-// grandpa pose with piston at chest. out: plunger lift 0..1
-function grandpaPistonPose(out, opts = {}) {
-  const tubeBase = V(0.12, opts.tubeY ?? 0.6, 0.42);
-  piston.g.position.copy(grandpa.root.localToWorld(tubeBase.clone()));
-  piston.g.quaternion.copy(grandpa.root.quaternion);
-  const knobY = tubeBase.y + 0.63 + out * 0.42 + 0.05;
-  grandpa.pose({ lh: [tubeBase.x - 0.1, tubeBase.y + 0.2, tubeBase.z], rh: [tubeBase.x + 0.02, knobY, tubeBase.z], lpole: [-0.8, -0.3, -0.2], rpole: [0.9, 0.2, -0.3], lean: opts.lean || 0.06, nod: opts.nod ?? 0.12, tilt: opts.tilt || 0, hipY: opts.hipY, lf: opts.lf, rf: opts.rf });
-}
-// slam curve: held raised pose -> contact within 3 frames
-function slamOut(t, tc) { if (t < tc - 0.1) return 1; if (t < tc) return lerp(1, 0, ((t - (tc - 0.1)) / 0.1) ** 2); return 0; }
-
-const tSlam1 = wt("slammed", 1), tFire1 = wt("fire", 1);
-const tSlam2 = TL.cues.filter((c) => c.name === "thwump")[1].t;
-const tWatchEnd = wt("watch", 14);
-
-function hideAll() {
-  for (const k in CO) CO[k].visible = false;
-  [dust, steam, exhaust, sparks].forEach(hidePool);
-  shavings.forEach((s) => (s.visible = false)); toolKnife.visible = false;
-  piston.g.visible = false; drill.visible = false; rain.visible = false; wetGround.visible = false;
-  grandpa.root.visible = boy.root.visible = trucker.root.visible = false;
-  village.visible = lab.visible = road.visible = false;
-  placards.forEach((p) => (p.visible = false));
-  setFire(0, 0); nest.material.emissiveIntensity = 0;
-  [thermo, insideSign, compare].forEach((s) => (s.visible = false));
-  labParts.tglow.visible = false;
-}
-function showVillage() { village.visible = true; placards.forEach((p) => (p.visible = false)); }
-
-// camera path helper: keys [{pos, look, fov}] blended over u in [0,1]
-function camPath(u, keys) {
-  const n = keys.length - 1; const x = softEase(u) * n; const i = Math.min(n - 1, Math.floor(x)); const f = x - i;
-  const e = lerp(f, easeIO(f), 0.5);
-  const a = keys[i], b = keys[i + 1];
-  return { pos: vl(a.pos, b.pos, e), look: vl(a.look, b.look, e), fov: lerp(a.fov || 40, b.fov || 40, e) };
-}
+// ------------------------------------------------------------------ ONE-SHOT STORY
+// One continuous camera move through one world. Characters walk between story spots, light and
+// weather change smoothly, and the trip "inside the tube" is a push-in / pull-out match, not a cut.
 const HUT = (x, y, z) => hut.localToWorld(V(x, y, z));
 // frame a subject: centre c (ground point), half-width to keep in frame, azimuth/elevation in degrees,
 // topY = highest point to keep (hat tops, signs) placed at topFrac from the top of the frame
@@ -742,223 +708,375 @@ function cf(c, halfW, az, el, fov = 50, topY = 2.6, topFrac = 0.2) {
   return { pos, look, fov };
 }
 const cfH = (c, halfW, az, ...rest) => cf(hut.localToWorld(c.clone()), halfW, az + (hut.rotation.y * 180) / Math.PI, ...rest);
-
 scene.updateMatrixWorld(true);
 
-const SHOTS = [];
-const shot = (end, fn) => SHOTS.push({ end, fn });
-
-// S1: the slam (hook)
-shot(LS(2) + 0.08, (t, u) => {
-  showVillage(); setMood("dusk", V(0, 0, 0));
-  grandpa.root.visible = boy.root.visible = true; piston.g.visible = true;
-  grandpa.place(-1.3, 0, 1.1, 0.45);
-  const o = slamOut(t, tSlam1 + 0.03) * 0.7;
-  grandpaPistonPose(o);
-  const heat = t > tSlam1 ? clamp((t - tSlam1) / 0.15) * (0.55 + 0.45 * sstep(tFire1 - 0.3, tFire1 + 0.2, t)) : 0;
-  piston.set(o, heat);
-  grandpa.setFace(t < tSlam1 + 0.03 ? { eyes: "dot", brow: -0.6, mouth: "smirk" } : t < tFire1 ? { eyes: "squint", brow: -0.4, mouth: "grin" } : { eyes: "big", brow: 1, mouth: "grin" }, { x: 0.3, y: 0.5 });
-  boy.place(0.9, 0, 1.8, -0.6); boy.pose({ lh: [-0.2, 1.05, 0.25], rh: [0.2, 1.05, 0.25], lpole: [-1, -0.4, 0], rpole: [1, -0.4, 0] });
-  boy.setFace(t > tFire1 ? { eyes: "big", brow: 1, mouth: "o" } : { eyes: "dot", brow: 0.4, mouth: "smile", blink: blinkAt(t, 1) }, { x: -0.5, y: 0.2 });
-  setFire(t, 0); burst(dust, t, tSlam1 + 0.03, piston.g.position.clone().add(V(0, 0.55, 0)), { life: 0.6, spread: 0.35, rise: 0.2, size: 0.14, op: 0.6 });
-  showCallout(CO.thwump, t, tSlam1 + 0.03, LS(2) - 0.1, V(0.25, 2.55, 1.6), 0.62);
-  return camPath(u, [cf(V(-0.2, 0, 1.45), 1.65, 14, 6, 50, 2.6, 0.22), cf(V(-0.75, 0, 1.25), 1.2, 8, 4, 48, 2.6, 0.24)]);
-});
-// S2: boy reaction + NO SPARK / NO MATCH / NO FLAME
+// ---- timing anchors (all from the voice timeline)
+const tSlam1 = wt("slammed", 1), tFire1 = wt("fire", 1);
 const tSpark = wt("spark", 2), tMatch = wt("match", 2), tFlame = wt("flame", 2), tWhere = wt("where", 2);
-shot(LS(3) + 0.08, (t, u) => {
-  showVillage(); setMood("dusk", V(0, 0, 0));
-  boy.root.visible = true; placards.forEach((p) => (p.visible = true));
-  boy.place(1.3, 0, 0.2, -0.35);
-  const gasp = t < tWhere;
-  boy.pose(gasp ? { lh: [-0.14, 1.32, 0.22], rh: [0.14, 1.32, 0.22], lpole: [-1, -0.6, 0], rpole: [1, -0.6, 0], lean: -0.08 } : { lh: [-0.42, 1.25, 0.1], rh: [0.42, 1.25, 0.1], lpole: [-0.6, -1, 0], rpole: [0.6, -1, 0], tilt: 0.15 });
-  boy.setFace(gasp ? { eyes: "big", brow: 1, mouth: "o" } : { eyes: "dot", brow: 0.8, worry: true, mouth: "frown" }, { x: 0.4, y: 0 });
-  [tSpark, tMatch, tFlame].forEach((tt, i) => { const p = placards[i]; const k = popIn(t, tt - 0.12, 0.2); p.scale.setScalar(Math.max(0.001, k * 0.85)); redrawSign(p, t > tt ? "x" : "plain"); });
-  showCallout(CO.q, t, tWhere, LS(3) + 0.2, V(0.3, 2.8, 0.6), 0.95);
-  showCallout(CO.gasp, t, LS(2) + 0.05, tSpark + 0.1, V(0.4, 2.85, 0.3), 0.45);
-  return camPath(u, [cf(V(-0.35, 0, -0.4), 2.4, -4, 6, 50, 2.6, 0.22), cf(V(-0.3, 0, -0.3), 2.15, 2, 4, 48, 2.55, 0.24)]);
-});
-// S3: establishing village, SOUTHEAST ASIA
-shot(LS(4) + 0.08, (t, u) => {
-  showVillage(); setMood("golden", V(0, 0, 0));
-  grandpa.root.visible = boy.root.visible = true;
-  grandpa.place(-0.6, 0, 1.4, 0.6); grandpa.pose({ lh: [-0.3, 0.95, 0.08], rh: [0.33, 1.0, 0.1] }); grandpa.setFace({ mouth: "smile", blink: blinkAt(t, 2) });
-  boy.place(0.6, 0, 1.6, -0.7); boy.pose({}); boy.setFace({ mouth: "smile", blink: blinkAt(t, 3) });
-  setFire(t, 0);
-  return camPath(u, [cf(V(0.5, 0, 0.5), 6.0, 22, 22, 50, 4.0, 0.3), cf(V(0.3, 0, 0.8), 4.2, 16, 12, 48, 3.0, 0.3)]);
-});
-// S4: rain, rubbing sticks fails
 const tRub = wt("rubbing", 4), tForever = wt("forever", 4);
-shot(LS(5) + 0.08, (t, u) => {
-  showVillage(); setMood("rain", V(0, 0, 0)); setRain(t, true, V(0, 0, 2)); wetGround.visible = true;
-  grandpa.root.visible = true; drill.visible = true;
-  grandpa.place(0.3, 0, 1.6, 0.0);
-  drill.position.set(0.3, 0, 2.05);
-  const rubbing = t > tRub - 0.3; const ph = Math.sin(t * 2 * Math.PI * 3.2);
-  const st = drill.getObjectByName("stick"); st.rotation.y = t * 30;
-  const hy = 0.55 + 0.1 * Math.sin(t * 1.3);
-  grandpa.pose({ hipY: 0.48, lf: [-0.22, 0.04, 0.32], rf: [0.22, 0.04, 0.32], kpoleL: [-0.4, 0.5, 1], kpoleR: [0.4, 0.5, 1], lean: 0.35, nod: 0.25,
-    lh: [0.0 - 0.05 + (rubbing ? ph * 0.08 : 0), hy, 0.44], rh: [0.1 + 0.05 - (rubbing ? ph * 0.08 : 0), hy, 0.46], lpole: [-1, 0, 0], rpole: [1, 0, 0] });
-  grandpa.setFace(t > tForever - 0.2 ? { eyes: "closed", brow: -0.8, mouth: "frown" } : { eyes: "squint", brow: -0.6, mouth: "flat", worry: true }, { x: 0, y: 0.6 });
-  burst(steam, t, tForever - 0.1, V(0.35, 0.25, 2.05), { life: 1.2, spread: 0.2, rise: 0.9, size: 0.25, op: 0.55, stagger: 0.5 });
-  showCallout(CO.ugh, t, tForever - 0.05, LS(5) + 0.2, V(-0.15, 2.4, 2.3), 0.42);
-  return camPath(u, [cf(V(0.3, 0, 1.8), 1.2, 32, 8, 50, 2.15, 0.24), cf(V(0.3, 0, 1.8), 1.0, 24, 6, 48, 2.1, 0.26)]);
-});
-// S5: carving the tube under the hut
-const tCarve = wt("carved", 5), tTube = wt("tube", 5), tPlunger = wt("plunger", 5);
-shot(LS(6) + 0.08, (t, u) => {
-  showVillage(); setMood("rain", V(-5, 0, -3)); setRain(t, true, HUT(0, 0, 6)); wetGround.visible = true;
-  grandpa.root.visible = true; piston.g.visible = true; toolKnife.visible = true;
-  const base = HUT(0, 0, 0.2); grandpa.root.position.copy(base); grandpa.root.rotation.set(0, hut.rotation.y + 0.25, 0); grandpa.root.updateMatrixWorld(true);
-  // hold the piston diagonally on the lap, knife strokes on the right
-  const tubeL = V(-0.02, 0.86, 0.42);
-  piston.g.position.copy(grandpa.root.localToWorld(tubeL.clone()));
-  piston.g.quaternion.copy(grandpa.root.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0.9, 0, -0.5)));
-  piston.set(0.35, 0);
-  const stroke = (t > tCarve - 0.2) ? (Math.sin((t - tCarve) * 2 * Math.PI / 0.42) * 0.5 + 0.5) : 0.5;
-  const rh = V(0.22 - stroke * 0.12, 1.0 + stroke * 0.05, 0.5 + stroke * 0.08);
-  grandpa.pose({ hipY: 0.55, hipZ: 0.0, lf: [-0.2, 0.04, 0.42], rf: [0.2, 0.04, 0.42], kpole: [0, 1, 1], lean: 0.25, nod: 0.35, lh: [-0.12, 0.95, 0.4], rh: rh.toArray(), lpole: [-1, -0.3, 0], rpole: [1, -0.5, -0.3] });
-  toolKnife.position.copy(grandpa.root.localToWorld(rh.clone().add(V(-0.04, 0.02, 0.06)))); toolKnife.quaternion.copy(grandpa.root.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0.4, 0.9, 0)));
-  grandpa.setFace({ eyes: "dot", brow: -0.3, mouth: "smirk", blink: blinkAt(t, 4) }, { x: -0.2, y: 0.8 });
-  shavings.forEach((s, i) => { const u2 = ((t - tCarve) * 0.9 + s.userData.a) % 1; s.visible = t > tCarve - 0.1; const p0 = toolKnife.position; s.position.set(p0.x + (s.userData.b - 0.5) * 0.3, Math.max(0.02, p0.y - u2 * 1.0), p0.z + (s.userData.c - 0.3) * 0.3); s.rotation.set(t * 4 + i, t * 3, 0); });
-  showCallout(CO.tube, t, tTube - 0.05, LS(6) + 0.2, HUT(-0.5, 1.0, 1.0), 0.3);
-  showCallout(CO.plunger, t, tPlunger - 0.05, LS(6) + 0.2, HUT(0.9, 1.62, 1.0), 0.3);
-  return camPath(u, [cfH(V(0.25, 0, 0.5), 1.3, 12, 4, 50, 2.25, 0.24), cfH(V(0.2, 0, 0.5), 1.05, 4, 3, 48, 2.2, 0.26)]);
-});
-// S6: boy asks, grandpa grins (two lines)
+const tTube = wt("tube", 5), tPlunger = wt("plunger", 5);
 const q6a = wt("grandpa", 6), q6b = wt("hot", 6, "end"), q7a = wt("slam", 7), q7b = wt("watch", 7, "end");
-shot(LS(8) + 0.08, (t, u) => {
-  showVillage(); setMood("golden", V(-5, 0, -3));
-  grandpa.root.visible = boy.root.visible = true; piston.g.visible = true;
-  grandpa.root.position.copy(HUT(-0.3, 0, 0.6)); grandpa.root.rotation.set(0, hut.rotation.y + 0.55, 0); grandpa.root.updateMatrixWorld(true);
-  grandpaPistonPose(t > q7a ? 0.7 : 0.25, { nod: t > q7a ? 0.05 : 0.1 }); piston.set(t > q7a ? 0.7 : 0.25, 0);
-  grandpa.setFace(t < LS(7) ? { eyes: "dot", brow: 0.3, mouth: "smile", blink: blinkAt(t, 5) } : { eyes: "squint", brow: -0.5, mouth: talking(t, q7a, q7b) || "grin" }, { x: 0.5, y: 0.2 });
-  boy.root.position.copy(HUT(0.9, 0, 1.5)); boy.root.rotation.set(0, hut.rotation.y - 0.9, 0);
-  boy.pose(t < LS(7) ? { lh: [-0.34, 1.2, 0.2], rh: [0.3, 1.45, 0.1], lpole: [-1, -0.5, 0], rpole: [1, -0.3, 0], tilt: 0.12 } : { lh: [-0.3, 0.98, 0.05], rh: [0.3, 0.98, 0.05] });
-  boy.setFace({ eyes: t < LS(7) ? "dot" : "big", brow: t < LS(7) ? 0.7 : 1, mouth: talking(t, q6a, q6b) || (t < LS(7) ? "smile" : "o"), blink: blinkAt(t, 6) }, { x: -0.5, y: 0.1 });
-  showCallout(CO.q2, t, q6b - 0.25, LS(7) + 0.15, HUT(1.85, 2.2, 1.4), 0.45);
-  showCallout(CO.ex, t, q7b - 0.3, LS(8) + 0.2, HUT(-1.35, 2.75, 0.9), 0.45);
-  const c = HUT(0.3, 1.4, 1.0);
-  return camPath(u, [cfH(V(0.3, 0, 1.0), 1.7, 22, 4, 50, 2.6, 0.22), cfH(V(0.3, 0, 1.0), 1.55, 8, 3, 50, 2.6, 0.23), cfH(V(0.25, 0, 1.0), 1.45, -4, 3, 48, 2.6, 0.24)]);
-});
-// S7: the slam, close
-shot(LS(9) + 0.08, (t, u) => {
-  showVillage(); setMood("golden", V(0, 0, 0));
-  grandpa.root.visible = true; piston.g.visible = true;
-  grandpa.place(0, 0, 0.9, 0.2);
-  const o = slamOut(t, tSlam2 + 0.04) * 0.7; grandpaPistonPose(o, { nod: 0.15 }); piston.set(o, t > tSlam2 ? 0.35 : 0);
-  grandpa.setFace(t < tSlam2 ? { eyes: "squint", brow: -0.9, mouth: "flat" } : { eyes: "closed", brow: -0.9, mouth: "grin" }, { x: 0, y: 0.7 });
-  burst(dust, t, tSlam2 + 0.04, piston.g.position.clone().add(V(0, 0.55, 0)), { life: 0.6, spread: 0.35, rise: 0.2, size: 0.14, op: 0.6 });
-  showCallout(CO.slam, t, tSlam2 + 0.04, LS(9) + 0.2, V(1.15, 2.6, 1.7), 0.5);
-  const tc = piston.g.position.clone().add(V(0, 0.55, 0));
-  return camPath(u, [cf(V(0.0, 0, 0.9), 1.25, 52, 2, 50, 2.6, 0.22), cf(V(0.0, 0, 0.9), 1.05, 44, 0, 48, 2.6, 0.24)]);
-});
-// S8: inside the tube (L9 + L10), one long travel
-const tSq = wt("squeezed", 9), tOven = wt("oven", 9), tLit = wt("lit", 10);
-shot(LS(11) + 0.08, (t, u) => {
-  lab.visible = true; setMood("lab", LAB); thermo.visible = insideSign.visible = true; labParts.tglow.visible = true;
-  const press = sstep(LS(9) - 0.1, tOven, t);
-  const plY = lerp(4.0, 1.35, press);
-  const heat = clamp(press * 1.1);
-  const th = sstep(tLit - 0.15, tLit + 0.5, t);
-  setLab(t, plY, heat, th);
-  redrawSign(thermo, Math.round(heat * 10));
-  burst(sparks, t, tLit, V(LAB.x, 0.75, LAB.z), { life: 0.9, spread: 0.45, rise: 0.4, size: 0.12, op: 1, stagger: 1.2 });
-  return camPath(u, [cf(V(LAB.x, 0, LAB.z), 2.6, 6, 6, 50, 5.6, 0.16), cf(V(LAB.x, 0, LAB.z), 1.9, 3, 4, 48, 4.2, 0.18), cf(V(LAB.x, 0, LAB.z), 1.35, 0, 2, 46, 2.6, 0.24)]);
-});
-// S9: pull it out, blow, FIRE (reveal with pull-out)
+const tSlam2 = TL.cues.filter((c) => c.name === "thwump")[1].t;
+const tOven = wt("oven", 9), tLit = wt("lit", 10);
 const tPull = wt("pull", 11), tBlow = wt("blow", 11), tFire11 = TL.cues.filter((c) => c.name === "flame_whoosh")[1].t;
-shot(LS(12) + 0.08, (t, u) => {
-  showVillage(); setMood("dusk", V(0, 0, 0));
-  grandpa.root.visible = boy.root.visible = true; piston.g.visible = true;
-  grandpa.place(-0.95, 0, 0.75, 0.9);
-  const outv = sstep(tPull - 0.1, tPull + 0.35, t);
-  const blowing = t > tBlow - 0.1;
-  // crouch toward the nest
-  const tubeBase = V(0.05, 0.62, 0.46);
-  piston.g.position.copy(grandpa.root.localToWorld(tubeBase.clone())); piston.g.quaternion.copy(grandpa.root.quaternion);
-  piston.set(outv, t < tFire11 ? 0.9 : 0.5, "tip");
-  grandpa.pose({ hipY: 0.55, lf: [-0.2, 0.04, 0.3], rf: [0.2, 0.04, 0.35], kpoleL: [-0.5, 0.5, 1], kpoleR: [0.5, 0.5, 1], lean: 0.38, nod: 0.2, lh: [-0.05, tubeBase.y + 0.2, tubeBase.z], rh: [tubeBase.x + 0.02, tubeBase.y + 0.68 + outv * 0.42, tubeBase.z], lpole: [-1, -0.3, 0], rpole: [1, 0, -0.3] });
-  grandpa.setFace(t > tFire11 ? { eyes: "happy", brow: 1, mouth: "grin" } : blowing ? { eyes: "closed", brow: 0.2, mouth: "puff" } : { eyes: "dot", brow: 0.2, mouth: "smile" }, { x: 0.4, y: 0.6 });
-  nest.material.emissiveIntensity = blowing ? 1.5 : 0.3;
-  const fire = sstep(tFire11 - 0.05, tFire11 + 0.4, t);
-  setFire(t, fire * 1.15);
-  burst(sparks, t, tFire11, V(0, 0.6, 0), { life: 1.0, spread: 0.6, rise: 1.4, size: 0.12, op: 1, stagger: 0.8 });
-  boy.place(1.2, 0, 1.1, -0.8);
-  const cheer = t > tFire11 + 0.1; const jump = cheer ? Math.abs(Math.sin((t - tFire11) * 7)) * 0.12 : 0;
-  boy.root.position.y = jump;
-  boy.pose(cheer ? { lh: [-0.4, 1.75, 0.1], rh: [0.4, 1.75, 0.1], lpole: [-1, 0, -0.5], rpole: [1, 0, -0.5] } : { lh: [-0.15, 1.2, 0.22], rh: [0.15, 1.2, 0.22], lpole: [-1, -0.5, 0], rpole: [1, -0.5, 0] });
-  boy.setFace(cheer ? { eyes: "happy", brow: 1, mouth: "grin" } : { eyes: "big", brow: 0.6, mouth: "o" }, { x: -0.4, y: 0.4 });
-  showCallout(CO.works, t, tFire11 + 0.15, LS(12) + 0.2, V(0.15, 3.0, 0.4), 0.85);
-  return camPath(u, [cf(V(-0.4, 0, 0.6), 1.1, 20, 6, 48, 2.0, 0.26), cf(V(0.1, 0, 0.8), 1.9, 12, 9, 50, 3.4, 0.2)]);
-});
-// S10: chalkboard why
-const tSqueeze = wt("squeeze", 12), tHotEnough = wt("hot", 12), tBurn = wt("burn", 12);
-shot(LS(13) + 0.08, (t, u) => {
-  showVillage(); setMood("dusk", V(0, 0, 0)); setFire(t, 1.0);
-  grandpa.root.visible = true;
-  grandpa.place(0.35, 0, -0.45, 0.5);
-  grandpa.pose({ lh: [-0.3, 0.98, 0.06], rh: [0.66, 1.45, 0.12], rpole: [0.4, 0.6, -0.8], turn: 0.45, nod: -0.05 });
-  grandpa.setFace({ eyes: "dot", brow: 0.6, mouth: "smile", blink: blinkAt(t, 7) }, { x: 0.7, y: 0 });
-  redrawSign(chalk, t > tBurn - 0.1 ? 2 : t > tSqueeze + 0.15 ? 1 : 0);
-  return camPath(u, [cf(V(1.4, 0, -1.2), 2.0, -8, 5, 50, 3.4, 0.2), cf(V(1.6, 0, -1.3), 1.75, -14, 4, 48, 3.4, 0.22)]);
-});
-// S11: diesel truck at sunset
+const tSqueeze = wt("squeeze", 12), tBurn = wt("burn", 12);
 const tDiesel = TL.cues.find((c) => c.name === "engine_roar").t;
-shot(LS(14) + 0.08, (t, u) => {
-  road.visible = true; setMood("sunset", ROAD.clone().add(V(0, 0, 0))); compare.visible = true;
-  const tt = t - LS(13);
-  const x = -9 + tt * 2.6; truck.position.set(x, 0, 1.6); wheels.forEach((w) => (w.rotation.z = -x / 0.55)); road.updateMatrixWorld(true);
-  const sp = truck.localToWorld(truck.userData.stackTop.clone());
-  burst(exhaust, t, tDiesel, sp, { life: 1.2, spread: 0.3, rise: 1.6, size: 0.45, op: 0.55, stagger: 0.9, grow: 2 });
-  showCallout(CO.vroom, t, tDiesel + 0.05, LS(14) + 0.2, V(ROAD.x + x + 1.0, 5.4, ROAD.z + 1.4), 1.25);
-  return camPath(u, [cf(V(ROAD.x + x + 2.2, 0, ROAD.z + 1.6), 3.5, 62, 4, 50, 5.4, 0.22), cf(V(ROAD.x + x + 1.8, 0, ROAD.z + 1.6), 3.3, 40, 3, 48, 5.4, 0.24)]);
-});
-// S12: trucker deadpan
-shot(tWatchEnd - 0.3, (t, u) => {
-  road.visible = true; setMood("sunset", ROAD); compare.visible = true;
-  truck.position.set(-1.0, 0, 1.6); wheels.forEach((w) => (w.rotation.z = 0));
-  trucker.root.visible = true; trucker.place(ROAD.x + 4.2, 0, ROAD.z + 3.6, -0.35);
-  const shrug = sstep(LS(14) + 0.5, LS(14) + 0.9, t);
-  trucker.pose({ lh: [lerp(-0.3, -0.5, shrug), lerp(0.98, 1.3, shrug), lerp(0.04, 0.2, shrug)], rh: [lerp(0.3, 0.5, shrug), lerp(0.98, 1.3, shrug), lerp(0.04, 0.2, shrug)], lpole: [-1, -1, 0], rpole: [1, -1, 0], tilt: 0.1 * shrug });
-  trucker.setFace({ eyes: "squint", brow: 0.6 * shrug, mouth: "flat", blink: blinkAt(t, 8) }, { x: -0.6, y: 0 });
-  showCallout(CO.shrug, t, LS(14) + 0.9, tWatchEnd, V(ROAD.x + 2.75, 3.15, ROAD.z + 3.3), 0.6);
-  return camPath(u, [cf(V(ROAD.x + 3.4, 0, ROAD.z + 3.0), 1.6, 14, 5, 50, 2.6, 0.22), cf(V(ROAD.x + 3.6, 0, ROAD.z + 3.2), 1.35, 8, 4, 48, 2.55, 0.24)]);
-});
-// S13: grandpa raises the plunger again (loops to S1)
-shot(DUR + 1, (t, u) => {
-  showVillage(); setMood("dusk", V(0, 0, 0));
-  grandpa.root.visible = boy.root.visible = true; piston.g.visible = true;
-  grandpa.place(-1.3, 0, 1.1, 0.45);
-  const lift = sstep(tWatchEnd - 0.3, tWatchEnd + 0.4, t);
-  grandpaPistonPose(lerp(0.15, 0.7, lift)); piston.set(lerp(0.15, 0.7, lift), 0);
-  grandpa.setFace({ eyes: "dot", brow: -0.6, mouth: "smirk" }, { x: 0.3, y: 0.5 });
-  boy.place(0.9, 0, 1.8, -0.6); boy.pose({ lh: [-0.2, 1.05, 0.25], rh: [0.2, 1.05, 0.25], lpole: [-1, -0.4, 0], rpole: [1, -0.4, 0] });
-  boy.setFace({ eyes: "dot", brow: 0.4, mouth: "smile" }, { x: -0.5, y: 0.2 });
-  setFire(t, 0);
-  // end on the same framing the video opens with
-  return camPath(u, [cf(V(-0.2, 0, 1.45), 1.85, 16, 7, 50, 2.6, 0.21), cf(V(-0.2, 0, 1.45), 1.65, 14, 6, 50, 2.6, 0.22)]);
-});
+const tWatch = wt("watch", 14);
+const tWalkG = LS(3) + 0.2, tArrC = LS(3) + 3.0;          // grandpa walks to the rubbing spot
+const tStand = tForever + 0.3, tSeat = tStand + 1.25;      // gives up, walks under the hut, sits
+const tA = LS(9) - 0.05;                                    // into the tube
+const tB = LS(11);                                          // back out of the tube
+const tSwap = LS(13) + 1.0;                                 // camera is on the road: reset the fire-pit spot
 
-// shot boundaries
-let prev = 0; SHOTS.forEach((s) => { s.start = prev; prev = s.end; });
+// ---- story spots
+const G1 = V(-1.3, 0, 1.1), G1ry = 0.45;
+const B1 = V(0.9, 0, 1.8), B1ry = -0.6;
+const C = HUT(-0.6, 0, 2.75); const Cry = hut.rotation.y;
+const STOOL = HUT(0, 0, 0.2); const STOOLry = hut.rotation.y + 0.25;
+const BH = HUT(-0.95, 0, 0.5); const BHry = hut.rotation.y + 1.25;
+const G2 = V(0.8, 0, -0.6), G2ry = -0.93;
+const B2 = V(-1.1, 0, -0.5), B2ry = 1.0;
+const TR = V(10.2, 0, 4.4), TRry = -1.35;
+const fwd = (ry) => V(Math.sin(ry), 0, Math.cos(ry));
+drill.position.copy(C).addScaledVector(fwd(Cry), 0.45); drill.rotation.y = Cry;
 
-// ------------------------------------------------------------------ shake
-const SHAKES = TL.cues.filter((c) => c.shake > 0);
-function shakeAt(t) {
-  let x = 0, y = 0, r = 0;
-  for (const c of SHAKES) { const d = t - c.t; if (d < 0 || d > 0.45) continue; const a = c.shake * Math.exp(-d * 11); x += a * 0.05 * Math.sin(d * 95); y += a * 0.04 * Math.sin(d * 77 + 1.3); r += a * 0.008 * Math.sin(d * 63 + 0.4); }
-  return { x, y, r };
+// ---- pose helpers
+const angLerp = (a, b, u) => { let d = ((b - a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; return a + d * u; };
+function blendPose(a, b, u) {
+  const o = {}; const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const k of keys) {
+    const x = a[k], y = b[k];
+    if (x === undefined) o[k] = y; else if (y === undefined) o[k] = x;
+    else if (Array.isArray(x)) o[k] = x.map((v, i) => lerp(v, y[i], u)); else o[k] = lerp(x, y, u);
+  }
+  return o;
+}
+const STAND = { hipY: 0.78, lh: [-0.3, 0.98, 0.04], rh: [0.3, 0.98, 0.04], lf: [-0.13, 0.04, 0.03], rf: [0.13, 0.04, 0.03], lean: 0, nod: 0, tilt: 0, turn: 0, lpole: [-0.6, -0.2, -0.8], rpole: [0.6, -0.2, -0.8], kpoleL: [0, 0, 1], kpoleR: [0, 0, 1] };
+const SEAT = Object.assign({}, STAND, { hipY: 0.55, lf: [-0.2, 0.04, 0.42], rf: [0.2, 0.04, 0.42], kpoleL: [0, 1, 1], kpoleR: [0, 1, 1], lean: 0.15 });
+const CROUCH = Object.assign({}, STAND, { hipY: 0.5, lf: [-0.22, 0.04, 0.3], rf: [0.22, 0.04, 0.32], kpoleL: [-0.4, 0.5, 1], kpoleR: [0.4, 0.5, 1], lean: 0.35, nod: 0.2 });
+function walkPose(phase, amp = 1) {
+  const s = Math.sin(phase), c = Math.cos(phase);
+  return Object.assign({}, STAND, {
+    hipY: 0.77 - Math.abs(c) * 0.025 * amp,
+    lf: [-0.12, 0.04 + Math.max(0, -c) * 0.1 * amp, 0.03 + s * 0.24 * amp], rf: [0.12, 0.04 + Math.max(0, c) * 0.1 * amp, 0.03 - s * 0.24 * amp],
+    lh: [-0.3, 0.98, 0.04 - s * 0.18 * amp], rh: [0.3, 0.98, 0.04 + s * 0.18 * amp], lean: 0.06 * amp,
+  });
+}
+// walk along a polyline between t0 and t1; returns { pos, ry, pose } (pose is a walk cycle)
+function walkPath(pts, t0, t1, t, ry0, ry1, stride = 0.95) {
+  const segs = []; let L = 0;
+  for (let i = 0; i < pts.length - 1; i++) { const l = pts[i].distanceTo(pts[i + 1]); segs.push(l); L += l; }
+  const u = clamp((t - t0) / (t1 - t0)); const e = lerp(u, easeIO(u), 0.6); let d = e * L;
+  let i = 0; while (i < segs.length - 1 && d > segs[i]) { d -= segs[i]; i++; }
+  const a = pts[i], b = pts[i + 1]; const pos = vl(a, b, segs[i] ? d / segs[i] : 0);
+  const dir = Math.atan2(b.x - a.x, b.z - a.z);
+  let ry = angLerp(ry0, dir, sstep(0, 0.12, u)); ry = angLerp(ry, ry1, sstep(0.88, 1, u));
+  const moving = Math.min(1, u * 8, (1 - u) * 8);
+  return { pos, ry, pose: walkPose((e * L / stride) * Math.PI, moving) };
+}
+function applyPose(ch, pos, ry, pose) { ch.root.position.copy(pos); ch.root.rotation.set(0, ry, 0); ch.root.updateMatrixWorld(true); ch.pose(pose); }
+
+// grandpa holding the piston at the chest; out = plunger lift 0..1
+function pistonHold(base, out, opts = {}) {
+  const tb = V(0.12, opts.tubeY ?? 0.6, 0.42);
+  const knobY = tb.y + 0.63 + out * 0.42 + 0.05;
+  return Object.assign({}, base, { lh: [tb.x - 0.1, tb.y + 0.2, tb.z], rh: [tb.x + 0.02, knobY, tb.z], lpole: [-0.8, -0.3, -0.2], rpole: [0.9, 0.2, -0.3], lean: opts.lean ?? 0.06, nod: opts.nod ?? 0.12, _tube: tb });
+}
+function placePiston(ch, tb, quatExtra) {
+  piston.g.position.copy(ch.root.localToWorld(tb.clone()));
+  piston.g.quaternion.copy(ch.root.quaternion); if (quatExtra) piston.g.quaternion.multiply(quatExtra);
+}
+function slamOut(t, tc) { if (t < tc - 0.1) return 1; if (t < tc) return lerp(1, 0, ((t - (tc - 0.1)) / 0.1) ** 2); return 0; }
+
+// ---- light and weather over time (blended, never switched)
+function moodMix(a, b, u) {
+  const A = MOODS[a], Bm = MOODS[b]; const o = {};
+  for (const k in A) {
+    if (typeof A[k] === "number" && k !== "top" && k !== "bot" && k !== "sun" && k !== "hemiS" && k !== "hemiG" && k !== "fog") o[k] = lerp(A[k], Bm[k], u);
+    else if (Array.isArray(A[k])) o[k] = A[k].map((v, i) => lerp(v, Bm[k][i], u));
+    else o[k] = new THREE.Color(A[k]).lerp(new THREE.Color(Bm[k]), u);
+  }
+  return o;
+}
+function applyMood(m, center) {
+  skyMat.uniforms.top.value.copy(m.top); skyMat.uniforms.bot.value.copy(m.bot);
+  skyMat.uniforms.sunDir.value.set(...m.sunSky).normalize(); skyMat.uniforms.sunCol.value.copy(m.sun);
+  sun.color.copy(m.sun); sun.intensity = m.sunI;
+  sun.position.set(center.x + m.sunDir[0], center.y + m.sunDir[1], center.z + m.sunDir[2]); sun.target.position.copy(center);
+  hemi.color.copy(m.hemiS); hemi.groundColor.copy(m.hemiG); hemi.intensity = m.hemiI;
+  scene.fog.color.copy(m.fog); scene.fog.near = m.fogN; scene.fog.far = m.fogF; renderer.toneMappingExposure = m.exp;
+}
+const MOOD_TL = [
+  [0, "dusk"], [LS(3) + 0.3, "dusk"], [LS(3) + 1.8, "golden"], [LS(4) - 0.3, "golden"], [LS(4) + 0.6, "rain"],
+  [LE(5) + 0.1, "rain"], [LS(6) + 1.0, "golden"], [tA, "golden"],
+  [tB, "dusk"], [LS(13) + 0.2, "dusk"], [LS(13) + 1.4, "sunset"], [tWatch - 0.1, "sunset"], [tWatch + 0.6, "dusk"], [DUR + 5, "dusk"],
+];
+function moodAt(t) {
+  let i = 0; while (i < MOOD_TL.length - 2 && t >= MOOD_TL[i + 1][0]) i++;
+  const [ta, a] = MOOD_TL[i], [tb, b] = MOOD_TL[i + 1];
+  return moodMix(a, b, sstep(ta, tb, t));
+}
+const rainAmt = (t) => sstep(LS(4) - 0.3, LS(4) + 0.5, t) * (1 - sstep(LE(5) + 0.1, LS(6) + 0.8, t));
+const fireLevel = (t) => sstep(tFire11 - 0.05, tFire11 + 0.4, t) * 1.1 * (1 - sstep(tSwap - 0.2, tSwap + 0.8, t));
+
+// ---- the village, everything at time t
+function resetFrame() {
+  for (const k in CO) CO[k].visible = false;
+  [dust, steam, exhaust, sparks].forEach(hidePool);
+  shavings.forEach((s) => (s.visible = false)); toolKnife.visible = false;
+  labParts.tglow.visible = false; [thermo, insideSign].forEach((s) => (s.visible = false));
+}
+function villageAt(t) {
+  village.visible = road.visible = true; lab.visible = false;
+  grandpa.root.visible = boy.root.visible = trucker.root.visible = true; drill.visible = true;
+  compare.visible = true;
+  // placards pop in on their words and stay
+  [tSpark, tMatch, tFlame].forEach((tt, i) => { const p = placards[i]; const k = popIn(t, tt - 0.12, 0.2) * (1 - sstep(LS(3) + 0.1, LS(3) + 0.45, t)); p.scale.setScalar(Math.max(0.001, k * 0.85)); p.visible = k > 0.002; redrawSign(p, t > tt ? "x" : "plain"); });
+  redrawSign(chalk, t < tSqueeze - 0.2 || t > tSwap ? -1 : t > tBurn - 0.1 ? 2 : t > tSqueeze + 0.15 ? 1 : 0);
+  // fire pit
+  const fl = fireLevel(t); setFire(t, fl);
+  nest.material.emissiveIntensity = t > tBlow - 0.1 && t < tSwap ? (fl > 0.1 ? 0.6 : 1.5) : 0;
+  const ra = rainAmt(t); wetGround.visible = ra > 0.02; wetGround.material.opacity = 0.35 * ra;
+  rain.material.opacity = 0.55 * ra;
+  grandpaAt(t); boyAt(t); truckAt(t);
 }
 
-// hide plants/rocks that would sit between the camera and the subject during a shot (decided once per shot)
-const clearCache = new Map();
-function clearSet(i) {
-  if (clearCache.has(i)) return clearCache.get(i);
-  const s = SHOTS[i]; const hid = new Set();
-  for (const u of [0, 0.25, 0.5, 0.75, 1]) {
-    hideAll(); const c = s.fn(lerp(s.start, s.end, u), u);
-    const dir = c.look.clone().sub(c.pos); const dist = dir.length(); dir.normalize();
+function grandpaAt(t) {
+  const g = grandpa; let face = { mouth: "smile", blink: blinkAt(t, 2) }, look = { x: 0, y: 0.3 };
+  piston.g.visible = false;
+  if (t < tWalkG) { // L1-L2: the slam at the fire pit
+    piston.g.visible = true;
+    const o = slamOut(t, tSlam1 + 0.03) * 0.7; const ps = pistonHold(STAND, o);
+    applyPose(g, G1, G1ry, ps); placePiston(g, ps._tube);
+    const heat = t > tSlam1 ? clamp((t - tSlam1) / 0.15) * (0.55 + 0.45 * sstep(tFire1 - 0.3, tFire1 + 0.2, t)) * (1 - 0.5 * sstep(LS(2) + 1, LS(3), t)) : 0;
+    piston.set(o, heat);
+    face = t < tSlam1 + 0.03 ? { eyes: "dot", brow: -0.6, mouth: "smirk" } : t < tFire1 ? { eyes: "squint", brow: -0.4, mouth: "grin" } : { eyes: t < LS(2) ? "big" : "dot", brow: t < LS(2) ? 1 : 0.3, mouth: "grin", blink: t > LS(2) && blinkAt(t, 2) };
+    look = { x: 0.3, y: 0.5 };
+  } else if (t < tArrC) { // walk to the rubbing spot (flashback)
+    const w = walkPath([G1, V(-3.2, 0, 0.6), C], tWalkG, tArrC, t, G1ry, Cry);
+    const hold = t < LS(3) + 1.6;
+    let pose = w.pose;
+    if (hold) { piston.g.visible = true; const ps = pistonHold(w.pose, 0.1); pose = Object.assign({}, w.pose, { lh: ps.lh, rh: ps.rh, lpole: ps.lpole, rpole: ps.rpole }); applyPose(g, w.pos, w.ry, pose); placePiston(g, ps._tube); piston.set(0.1, 0); }
+    else applyPose(g, w.pos, w.ry, pose);
+    face = { mouth: "smile", blink: blinkAt(t, 2) };
+  } else if (t < tStand) { // rubbing sticks in the rain
+    const ph = Math.sin(t * 2 * Math.PI * 3.2); const rubbing = t > tRub - 0.5 ? 1 : 0.3; const hy = 0.55 + 0.06 * Math.sin(t * 1.3);
+    const st = drill.getObjectByName("stick"); st.rotation.y = t * 30;
+    const rub = Object.assign({}, CROUCH, { lh: [-0.05 + ph * 0.08 * rubbing, hy, 0.44], rh: [0.15 - ph * 0.08 * rubbing, hy, 0.46], lpole: [-1, 0, 0], rpole: [1, 0, 0], nod: 0.25 });
+    const arrive = sstep(tArrC - 0.05, tArrC + 0.35, t);
+    applyPose(g, C, Cry, blendPose(walkPose(0, 0), rub, arrive));
+    face = t > tForever - 0.2 ? { eyes: "closed", brow: -0.8, mouth: "frown" } : { eyes: "squint", brow: -0.6, mouth: "flat", worry: true };
+    look = { x: 0, y: 0.6 };
+    burst(steam, t, tForever - 0.1, drill.position.clone().add(V(0, 0.25, 0)), { life: 1.2, spread: 0.2, rise: 0.9, size: 0.25, op: 0.55, stagger: 0.5 });
+  } else if (t < tSeat) { // gets up, walks under the hut, sits on the stool
+    const up = sstep(tStand, tStand + 0.3, t), down = sstep(tSeat - 0.3, tSeat, t);
+    const w = walkPath([C, HUT(-0.2, 0, 1.4), STOOL], tStand + 0.2, tSeat - 0.25, t, Cry, STOOLry);
+    let pose = blendPose(CROUCH, w.pose, up); pose = blendPose(pose, SEAT, down);
+    applyPose(g, w.pos, w.ry, pose); face = { mouth: "flat", brow: -0.3, blink: blinkAt(t, 2) };
+  } else if (t < LS(6)) { // carving
+    piston.g.visible = true; toolKnife.visible = true;
+    const tubeL = V(-0.02, 0.86, 0.42);
+    const stroke = Math.sin((t - tSeat) * 2 * Math.PI / 0.42) * 0.5 + 0.5;
+    const rh = V(0.22 - stroke * 0.12, 1.0 + stroke * 0.05, 0.5 + stroke * 0.08);
+    const carve = Object.assign({}, SEAT, { lean: 0.25, nod: 0.35, lh: [-0.12, 0.95, 0.4], rh: rh.toArray(), lpole: [-1, -0.3, 0], rpole: [1, -0.5, -0.3] });
+    applyPose(g, STOOL, STOOLry, blendPose(SEAT, carve, sstep(tSeat, tSeat + 0.25, t)));
+    placePiston(g, tubeL, new THREE.Quaternion().setFromEuler(new THREE.Euler(0.9, 0, -0.5))); piston.set(0.35, 0);
+    toolKnife.position.copy(g.root.localToWorld(rh.clone().add(V(-0.04, 0.02, 0.06)))); toolKnife.quaternion.copy(g.root.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0.4, 0.9, 0)));
+    shavings.forEach((s, i) => { const u2 = ((t - tSeat) * 0.9 + s.userData.a) % 1; s.visible = t > tSeat + 0.1; const p0 = toolKnife.position; s.position.set(p0.x + (s.userData.b - 0.5) * 0.3, Math.max(0.02, p0.y - u2 * 1.0), p0.z + (s.userData.c - 0.3) * 0.3); s.rotation.set(t * 4 + i, t * 3, 0); });
+    face = { eyes: "dot", brow: -0.3, mouth: "smirk", blink: blinkAt(t, 4) }; look = { x: -0.2, y: 0.8 };
+  } else if (t < LS(8)) { // seated, shows the finished piston; answers the boy
+    piston.g.visible = true;
+    const out = t > q7a ? 0.7 : 0.25;
+    const ps = pistonHold(SEAT, out, { tubeY: 0.72, nod: 0.08 });
+    applyPose(g, STOOL, STOOLry, ps); placePiston(g, ps._tube); piston.set(out, 0);
+    face = t < LS(7) ? { eyes: "dot", brow: 0.3, mouth: "smile", blink: blinkAt(t, 5) } : { eyes: "squint", brow: -0.5, mouth: talking(t, q7a, q7b) || "grin" };
+    look = { x: 0.5, y: 0.2 };
+  } else if (t < tA + 0.1) { // stands and slams
+    piston.g.visible = true;
+    const o = slamOut(t, tSlam2 + 0.04) * 0.7;
+    const up = sstep(LS(8), LS(8) + 0.45, t);
+    const ps = pistonHold(STAND, o, { nod: 0.15 }); const seated = pistonHold(SEAT, 0.7, { tubeY: 0.72 });
+    const pose = blendPose(seated, ps, up); const tb = vl(seated._tube, ps._tube, up);
+    applyPose(g, STOOL, STOOLry, pose); placePiston(g, tb); piston.set(o, t > tSlam2 ? 0.35 : 0);
+    face = t < tSlam2 ? { eyes: "squint", brow: -0.9, mouth: "flat" } : { eyes: "closed", brow: -0.9, mouth: "grin" };
+    look = { x: 0, y: 0.7 };
+    burst(dust, t, tSlam2 + 0.04, piston.g.position.clone().add(V(0, 0.55, 0)), { life: 0.6, spread: 0.35, rise: 0.2, size: 0.14, op: 0.6 });
+  } else if (t < LS(12) + 0.2) { // at the fire pit: pull it out, blow, fire
+    piston.g.visible = true;
+    const outv = sstep(tPull - 0.1, tPull + 0.35, t); const blowing = t > tBlow - 0.1;
+    const tb = V(0.05, 0.62, 0.46);
+    const pose = Object.assign({}, CROUCH, { hipY: 0.55, lean: 0.38, nod: 0.2, lh: [-0.05, tb.y + 0.2, tb.z], rh: [tb.x + 0.02, tb.y + 0.68 + outv * 0.42, tb.z], lpole: [-1, -0.3, 0], rpole: [1, 0, -0.3] });
+    applyPose(g, G2, G2ry, pose); placePiston(g, tb);
+    piston.set(outv, t < tFire11 ? 0.9 : 0.5, outv > 0.05 ? "tip" : "top");
+    face = t > tFire11 ? { eyes: "happy", brow: 1, mouth: "grin" } : blowing ? { eyes: "closed", brow: 0.2, mouth: "puff" } : { eyes: "dot", brow: 0.2, mouth: "smile" };
+    look = { x: 0.4, y: 0.6 };
+    burst(sparks, t, tFire11, V(0, 0.6, 0), { life: 1.0, spread: 0.6, rise: 1.4, size: 0.12, op: 1, stagger: 0.8 });
+  } else if (t < tSwap) { // stands, turns to the board and points
+    const u = sstep(LS(12) + 0.2, LS(12) + 0.75, t);
+    const point = Object.assign({}, STAND, { rh: [0.66, 1.45, 0.12], rpole: [0.4, 0.6, -0.8], turn: 0.45 });
+    applyPose(g, G2, angLerp(G2ry, 0.5, u), blendPose(CROUCH, point, u));
+    face = { eyes: "dot", brow: 0.6, mouth: "smile", blink: blinkAt(t, 7) }; look = { x: 0.7, y: 0 };
+  } else { // back at the start spot (off camera while we look at the road), raises the plunger again
+    piston.g.visible = true;
+    const lift = sstep(tWatch - 0.3, tWatch + 0.4, t); const out = lerp(0.15, 0.7, lift);
+    const ps = pistonHold(STAND, out); applyPose(g, G1, G1ry, ps); placePiston(g, ps._tube); piston.set(out, 0);
+    face = { eyes: "dot", brow: -0.6, mouth: "smirk", blink: blinkAt(t, 9) }; look = { x: 0.3, y: 0.5 };
+  }
+  g.setFace(face, look);
+}
+
+function boyAt(t) {
+  const b = boy; let face = { mouth: "smile", blink: blinkAt(t, 1) }, look = { x: -0.5, y: 0.2 };
+  const hands = { lh: [-0.2, 1.05, 0.25], rh: [0.2, 1.05, 0.25], lpole: [-1, -0.4, 0], rpole: [1, -0.4, 0] };
+  if (t < LS(3) + 0.3) {
+    const gasp = t > LS(2) && t < tWhere;
+    const pose = t < LS(2) ? Object.assign({}, STAND, hands) : gasp ? Object.assign({}, STAND, { lh: [-0.14, 1.32, 0.22], rh: [0.14, 1.32, 0.22], lpole: [-1, -0.6, 0], rpole: [1, -0.6, 0], lean: -0.08 }) : Object.assign({}, STAND, { lh: [-0.42, 1.25, 0.1], rh: [0.42, 1.25, 0.1], lpole: [-0.6, -1, 0], rpole: [0.6, -1, 0], tilt: 0.15 });
+    applyPose(b, B1, B1ry, pose);
+    face = t < LS(2) ? (t > tFire1 ? { eyes: "big", brow: 1, mouth: "o" } : { eyes: "dot", brow: 0.4, mouth: "smile", blink: blinkAt(t, 1) }) : gasp ? { eyes: "big", brow: 1, mouth: "o" } : { eyes: "dot", brow: 0.8, worry: true, mouth: "frown" };
+    look = t < LS(2) ? { x: -0.5, y: 0.2 } : { x: 0.4, y: 0 };
+  } else if (t < LS(3) + 3.1) {
+    const w = walkPath([B1, V(-2.9, 0, 1.9), V(-6.3, 0, 0.7), BH], LS(3) + 0.3, LS(3) + 3.1, t, B1ry, BHry, 0.8);
+    applyPose(b, w.pos, w.ry, w.pose);
+  } else if (t < tA + 0.1) {
+    const asking = t > LS(6) && t < LS(7);
+    const pose = asking ? Object.assign({}, STAND, { lh: [-0.34, 1.2, 0.2], rh: [0.3, 1.45, 0.1], lpole: [-1, -0.5, 0], rpole: [1, -0.3, 0], tilt: 0.12 }) : Object.assign({}, STAND, { lh: [-0.3, 0.98, 0.05], rh: [0.3, 0.98, 0.05] });
+    applyPose(b, BH, BHry, pose);
+    face = { eyes: t > LS(7) ? "big" : "dot", brow: asking ? 0.7 : t > LS(7) ? 1 : 0.2, mouth: talking(t, q6a, q6b) || (t > LS(8) ? "o" : "smile"), blink: blinkAt(t, 6) };
+  } else if (t < tSwap) {
+    const cheer = t > tFire11 + 0.1 && t < LS(12) + 0.5; const jump = cheer ? Math.abs(Math.sin((t - tFire11) * 7)) * 0.12 : 0;
+    const pose = cheer ? Object.assign({}, STAND, { lh: [-0.4, 1.75, 0.1], rh: [0.4, 1.75, 0.1], lpole: [-1, 0, -0.5], rpole: [1, 0, -0.5] }) : t < tFire11 ? Object.assign({}, STAND, { lh: [-0.15, 1.2, 0.22], rh: [0.15, 1.2, 0.22], lpole: [-1, -0.5, 0], rpole: [1, -0.5, 0] }) : Object.assign({}, STAND, hands);
+    applyPose(b, B2.clone().add(V(0, jump, 0)), B2ry, pose);
+    face = cheer || t > LS(12) ? { eyes: "happy", brow: 1, mouth: "grin" } : { eyes: "big", brow: 0.6, mouth: "o" };
+    look = { x: -0.4, y: 0.4 };
+  } else {
+    applyPose(b, B1, B1ry, Object.assign({}, STAND, hands));
+    face = { eyes: "dot", brow: 0.4, mouth: "smile", blink: blinkAt(t, 3) };
+  }
+  b.setFace(face, look);
+}
+
+function truckAt(t) {
+  // drives in on the road beside the village and stops by the trucker
+  const u = clamp((t - (LS(13) - 1.2)) / (tDiesel + 0.5 - (LS(13) - 1.2)));
+  const x = lerp(-42, -1.4, 1 - (1 - u) * (1 - u));
+  truck.position.set(x, 0, 1.6); wheels.forEach((w) => (w.rotation.z = -x / 0.55)); road.updateMatrixWorld(true);
+  const sp = truck.localToWorld(truck.userData.stackTop.clone());
+  burst(exhaust, t, tDiesel, sp, { life: 1.2, spread: 0.3, rise: 1.6, size: 0.45, op: 0.55, stagger: 0.9, grow: 2 });
+  const shrug = sstep(LS(14) + 0.4, LS(14) + 0.8, t) * (1 - sstep(tWatch + 0.3, tWatch + 0.6, t));
+  applyPose(trucker, TR, TRry, Object.assign({}, STAND, { lh: [lerp(-0.3, -0.5, shrug), lerp(0.98, 1.3, shrug), lerp(0.04, 0.2, shrug)], rh: [lerp(0.3, 0.5, shrug), lerp(0.98, 1.3, shrug), lerp(0.04, 0.2, shrug)], lpole: [-1, -1, 0], rpole: [1, -1, 0], tilt: 0.1 * shrug }));
+  trucker.setFace({ eyes: "squint", brow: 0.6 * shrug, mouth: "flat", blink: blinkAt(t, 8) }, { x: -0.6, y: 0 });
+  return sp;
+}
+
+function calloutsAt(t) {
+  showCallout(CO.thwump, t, tSlam1 + 0.03, LS(2) - 0.1, V(0.25, 2.55, 1.6), 0.62);
+  showCallout(CO.gasp, t, LS(2) + 0.05, tSpark + 0.1, V(1.0, 2.6, 1.85), 0.45);
+  showCallout(CO.q, t, tWhere, LS(3) + 0.25, V(1.0, 2.6, 1.85), 0.5);
+  showCallout(CO.ugh, t, tForever - 0.05, tStand + 0.35, C.clone().add(V(0, 2.35, 0)).addScaledVector(fwd(Cry), 0.25), 0.42);
+  showCallout(CO.tube, t, tTube - 0.05, LS(6) + 0.2, HUT(-0.5, 1.0, 1.0), 0.3);
+  showCallout(CO.plunger, t, tPlunger - 0.05, LS(6) + 0.2, HUT(0.9, 1.62, 1.0), 0.3);
+  showCallout(CO.q2, t, q6b - 0.25, LS(7) + 0.15, HUT(-1.6, 2.05, 0.7), 0.42);
+  showCallout(CO.ex, t, q7b - 0.3, LS(8) + 0.2, HUT(0.8, 2.15, 0.6), 0.42);
+  showCallout(CO.slam, t, tSlam2 + 0.04, tA, HUT(0.75, 2.4, 0.75), 0.36);
+  showCallout(CO.works, t, tFire11 + 0.15, LS(12) + 0.2, V(0.1, 3.0, 0.2), 0.85);
+  const sp = truck.localToWorld(truck.userData.stackTop.clone());
+  showCallout(CO.vroom, t, tDiesel + 0.05, LS(14) + 0.1, sp.clone().add(V(0, 1.3, 0)), 1.2);
+  showCallout(CO.shrug, t, LS(14) + 0.8, tWatch, TR.clone().add(V(0, 2.75, 0.95)), 0.5);
+}
+
+function labAt(t) {
+  lab.visible = true; village.visible = road.visible = false;
+  grandpa.root.visible = boy.root.visible = trucker.root.visible = false; piston.g.visible = false;
+  thermo.visible = insideSign.visible = true; labParts.tglow.visible = true;
+  const press = sstep(LS(9) - 0.1, tOven, t); const plY = lerp(4.0, 1.35, press);
+  const heat = clamp(press * 1.1); const th = sstep(tLit - 0.15, tLit + 0.5, t);
+  setLab(t, plY, heat, th); redrawSign(thermo, Math.round(heat * 10));
+  burst(sparks, t, tLit, V(LAB.x, 0.75, LAB.z), { life: 0.9, spread: 0.45, rise: 0.4, size: 0.12, op: 1, stagger: 1.2 });
+}
+
+// ---- the camera: one smooth spline per place, joined by the push-in / pull-out
+function monotone(xs, ys) { // Fritsch-Carlson monotone cubic
+  const n = xs.length, d = [], m = new Array(n);
+  for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+  for (let i = 0; i < n - 1; i++) { if (d[i] === 0) { m[i] = m[i + 1] = 0; continue; } const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b; if (s > 9) { const k = 3 / Math.sqrt(s); m[i] = k * a * d[i]; m[i + 1] = k * b * d[i]; } }
+  return (x) => {
+    if (x <= xs[0]) return ys[0]; if (x >= xs[n - 1]) return ys[n - 1];
+    let i = 0; while (x > xs[i + 1]) i++;
+    const h = xs[i + 1] - xs[i], u = (x - xs[i]) / h, u2 = u * u, u3 = u2 * u;
+    return (2 * u3 - 3 * u2 + 1) * ys[i] + (u3 - 2 * u2 + u) * h * m[i] + (-2 * u3 + 3 * u2) * ys[i + 1] + (u3 - u2) * h * m[i + 1];
+  };
+}
+function makeRig(keys) {
+  const pc = new THREE.CatmullRomCurve3(keys.map((k) => k.c.pos), false, "centripetal");
+  const lc = new THREE.CatmullRomCurve3(keys.map((k) => k.c.look), false, "centripetal");
+  const idx = monotone(keys.map((k) => k.t), keys.map((_, i) => i));
+  const n = keys.length - 1;
+  return (t) => { const s = clamp(idx(t) / n); const f = idx(t); const i = Math.min(n - 1, Math.floor(f)); const fov = lerp(keys[i].c.fov, keys[i + 1].c.fov, f - i); return { pos: pc.getPoint(s), look: lc.getPoint(s), fov }; };
+}
+// world positions the camera must hit exactly (computed from the characters at those moments)
+function pistonPointAt(t, which) { resetFrame(); villageAt(t); piston.g.updateMatrixWorld(true); return piston.g.localToWorld(V(0, which === "top" ? 0.5 : 0.3, 0)); }
+const pIn = pistonPointAt(tSlam2 + 0.2, "mid");
+const pOut = pistonPointAt(tB, "top");
+const camToward = (p, from, d, fov = 40) => { const dir = from.clone().sub(p).setY(0).normalize(); return { pos: p.clone().addScaledVector(dir, d).add(V(0, 0.04, 0)), look: p.clone(), fov }; };
+
+const rigV1 = makeRig([
+  { t: 0, c: cf(V(-0.2, 0, 1.45), 1.65, 14, 6, 50, 2.6, 0.22) },
+  { t: tFire1, c: cf(V(-0.6, 0, 1.3), 1.3, 10, 4, 48, 2.6, 0.24) },
+  { t: LS(2) + 0.5, c: cf(V(-0.45, 0, 0.15), 2.35, 4, 6, 50, 2.6, 0.22) },
+  { t: LE(2), c: cf(V(-0.45, 0, 0.1), 2.15, 0, 5, 49, 2.6, 0.23) },
+  { t: LS(3) + 1.7, c: cf(V(-2.2, 0, -0.4), 5.8, 28, 24, 50, 4.6, 0.3) },
+  { t: LE(3), c: cf(C, 2.4, 30, 12, 50, 2.6, 0.24) },
+  { t: LS(4) + 1.0, c: cf(C, 1.3, 26, 8, 50, 2.15, 0.24) },
+  { t: tForever, c: cf(C, 1.2, 22, 7, 49, 2.1, 0.26) },
+  { t: tSeat, c: cfH(V(0.0, 0, 0.9), 1.45, 10, 4, 50, 2.3, 0.24) },
+  { t: LE(5), c: cfH(V(0.2, 0, 0.5), 1.15, 4, 3, 48, 2.2, 0.26) },
+  { t: LS(6) + 0.6, c: cfH(V(0.45, 0, 0.8), 1.75, 18, 4, 50, 2.6, 0.22) },
+  { t: LE(7), c: cfH(V(0.4, 0, 0.8), 1.55, -4, 3, 49, 2.6, 0.23) },
+  { t: LS(8) + 0.6, c: cfH(V(0.2, 0, 0.35), 1.2, 38, 2, 50, 2.6, 0.22) },
+  { t: tSlam2, c: cfH(V(0.15, 0, 0.35), 1.0, 32, 0, 48, 2.6, 0.24) },
+]);
+const pushEnd = camToward(pIn, rigV1(tSlam2).pos, 0.16, 38);
+const LABC = (y) => V(LAB.x, y, LAB.z);
+const rigLab = makeRig([
+  { t: tA, c: { pos: V(LAB.x + 0.05, 4.02, 1.02), look: LABC(4.0), fov: 40 } },
+  { t: tA + 1.3, c: cf(LABC(0), 2.6, 6, 6, 50, 5.6, 0.16) },
+  { t: tOven, c: cf(LABC(0), 1.9, 3, 4, 48, 4.2, 0.18) },
+  { t: tLit + 0.3, c: cf(LABC(0), 1.35, 0, 2, 46, 2.6, 0.24) },
+  { t: tB, c: { pos: V(LAB.x + 0.02, 0.7, 1.0), look: LABC(0.64), fov: 40 } },
+]);
+const v2start = camToward(pOut, cf(V(0.3, 0, -0.2), 1.25, -18, 6, 48, 2.1, 0.26).pos, 0.28, 40);
+const rigV2 = makeRig([
+  { t: tB, c: v2start },
+  { t: tB + 0.9, c: cf(V(0.3, 0, -0.2), 1.25, -18, 6, 48, 2.1, 0.26) },
+  { t: tFire11 + 0.1, c: cf(V(0.2, 0, -0.25), 1.5, -12, 7, 49, 2.6, 0.24) },
+  { t: LE(11) + 0.2, c: cf(V(0.1, 0, -0.3), 2.1, -8, 9, 50, 3.4, 0.2) },
+  { t: LS(12) + 1.0, c: cf(V(1.4, 0, -1.1), 2.05, -6, 5, 50, 3.4, 0.2) },
+  { t: LE(12), c: cf(V(1.6, 0, -1.2), 1.8, -12, 4, 48, 3.4, 0.22) },
+  { t: LS(13) + 1.2, c: cf(V(12.5, 0, 0.5), 3.6, -78, 6, 50, 5.4, 0.22) },
+  { t: LE(13), c: cf(V(12.0, 0, 1.6), 3.2, -72, 5, 49, 5.2, 0.22) },
+  { t: LS(14) + 0.4, c: cf(V(10.8, 0, 3.4), 1.7, -70, 5, 50, 2.6, 0.22) },
+  { t: tWatch - 0.15, c: cf(V(10.8, 0, 3.6), 1.5, -66, 4, 49, 2.6, 0.23) },
+  { t: tWatch + 0.6, c: cf(V(-0.2, 0, 1.45), 1.85, 16, 7, 50, 2.6, 0.21) },
+  { t: DUR, c: cf(V(-0.2, 0, 1.45), 1.66, 14, 6, 50, 2.6, 0.22) },
+]);
+function camAt(t) {
+  if (t < tSlam2 + 0.12) return rigV1(t);
+  if (t < tA) { // push into the tube until the wood fills the frame
+    const a = rigV1(tSlam2 + 0.12); const u = clamp((t - (tSlam2 + 0.12)) / (tA - tSlam2 - 0.12)); const e = u * u * (3 - 2 * u) * 0.4 + u * u * 0.6;
+    return { pos: vl(a.pos, pushEnd.pos, e), look: vl(a.look, pushEnd.look, e), fov: lerp(a.fov, pushEnd.fov, e) };
+  }
+  if (t < tB) return rigLab(t);
+  return rigV2(t);
+}
+
+// ---- keep plants out from between the camera and the story (decided once for the whole move)
+{
+  const hid = new Set();
+  for (let t = 0; t < DUR; t += 0.2) {
+    if (t >= tA && t < tB) continue;
+    const c = camAt(t); const dir = c.look.clone().sub(c.pos); const dist = dir.length(); dir.normalize();
     for (const o of clutter) {
       const p = o.getWorldPosition(new THREE.Vector3()); p.y = Math.max(p.y, 0.5);
       const rel = p.clone().sub(c.pos); const along = rel.dot(dir);
@@ -967,20 +1085,16 @@ function clearSet(i) {
       if (off.length() < 1.6 + along * 0.35) hid.add(o);
     }
   }
-  clearCache.set(i, hid); return hid;
-}
-function renderShot(i, t) {
-  const hid = clearSet(i);
-  hideAll();
-  for (const o of clutter) o.visible = !hid.has(o);
-  const s = SHOTS[i]; const u = (t - s.start) / (s.end - s.start);
-  const cam = s.fn(t, clamp(u));
-  camera.fov = cam.fov; camera.updateProjectionMatrix();
-  camera.position.copy(cam.pos); camera.lookAt(cam.look);
-  const sh = shakeAt(t); camera.translateX(sh.x); camera.translateY(sh.y); camera.rotateZ(sh.r);
-  renderer.render(scene, camera);
+  hid.forEach((o) => (o.visible = false));
 }
 
+// ------------------------------------------------------------------ shake
+const SHAKES = TL.cues.filter((c) => c.shake > 0);
+function shakeAt(t) {
+  let x = 0, y = 0, r = 0;
+  for (const c of SHAKES) { const d = t - c.t; if (d < 0 || d > 0.45) continue; const a = c.shake * Math.exp(-d * 11); x += a * 0.05 * Math.sin(d * 95); y += a * 0.04 * Math.sin(d * 77 + 1.3); r += a * 0.008 * Math.sin(d * 63 + 0.4); }
+  return { x, y, r };
+}
 // ------------------------------------------------------------------ captions
 const CAP_Y = Math.round(H * 0.7);
 const chunks = [];
@@ -1012,29 +1126,28 @@ function drawCaption(t) {
     x += wpx + octx.measureText(" ").width;
   }
 }
-
 // ------------------------------------------------------------------ frame entry
-const XF = 0.2; // dissolve length (~6 frames)
 function renderAt(t) {
-  let i = SHOTS.findIndex((s) => t < s.end); if (i < 0) i = SHOTS.length - 1;
-  renderShot(i, t);
+  resetFrame();
+  const inLab = t >= tA && t < tB;
+  if (inLab) labAt(t); else { villageAt(t); calloutsAt(t); }
+  const cam = camAt(t);
+  camera.fov = cam.fov; camera.updateProjectionMatrix();
+  camera.position.copy(cam.pos); camera.lookAt(cam.look);
+  const sh = shakeAt(t); camera.translateX(sh.x); camera.translateY(sh.y); camera.rotateZ(sh.r);
+  const ground = V(cam.look.x, 0, cam.look.z);
+  if (inLab) { applyMood(moodMix("lab", "lab", 0), LAB); rain.visible = false; }
+  else { applyMood(moodAt(t), ground); const ra = rainAmt(t); setRain(t, ra > 0.02, ground); }
+  sky.position.copy(camera.position);
+  renderer.render(scene, camera);
   octx.filter = "saturate(0.88)"; octx.globalAlpha = 1; octx.drawImage(renderer.domElement, 0, 0);
-  // dissolve into the next shot around the boundary
-  const s = SHOTS[i];
-  if (i + 1 < SHOTS.length && t > s.end - XF / 2) {
-    const a = clamp((t - (s.end - XF / 2)) / XF);
-    renderShot(i + 1, t); octx.globalAlpha = a; octx.drawImage(renderer.domElement, 0, 0); octx.globalAlpha = 1;
-  } else if (i > 0 && t < s.start + XF / 2) {
-    const a = clamp(((s.start + XF / 2) - t) / XF);
-    renderShot(i - 1, t); octx.globalAlpha = a; octx.drawImage(renderer.domElement, 0, 0); octx.globalAlpha = 1;
-  }
   octx.filter = "none";
   drawCaption(t);
 }
 window.TOTAL_FRAMES = Math.round(DUR * FPS);
 window.renderFrame = (f, fmt = "jpeg") => { renderAt(f / FPS); return out.toDataURL(fmt === "png" ? "image/png" : "image/jpeg", 0.94); };
 window.renderTime = (t) => { renderAt(t); return out.toDataURL("image/png"); };
-window.SHOT_TIMES = SHOTS.map((s) => [s.start, s.end]);
+window.SHOT_TIMES = TL.lines.map((l) => [l.start, l.end]);
 // warm up: compile all materials
-renderAt(0.5); renderAt(LS(9) + 1); renderAt(LS(13) + 1);
+renderAt(0.5); renderAt(LS(9) + 1); renderAt(LS(4) + 1); renderAt(LS(13) + 1.5);
 window.READY = true;
