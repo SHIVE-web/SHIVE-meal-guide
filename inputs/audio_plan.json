@@ -1,0 +1,364 @@
+{
+  "trim_silence": true,
+  "crossfade_ms": 20,
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 4.11,
+      "pitch_pct": 4.0,
+      "speed": 1.0,
+      "beat": "hook",
+      "line": 1
+    },
+    {
+      "start": 4.11,
+      "end": 10.5,
+      "pitch_pct": 0.0,
+      "speed": 1.0,
+      "beat": "scene",
+      "line": 2
+    },
+    {
+      "start": 10.5,
+      "end": 14.91,
+      "pitch_pct": -2.0,
+      "speed": 1.0,
+      "beat": "setback",
+      "line": 3
+    },
+    {
+      "start": 14.91,
+      "end": 19.81,
+      "pitch_pct": 2.0,
+      "speed": 1.0,
+      "beat": "scene",
+      "line": 4
+    },
+    {
+      "start": 19.81,
+      "end": 24.64,
+      "pitch_pct": 3.0,
+      "speed": 1.0,
+      "beat": "build",
+      "line": 5
+    },
+    {
+      "start": 24.64,
+      "end": 26.17,
+      "pitch_pct": 70.0,
+      "speed": 1.15,
+      "beat": "quote",
+      "line": 6
+    },
+    {
+      "start": 26.17,
+      "end": 30.02,
+      "pitch_pct": -3.0,
+      "speed": 1.0,
+      "beat": "tense",
+      "line": 7
+    },
+    {
+      "start": 30.02,
+      "end": 33.09,
+      "pitch_pct": -5.0,
+      "speed": 0.95,
+      "beat": "tense",
+      "line": 8
+    },
+    {
+      "start": 33.09,
+      "end": 34.78,
+      "pitch_pct": 2.0,
+      "speed": 1.0,
+      "beat": "payoff",
+      "line": 9
+    },
+    {
+      "start": 34.78,
+      "end": 37.24,
+      "pitch_pct": 15.0,
+      "speed": 1.04,
+      "beat": "quote",
+      "line": 10
+    },
+    {
+      "start": 37.24,
+      "end": 41.32,
+      "pitch_pct": 2.0,
+      "speed": 1.0,
+      "beat": "wrap",
+      "line": 11
+    },
+    {
+      "start": 41.32,
+      "end": 46.5,
+      "pitch_pct": 3.0,
+      "speed": 1.0,
+      "beat": "wrap",
+      "line": 12
+    },
+    {
+      "start": 46.5,
+      "end": 50.62,
+      "pitch_pct": 3.0,
+      "speed": 1.0,
+      "beat": "payoff",
+      "line": 13
+    },
+    {
+      "start": 50.62,
+      "end": 54.46,
+      "pitch_pct": 5.0,
+      "speed": 1.0,
+      "beat": "payoff",
+      "line": 14
+    },
+    {
+      "start": 54.46,
+      "end": 59.54,
+      "pitch_pct": 2.0,
+      "speed": 1.0,
+      "beat": "wrap",
+      "line": 15
+    },
+    {
+      "start": 59.54,
+      "end": 63.978,
+      "pitch_pct": 4.0,
+      "speed": 1.0,
+      "beat": "loop",
+      "line": 16
+    }
+  ],
+  "music": {
+    "file": "assets/music/oldtime_pizz.wav",
+    "volume": 0.09
+  },
+  "sfx": [
+    {
+      "time": 0.0,
+      "file": "assets/sfx/elevator_ding.wav",
+      "volume": 0.3,
+      "name": "elevator_ding",
+      "line": 1,
+      "word": null
+    },
+    {
+      "time": 1.42,
+      "file": "assets/sfx/door_slide.wav",
+      "volume": 0.22,
+      "name": "door_slide",
+      "line": 1,
+      "word": "elevator"
+    },
+    {
+      "time": 3.72,
+      "file": "assets/sfx/rope_snap.wav",
+      "volume": 0.28,
+      "name": "rope_snap",
+      "line": 1,
+      "word": "rope"
+    },
+    {
+      "time": 3.28,
+      "file": "assets/sfx/time_whoosh.wav",
+      "volume": 0.34,
+      "name": "time_whoosh",
+      "line": 2,
+      "word": null
+    },
+    {
+      "time": 4.18,
+      "file": "assets/sfx/street.wav",
+      "volume": 0.2,
+      "name": "street",
+      "line": 2,
+      "word": null
+    },
+    {
+      "time": 10.98,
+      "file": "assets/sfx/rope_snap.wav",
+      "volume": 0.45,
+      "name": "rope_snap",
+      "line": 3,
+      "word": "snap"
+    },
+    {
+      "time": 14.51,
+      "file": "assets/sfx/crash.wav",
+      "volume": 0.6,
+      "name": "crash",
+      "line": 3,
+      "word": "rock"
+    },
+    {
+      "time": 16.7,
+      "file": "assets/sfx/hammer.wav",
+      "volume": 0.32,
+      "name": "hammer",
+      "line": 4,
+      "word": "builds"
+    },
+    {
+      "time": 18.42,
+      "file": "assets/sfx/crowd_murmur.wav",
+      "volume": 0.2,
+      "name": "crowd_murmur",
+      "line": 4,
+      "word": "exhibition"
+    },
+    {
+      "time": 21.38,
+      "file": "assets/sfx/ratchet.wav",
+      "volume": 0.3,
+      "name": "ratchet",
+      "line": 5,
+      "word": "rides"
+    },
+    {
+      "time": 24.1,
+      "file": "assets/sfx/shing.wav",
+      "volume": 0.26,
+      "name": "shing",
+      "line": 5,
+      "word": "axe"
+    },
+    {
+      "time": 26.08,
+      "file": "assets/sfx/axe_chop.wav",
+      "volume": 0.55,
+      "name": "axe_chop",
+      "line": 7,
+      "word": "swing"
+    },
+    {
+      "time": 27.5,
+      "file": "assets/sfx/rope_snap.wav",
+      "volume": 0.5,
+      "name": "rope_snap",
+      "line": 7,
+      "word": "snaps"
+    },
+    {
+      "time": 28.92,
+      "file": "assets/sfx/gasp.wav",
+      "volume": 0.5,
+      "name": "gasp",
+      "line": 7,
+      "word": "gasps"
+    },
+    {
+      "time": 30.66,
+      "file": "assets/sfx/drop_whoosh.wav",
+      "volume": 0.28,
+      "name": "drop_whoosh",
+      "line": 8,
+      "word": "drops"
+    },
+    {
+      "time": 32.0,
+      "file": "assets/sfx/clank.wav",
+      "volume": 0.62,
+      "name": "clank",
+      "line": 8,
+      "word": "stops"
+    },
+    {
+      "time": 34.04,
+      "file": "assets/sfx/pop.wav",
+      "volume": 0.22,
+      "name": "pop",
+      "line": 9,
+      "word": "hat"
+    },
+    {
+      "time": 35.48,
+      "file": "assets/sfx/cheer.wav",
+      "volume": 0.42,
+      "name": "cheer",
+      "line": 10,
+      "word": "gentlemen"
+    },
+    {
+      "time": 36.67,
+      "file": "assets/sfx/soft_whoosh.wav",
+      "volume": 0.26,
+      "name": "soft_whoosh",
+      "line": 11,
+      "word": null
+    },
+    {
+      "time": 43.0,
+      "file": "assets/sfx/boing.wav",
+      "volume": 0.4,
+      "name": "boing",
+      "line": 12,
+      "word": "snaps"
+    },
+    {
+      "time": 43.93,
+      "file": "assets/sfx/clank.wav",
+      "volume": 0.42,
+      "name": "clank",
+      "line": 12,
+      "word": "jams"
+    },
+    {
+      "time": 45.38,
+      "file": "assets/sfx/time_whoosh.wav",
+      "volume": 0.3,
+      "name": "time_whoosh",
+      "line": 13,
+      "word": null
+    },
+    {
+      "time": 48.04,
+      "file": "assets/sfx/bell_ding.wav",
+      "volume": 0.34,
+      "name": "bell_ding",
+      "line": 13,
+      "word": "elevator"
+    },
+    {
+      "time": 51.54,
+      "file": "assets/sfx/build_rise.wav",
+      "volume": 0.4,
+      "name": "build_rise",
+      "line": 14,
+      "word": "climb"
+    },
+    {
+      "time": 56.04,
+      "file": "assets/sfx/cable_hum.wav",
+      "volume": 0.22,
+      "name": "cable_hum",
+      "line": 15,
+      "word": "cables"
+    },
+    {
+      "time": 57.38,
+      "file": "assets/sfx/clank.wav",
+      "volume": 0.28,
+      "name": "clank",
+      "line": 15,
+      "word": "brake"
+    },
+    {
+      "time": 60.52,
+      "file": "assets/sfx/elevator_ding.wav",
+      "volume": 0.32,
+      "name": "elevator_ding",
+      "line": 16,
+      "word": "elevator"
+    },
+    {
+      "time": 62.82,
+      "file": "assets/sfx/rope_snap.wav",
+      "volume": 0.3,
+      "name": "rope_snap",
+      "line": 16,
+      "word": "rope"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 // Drive render/index.html in headless Chromium and turn frames into video.
 //   node render/render.mjs preview [t1,t2,...]      -> previews/*.png (default: 3 stills per shot)
-//   node render/render.mjs video [--workers 4]       -> outputs/fire_piston_short.mp4 (with outputs/final_mix.mp3)
+//   node render/render.mjs video [--workers 4]       -> outputs/<project>_short.mp4 (with outputs/final_mix.mp3)
+// The project (name + scene module) comes from inputs/project.json.
 import { createServer } from "node:http";
 import { readFile, mkdir, writeFile, rm } from "node:fs/promises";
 import { spawn } from "node:child_process";
@@ -31,11 +32,13 @@ async function openPage(browser, port) {
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   page.on("pageerror", (e) => { console.error("PAGE ERROR", e.message); process.exit(2); });
   page.on("console", (m) => { if (m.type() === "error") console.error("console:", m.text()); });
-  await page.goto(`http://127.0.0.1:${port}/render/index.html`);
+  await page.goto(`http://127.0.0.1:${port}/render/index.html?scene=${SCENE}`);
   await page.waitForFunction(() => window.READY === true, null, { timeout: 300000 });
   return page;
 }
 const launch = () => chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const PROJECT = JSON.parse(await readFile(path.join(ROOT, "inputs/project.json"), "utf8"));
+const SCENE = PROJECT.scene || PROJECT.name;
 const b64 = (d) => Buffer.from(d.split(",")[1], "base64");
 
 function run(cmd, args, opts = {}) {
@@ -89,7 +92,7 @@ async function video(workers) {
   const silent = path.join(dir, "video.mp4");
   await run("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list, "-c", "copy", silent]);
   await mkdir(path.join(ROOT, "outputs"), { recursive: true });
-  const outMp4 = path.join(ROOT, "outputs/fire_piston_short.mp4");
+  const outMp4 = path.join(ROOT, `outputs/${PROJECT.name}_short.mp4`);
   // master the mix to about -14 LUFS for Shorts; keep the picture untouched
   await run("ffmpeg", ["-y", "-loglevel", "error", "-i", silent, "-i", path.join(ROOT, "outputs/final_mix.mp3"),
     "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "dynaudnorm=f=150:g=15:p=0.9:m=8,acompressor=threshold=-24dB:ratio=4:attack=5:release=200:makeup=3,loudnorm=I=-14.6:TP=-1.5:LRA=3", "-ar", "48000", "-c:a", "aac", "-b:a", "192k",

@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Fire piston render</title>
+<title>Shorts render</title>
 <style>
   @font-face { font-family: "Fredoka"; font-weight: 700; src: url("/render/node_modules/@fontsource/fredoka/files/fredoka-latin-700-normal.woff2") format("woff2"); }
   @font-face { font-family: "Fredoka"; font-weight: 600; src: url("/render/node_modules/@fontsource/fredoka/files/fredoka-latin-600-normal.woff2") format("woff2"); }
@@ -19,6 +19,10 @@
 </head>
 <body>
 <canvas id="out" width="1080" height="1920"></canvas>
-<script type="module" src="/render/scene.js"></script>
+<script type="module">
+  // scene module chosen by ?scene=<name> (render/scenes/<name>.js)
+  const name = new URLSearchParams(location.search).get("scene") || "fire_piston";
+  import(`/render/scenes/${name}.js`);
+</script>
 </body>
 </html>

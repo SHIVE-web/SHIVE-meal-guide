@@ -22,54 +22,12 @@ ROOT = os.path.abspath(os.path.join(HERE, ".."))
 sys.path.insert(0, HERE)
 import process_audio as pa  # noqa: E402
 
-# Beat map for the 14 spoken lines (8-beat retention flow).
-# pitch_pct is passed straight to process_audio.py; speed is its tempo multiplier.
-BEATS = [
-    ("hook", 5.0, 1.00),        # 1 action hook
-    ("hook", 4.0, 1.00),        # 2 supporting hook (question)
-    ("scene", 0.0, 1.00),       # 3 setting the scene
-    ("setback", -4.0, 0.96),    # 4 setback
-    ("scene", 0.0, 1.00),       # 5 the build
-    ("dialogue", 6.0, 1.00),    # 6 boy line
-    ("dialogue", 3.0, 1.00),    # 7 grandpa line
-    ("tense", -5.0, 0.95),      # 8 suspense right before the reveal
-    ("payoff", 3.0, 1.00),      # 9 payoff
-    ("payoff", 3.0, 1.00),      # 10
-    ("payoff", 4.0, 1.00),      # 11
-    ("wrap", 2.0, 1.00),        # 12 plain-language why
-    ("wrap", 3.0, 1.00),        # 13
-    ("punch", 3.0, 1.00),       # 14 dry punchline / loop
-]
-
-# (line, word, sfx, offset_s, volume). word=None -> line start.
-SFX_CUES = [
-    (1, "slammed", "thwump", -0.02, 0.60),
-    (1, "fire", "flame_whoosh", -0.05, 0.38),
-    (2, None, "soft_whoosh", 0.0, 0.18),
-    (2, "flame", "pop", 0.0, 0.25),
-    (3, None, "jungle", -0.1, 0.20),
-    (4, None, "rain", -0.1, 0.22),
-    (4, "rubbing", "rub_sticks", 0.0, 0.32),
-    (5, "tiny", "carve", 0.1, 0.32),      # he sits down and starts carving
-    (7, "watch", "soft_whoosh", 0.0, 0.18),
-    (8, "slam", "thwump", -0.02, 0.65),
-    (9, None, "soft_whoosh", -0.5, 0.22),  # camera pushes into the tube
-    (9, "squeezed", "hiss_rise", -0.2, 0.30),
-    (10, "lit", "ember_pop", 0.0, 0.40),
-    (11, None, "soft_whoosh", -0.25, 0.2),  # camera pulls back out of the ember
-    (11, "blow", "blow", 0.0, 0.35),
-    (11, "fire", "flame_whoosh", -0.05, 0.42),
-    (11, "fire", "fire_crackle", 0.2, 0.22),
-    (12, "squeeze", "soft_whoosh", 0.0, 0.18),
-    (13, "diesel", "engine_roar", -0.15, 0.45),
-    (14, "watch", "soft_whoosh", -0.05, 0.26),  # whip-pan back to grandpa
-]
-# Cues that also shake the camera (strong physical impacts).
-SHAKE = {"thwump": 1.0, "engine_roar": 0.55, "flame_whoosh": 0.35}
-
-ACCENT_WORDS = {"slammed", "fire", "spark", "match", "flame", "rain", "forever", "plunger",
-                "hot", "watch", "slam", "squeezed", "hotter", "oven", "lit", "burn", "diesel",
-                "engine", "truck", "jungle", "trick", "again"}
+# Per-video settings live in inputs/project.json:
+#   beats:      one [beat, pitch_pct, speed] per script line (pitch_pct: 100 = one octave)
+#   sfx_cues:   [line, word|null, sfx, offset_s, volume] (word=null -> line start)
+#   shake:      {sfx: strength} cues that also shake the camera
+#   accent_words, music {file, volume}
+PROJECT = {}
 
 
 def norm(w):
@@ -158,7 +116,8 @@ def build_segments(spans, total):
     bounds.append(round(total, 4))
     segs = []
     for i, sp in enumerate(spans):
-        beat, pitch, speed = BEATS[i] if i < len(BEATS) else ("wrap", 0.0, 1.0)
+        beats = PROJECT["beats"]
+        beat, pitch, speed = beats[i] if i < len(beats) else ("wrap", 0.0, 1.0)
         segs.append({"start": bounds[i], "end": bounds[i + 1], "pitch_pct": pitch,
                      "speed": speed, "beat": beat, "line": sp["line"]})
     return segs
@@ -186,8 +145,13 @@ def main():
     ap.add_argument("--plan", default="inputs/audio_plan.json")
     ap.add_argument("--out", default="outputs/final_mix.mp3")
     ap.add_argument("--timeline", default="build/timeline.json")
+    ap.add_argument("--project", default="inputs/project.json")
     args = ap.parse_args()
     os.chdir(ROOT)
+    PROJECT.update(json.load(open(args.project, encoding="utf-8")))
+    SFX_CUES = PROJECT["sfx_cues"]
+    SHAKE = PROJECT.get("shake", {})
+    ACCENT_WORDS = set(PROJECT.get("accent_words", []))
 
     voice = args.voice
     if voice is None:
@@ -231,7 +195,7 @@ def main():
         sfx.append({"time": round(t, 3), "file": f"assets/sfx/{name}.wav", "volume": vol,
                     "name": name, "line": line, "word": word})
         cues.append({"t": round(t, 3), "name": name, "shake": SHAKE.get(name, 0.0)})
-    plan["music"] = {"file": "assets/music/curious_marimba.wav", "volume": 0.10}
+    plan["music"] = PROJECT["music"]
     plan["sfx"] = sfx
     with open(args.plan, "w", encoding="utf-8") as f:
         json.dump(plan, f, indent=2)
@@ -240,6 +204,7 @@ def main():
     for w in words:
         w["accent"] = w["key"].strip("'") in ACCENT_WORDS
     timeline = {
+        "project": PROJECT["name"],
         "duration": vdur,
         "voice": voice,
         "lines": [dict(sp, text=lines[sp["line"] - 1]) for sp in spans],
