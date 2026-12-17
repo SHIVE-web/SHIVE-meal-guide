@@ -1114,7 +1114,7 @@ const thumbSeg = { t0: -1, t1: 1e9, show: [apt], flash: 0, push: 0, hand: 0, set
   placeW(thumbPaper, O_APT, -0.22, 1.36, 1.62, -0.04, 0.32, 0.06).scale.setScalar(0.78);
   placeW(thumbMedal, O_APT, 0.66, 1.5, 1.2, 0, -0.22, -0.12).scale.setScalar(0.72);
   placeW(thumbGlow, O_APT, 0.68, 1.5, 1.0); thumbGlow.scale.setScalar(3.4); thumbGlow.material.opacity = 0.8;
-  placeW(dynamite, O_APT, 0.3, 1.02, 2.2, 0.1, 0.35, 0.1); dynamite.scale.setScalar(1.1); dynamite.userData.fl.visible = true;
+  placeW(dynamite, O_APT, 0.52, 0.97, 1.15, 0.0, -0.3, 0.06); dynamite.scale.setScalar(1.45); dynamite.userData.fl.scale.setScalar(1.1); dynamite.userData.fl.visible = true;
   aptNight.visible = false;
   redrawBoard(aptWin.board, "night");
   return { pos: WP(O_APT, 0.08, 3.7, 1.7), look: WP(O_APT, 0.05, 1.0, 1.55), fov: 32, mood: "aptNight" };
