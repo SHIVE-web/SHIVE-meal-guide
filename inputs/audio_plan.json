@@ -480,6 +480,14 @@
       "name": "end_sting",
       "line": 21,
       "word": "missing"
+    },
+    {
+      "time": 8.32,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.25,
+      "name": "cut_whoosh",
+      "line": 4,
+      "word": null
     }
   ]
 }

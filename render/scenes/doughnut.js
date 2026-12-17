@@ -507,10 +507,13 @@ function setupB(t) {
   return { ...rigB(t), mood: "shop", center: SP, shadow: 6 };
 }
 // ================================================================== C: the ship at sea -> Hanson frying
+const C_C0 = LS(4) - 0.06;                 // hard cut: wide ship -> galley
 const rigC = makeRig([
   { t: C_B - 0.3, c: cam(V(15, 8.5, 21), V(0, 3.2, -2), 52) },
-  { t: LE(3), c: cam(V(-4.6, 3.6, 6.4), V(-0.4, 1.6, -2.4), 50) },
-  { t: (LE(3) + tFry) / 2, c: cam(V(-2.4, 2.9, 2.4), V(-0.6, 1.4, -2.4), 48) },
+  { t: C_C0, c: cam(V(10.5, 4.2, 12.5), V(-0.5, 2.4, -2.5), 50) },
+]);
+const rigC2 = makeRig([
+  { t: C_C0, c: FR(V(-0.6, 1.5, -2.4), 4.2, -40, 14, 48) },
   { t: tFry, c: FR(V(-0.7, 1.4, -2.4), 3.3, -62, 10, 46) },
   { t: C_C, c: FR(V(-0.75, 1.35, -2.45), 2.8, -68, 10, 44) },
 ]);
@@ -532,7 +535,8 @@ function setupC(t) {
   fryPose(t, { mouth: talking(t, tFry - 0.2, LE(4)) ? "smile" : "smile", eyes: "dot", brow: 0.2 });
   messCrew(t); messCakes.forEach((m) => (m.visible = false));
   burst(steam, t, ((t * 1.2) | 0) / 1.2, POT.clone().add(V(0, 0.3, 0)), { life: 1.0, spread: 0.15, rise: 0.6, size: 0.25, op: 0.25 });
-  return { ...SC(rigC(t)), mood: moodMix("sea", "galley", sstep(LE(3) - 0.5, tFry, t)), center: V(0, 0, -1), shadow: lerp(16, 6, sstep(LE(3), tFry, t)) };
+  if (t < C_C0) return { ...SC(rigC(t)), mood: "sea", center: V(0, 0, -1), shadow: 16 };
+  return { ...SC(rigC2(t)), mood: "galley", center: V(-0.5, 0, -2), shadow: 7 };
 }
 // ================================================================== D: golden outside, raw middle
 const CUT_PLATE = TL3(-0.42, TY, 0.08);
@@ -788,7 +792,8 @@ installFrames({
   segments: [
     { t0: 0, t1: C_A, show: [ship, sea], setup: setupA, push: 0.04 },
     { t0: C_A, t1: C_B + 0.15, show: [shop], setup: setupB, push: 0.06 },
-    { t0: C_B - 0.25, t1: C_C, show: [ship, sea], setup: setupC, flash: 0.45, push: 0.03 },
+    { t0: C_B - 0.25, t1: C_C0, show: [ship, sea], setup: setupC, flash: 0.45, push: 0.03 },
+    { t0: C_C0, t1: C_C, show: [ship, sea], setup: setupC, push: 0.04 },
     { t0: C_C, t1: C_D, show: [ship, sea], setup: setupD },
     { t0: C_D, t1: C_E, show: [ship, sea], setup: setupE },
     { t0: C_E, t1: C_E2, show: [ship, sea], setup: setupF },
