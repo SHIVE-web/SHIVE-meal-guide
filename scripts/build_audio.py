@@ -215,6 +215,8 @@ def main():
         w["accent"] = w["key"].strip("'") in ACCENT_WORDS
     timeline = {
         "project": PROJECT["name"],
+        "width": PROJECT.get("width", 1080),
+        "height": PROJECT.get("height", 1920),
         "duration": vdur + tail,
         "voice_duration": vdur,
         "tail": tail,

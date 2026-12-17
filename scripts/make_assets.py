@@ -670,6 +670,242 @@ def end_sting():
     return fade_edges(x, 0.002, 0.4)
 
 
+
+# ---------------------------------------------------------------- Nobel long-form SFX
+
+def boom():
+    """Big explosion: sub thump, crackling body, long rumble tail."""
+    d = 3.2
+    t = t_axis(d)
+    sub = np.sin(2 * np.pi * np.cumsum(38 + 70 * np.exp(-t * 6)) / SR) * env_ad(len(t), 0.004, 1.6, 3) * 1.2
+    body = lp(noise(d), 1800) * env_ad(len(t), 0.002, 0.9, 3) * 1.1
+    crack = hp(noise(d), 2500) * env_ad(len(t), 0.0005, 0.08, 6) * 0.9
+    rumble = lp(noise(d), 220) * np.exp(-t * 1.1) * 1.4
+    deb = np.zeros(len(t))
+    for _ in range(40):
+        j = int(RNG.uniform(0.2, 2.2) * SR); n = int(0.03 * SR)
+        deb[j:j + n] += bp(noisen(n), 800, 5000) * env_ad(n, 0.0005, 0.02, 6) * RNG.uniform(0.05, 0.25)
+    return fade_edges(sub + body + crack + rumble + deb, 0.001, 0.6)
+
+
+def paper():
+    """Newspaper rustle / page snap."""
+    d = 0.7
+    t = t_axis(d)
+    x = bp(noise(d), 1500, 9000) * (np.abs(np.sin(2 * np.pi * 9 * t)) ** 3) * np.exp(-t * 3)
+    snap = hp(noise(d), 3000) * np.exp(-((t - 0.32) / 0.02) ** 2) * 1.2
+    return fade_edges(x * 0.8 + snap, 0.005, 0.1)
+
+
+def stamp():
+    """Rubber stamp slam on a desk."""
+    d = 0.6
+    t = t_axis(d)
+    thud = np.sin(2 * np.pi * np.cumsum(90 + 140 * np.exp(-t * 40)) / SR) * env_ad(len(t), 0.0008, 0.15, 5) * 1.3
+    smack = bp(noise(d), 600, 4000) * env_ad(len(t), 0.0005, 0.04, 6)
+    return fade_edges(thud + smack, 0.0005, 0.1)
+
+
+def typewriter(dur=2.0):
+    t = t_axis(dur)
+    x = np.zeros(len(t))
+    k = 0.05
+    while k < dur - 0.1:
+        n = int(0.025 * SR); j = int(k * SR)
+        x[j:j + n] += (bp(noisen(n), 2000, 7000) + np.sin(2 * np.pi * 1800 * np.arange(n) / SR) * 0.3) * env_ad(n, 0.0003, 0.015, 6) * RNG.uniform(0.5, 1)
+        k += RNG.uniform(0.07, 0.16)
+    bell = np.sin(2 * np.pi * 2600 * t) * np.exp(-np.clip(t - (dur - 0.3), 0, None) * 8) * (t > dur - 0.3) * 0.3
+    return fade_edges(x + bell, 0.005, 0.05)
+
+
+def press(dur=4.0):
+    """Printing press: rhythmic clank-chunk with a rolling hum."""
+    t = t_axis(dur)
+    x = lp(noise(dur), 300) * 0.25 + np.sin(2 * np.pi * 55 * t) * 0.1
+    k = 0.0
+    while k < dur - 0.45:
+        for off, f, a in ((0.0, 260, 0.7), (0.23, 520, 0.4)):
+            n = int(0.12 * SR); j = int((k + off) * SR); tt = np.arange(n) / SR
+            x[j:j + n] += (np.sin(2 * np.pi * f * tt) + bp(noisen(n), 800, 4000) * 0.6) * env_ad(n, 0.0008, 0.08, 6) * a
+        k += 0.46
+    return fade_edges(x, 0.2, 0.3)
+
+
+def scribble():
+    d = 1.4
+    t = t_axis(d)
+    x = bp(noise(d), 2500, 8000) * (0.5 + 0.5 * np.sin(2 * np.pi * 7 * t) ** 2) * 0.6
+    return fade_edges(x, 0.05, 0.2)
+
+
+def tick(dur=3.0):
+    t = t_axis(dur)
+    x = np.zeros(len(t))
+    for k in np.arange(0.0, dur - 0.05, 0.5):
+        n = int(0.02 * SR); j = int(k * SR)
+        x[j:j + n] += hp(noisen(n), 3000) * env_ad(n, 0.0002, 0.008, 6) * (1.0 if int(k * 2) % 2 == 0 else 0.7)
+    return x
+
+
+def applause(dur=4.0):
+    t = t_axis(dur)
+    claps = np.zeros(len(t))
+    for _ in range(1400):
+        n = int(0.012 * SR); j = int(RNG.uniform(0, dur - 0.05) * SR)
+        claps[j:j + n] += bp(noisen(n), 900, 5000) * env_ad(n, 0.0003, 0.008, 6) * RNG.uniform(0.2, 0.6)
+    return fade_edges(claps * np.clip(t / 0.3, 0, 1), 0.01, 0.8)
+
+
+def gavel():
+    out = np.zeros(int(0.9 * SR))
+    for k in range(2):
+        n = int(0.3 * SR); tt = np.arange(n) / SR
+        hit = (np.sin(2 * np.pi * 220 * tt) + np.sin(2 * np.pi * 660 * tt) * 0.4 + bp(noisen(n), 800, 4000) * np.exp(-tt * 80)) * env_ad(n, 0.0005, 0.12, 6)
+        j = int(k * 0.32 * SR); out[j:j + n] += hit
+    return fade_edges(out, 0.0005, 0.1)
+
+
+def fuse(dur=1.6):
+    t = t_axis(dur)
+    x = hp(noise(dur), 3500) * (0.6 + 0.4 * RNG.random(len(t)) ** 8) * 0.5
+    return fade_edges(x, 0.02, 0.1)
+
+
+def water(dur=12.0):
+    t = t_axis(dur)
+    x = lp(bp(noise(dur), 100, 1400), 900) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.18 * t)) * 0.4
+    for _ in range(int(dur * 2)):
+        n = int(0.05 * SR); j = int(RNG.uniform(0, dur - 0.1) * SR); tt = np.arange(n) / SR
+        x[j:j + n] += np.sin(2 * np.pi * np.cumsum(RNG.uniform(500, 900) * (1 + 2 * tt / 0.05)) / SR) * env_ad(n, 0.002, 0.03, 4) * 0.08
+    return fade_edges(x, 0.5, 1.0)
+
+
+def wind(dur=12.0):
+    t = t_axis(dur)
+    x = bp(noise(dur), 200, 1200) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.11 * t + 1) * np.sin(2 * np.pi * 0.07 * t)) * 0.5
+    return fade_edges(x, 0.8, 1.0)
+
+
+def coins():
+    d = 1.0
+    t = t_axis(d)
+    x = np.zeros(len(t))
+    for _ in range(14):
+        n = int(0.25 * SR); j = int(RNG.uniform(0, 0.6) * SR); tt = np.arange(n) / SR; f = RNG.uniform(2500, 5200)
+        x[j:j + n] += (np.sin(2 * np.pi * f * tt) + 0.5 * np.sin(2 * np.pi * f * 1.48 * tt)) * np.exp(-tt * 18) * RNG.uniform(0.1, 0.3)
+    return fade_edges(x, 0.001, 0.1)
+
+
+def trot(dur=6.0):
+    """Horse-drawn cab: trotting hooves plus wheel rumble."""
+    t = t_axis(dur)
+    x = lp(noise(dur), 250) * 0.18
+    c = clop(); k = 0.2
+    while k < dur - 0.3:
+        for off, a in ((0, 0.5), (0.13, 0.4)):
+            j = int((k + off) * SR); x[j:j + len(c)] += c * a
+        k += 0.42
+    return fade_edges(x, 0.3, 0.6)
+
+
+def train(dur=5.0):
+    t = t_axis(dur)
+    x = lp(noise(dur), 400) * 0.2
+    for k in np.arange(0.1, dur - 0.3, 0.32):
+        n = int(0.18 * SR); j = int(k * SR); tt = np.arange(n) / SR
+        x[j:j + n] += bp(noisen(n), 200, 2500) * np.exp(-tt * 18) * 0.6
+    wh = (np.sin(2 * np.pi * 620 * t) + np.sin(2 * np.pi * 740 * t)) * 0.2 * np.clip(t / 0.1, 0, 1) * np.clip((1.3 - t) / 0.2, 0, 1)
+    return fade_edges(x + wh, 0.1, 0.5)
+
+
+def rock_crack():
+    d = 1.2
+    t = t_axis(d)
+    crack = hp(noise(d), 1500) * env_ad(len(t), 0.0005, 0.05, 7) * 1.3
+    thud = np.sin(2 * np.pi * np.cumsum(70 + 90 * np.exp(-t * 25)) / SR) * env_ad(len(t), 0.002, 0.35, 4)
+    deb = np.zeros(len(t))
+    for _ in range(25):
+        n = int(0.02 * SR); j = int(RNG.uniform(0.05, 0.9) * SR)
+        deb[j:j + n] += bp(noisen(n), 1200, 6000) * env_ad(n, 0.0004, 0.015, 6) * RNG.uniform(0.1, 0.4)
+    return fade_edges(crack + thud + deb, 0.0005, 0.2)
+
+
+def drip():
+    d = 0.4
+    t = t_axis(d)
+    f = 900 * (1 + 2.5 * np.exp(-t * 30))
+    return fade_edges(np.sin(2 * np.pi * np.cumsum(f) / SR) * env_ad(len(t), 0.001, 0.08, 5) * 0.6, 0.001, 0.1)
+
+
+def ship_horn():
+    d = 2.2
+    t = t_axis(d)
+    x = sum(np.sin(2 * np.pi * f * t) * a for f, a in ((110, 1), (165, 0.6), (220, 0.4)))
+    return fade_edges(lp(x, 900) * np.clip(t / 0.15, 0, 1) * np.clip((d - t) / 0.4, 0, 1) * 0.5, 0.01, 0.1)
+
+
+def story_bed():
+    """Curious, slightly dark storytelling bed for long-form (about 3 min before it repeats):
+    plucked minor arpeggios over a soft low pad and a bowed bass, with a sparse bell melody.
+    Four sections with different density so the loop is not obvious."""
+    bpm = 84
+    beat = 60.0 / bpm
+    F = lambda m: 440.0 * 2 ** ((m - 69) / 12)
+    progs = [
+        [(45, [57, 60, 64]), (41, [57, 60, 65]), (48, [55, 60, 64]), (43, [55, 59, 62])],   # Am F C G
+        [(38, [57, 62, 65]), (45, [57, 60, 64]), (40, [56, 59, 64]), (45, [57, 60, 64])],   # Dm Am E Am
+    ]
+    mel = [76, 74, 72, 71, 72, 74, 76, 79, 77, 76, 74, 72, 71, 69, 71, 72]
+    sections = [(16, 0, 0.0), (16, 1, 0.6), (16, 0, 1.0), (16, 1, 0.4)]   # bars, prog, melody density
+    bars = sum(b for b, _, _ in sections)
+    dur = bars * 4 * beat
+    n = int(dur * SR) + SR
+    out = np.zeros(n)
+    cache = {}
+
+    def Pk(m, d, a, br=0.5):
+        key = (m, d, br)
+        if key not in cache:
+            cache[key] = pluck(F(m), d, 1.0, br)
+        return cache[key] * a
+
+    def pad(m, d, a):
+        t = t_axis(d)
+        x = sum(signal.sawtooth(2 * np.pi * F(m) * dt * t) for dt in (1.0, 1.004, 0.996))
+        return lp(x, 900) * np.clip(t / 0.6, 0, 1) * np.clip((d - t) / 0.8, 0, 1) * a
+
+    bar0 = 0
+    for nb, pi, dens in sections:
+        prog = progs[pi]
+        for b in range(nb):
+            bar = bar0 + b
+            root, ch = prog[(b // 2) % 4]
+            bs = bar * 4 * beat
+            j = int(bs * SR)
+            if b % 2 == 0:  # pad + bass every two bars
+                x = sum(pad(m, 8 * beat, 0.035) for m in ch)
+                out[j:j + len(x)] += x[: n - j]
+                x = tuba(F(root), 2.4, 0.35)
+                out[j:j + len(x)] += x[: n - j]
+            for k in range(8):  # plucked arpeggio in eighths
+                m = ch[[0, 1, 2, 1, 0, 2, 1, 2][k]] + (12 if k in (2, 5) else 0)
+                x = Pk(m, 0.6, 0.12 if k % 2 else 0.16, 0.45)
+                jj = int((bs + k * beat / 2) * SR)
+                out[jj:jj + len(x)] += x[: n - jj]
+            if dens > 0 and b % 4 < 3:  # sparse bell melody
+                for k in range(4):
+                    if RNG.random() > dens:
+                        continue
+                    m = mel[(bar * 4 + k) % 16]
+                    tt = t_axis(1.2)
+                    x = (np.sin(2 * np.pi * F(m) * tt) + 0.3 * np.sin(2 * np.pi * F(m) * 2.76 * tt)) * np.exp(-tt * 3.2) * 0.09
+                    jj = int((bs + k * beat) * SR)
+                    out[jj:jj + len(x)] += x[: n - jj]
+        bar0 += nb
+    out = out[: int(dur * SR)]
+    return fade_edges(out, 0.02, 0.02)
+
+
 def main():
     sfx = {
         "thwump": thwump(), "flame_whoosh": flame_whoosh(), "fire_crackle": fire_crackle(),
@@ -684,11 +920,17 @@ def main():
         "cheer": cheer(), "boing": boing(), "build_rise": build_rise(), "cable_hum": cable_hum(),
         "cable_snap": cable_snap(), "heartbeat": heartbeat(), "rope_creak": rope_creak(), "cut_whoosh": cut_whoosh(),
         "end_sting": end_sting(),
+        # Nobel long-form
+        "boom": boom(), "paper": paper(), "stamp": stamp(), "typewriter": typewriter(), "press": press(),
+        "scribble": scribble(), "tick": tick(), "applause": applause(), "gavel": gavel(), "fuse": fuse(),
+        "water": water(), "wind": wind(), "coins": coins(), "trot": trot(), "train": train(),
+        "rock_crack": rock_crack(), "drip": drip(), "ship_horn": ship_horn(),
     }
     for name, x in sfx.items():
         save(os.path.join(ROOT, "sfx", name + ".wav"), x)
     save(os.path.join(ROOT, "music", "curious_marimba.wav"), music_bed(), peak=0.8)
     save(os.path.join(ROOT, "music", "oldtime_pizz.wav"), oldtime_bed(), peak=0.8)
+    save(os.path.join(ROOT, "music", "story_minor.wav"), story_bed(), peak=0.8)
     print("assets written to", os.path.abspath(ROOT))
 
 

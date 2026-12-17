@@ -5,8 +5,10 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 export { THREE, RoundedBoxGeometry };
 
-export const W = 1080, H = 1920, FPS = 30;
+export const FPS = 30;
 export const TL = await (await fetch("/build/timeline.json")).json();
+// frame size comes from the project (default vertical Short 1080x1920; long-form is 1920x1080)
+export const W = TL.width || 1080, H = TL.height || 1920, LANDSCAPE = W > H;
 await document.fonts.load("700 100px Fredoka"); await document.fonts.load("600 100px Fredoka");
 export const DUR = TL.duration;
 
@@ -34,7 +36,7 @@ export const LE = (n) => TL.lines[n - 1].end;
 export const cueT = (name, nth = 0, after = -1) => { const c = TL.cues.filter((c) => c.name === name && c.t >= after)[nth]; if (!c) throw new Error("cue " + name); return c.t; };
 
 // ------------------------------------------------------------------ renderer
-export const out = document.getElementById("out");
+export const out = document.getElementById("out"); out.width = W; out.height = H;
 export const octx = out.getContext("2d");
 export const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
 renderer.setPixelRatio(1); renderer.setSize(W, H, false);
@@ -422,7 +424,9 @@ export function shakeAt(t) {
 // ------------------------------------------------------------------ captions (reference style)
 // 1-3 words at a time, as spoken (case + punctuation kept), bold rounded white with a thick black
 // outline, centred at ~64% height; accent colour only on key words.
-const CAP_Y = Math.round(H * 0.64);
+// landscape (long-form): a lower-third line at ~84% height so captions never sit on faces
+const CAP_Y = Math.round(H * (LANDSCAPE ? 0.845 : 0.64));
+const CAP_SIZE = LANDSCAPE ? 84 : 112, CAP_MAXW = LANDSCAPE ? 0.62 : 0.84, CAP_MIN = LANDSCAPE ? 52 : 64;
 const chunks = [];
 {
   const ws = TL.words;
@@ -446,10 +450,10 @@ export function drawCaption(t) {
   const c = chunks.find((c) => t >= c.start - 0.05 && t < c.end - 0.05);
   if (!c) return;
   const k = popIn(t, c.start - 0.05, 0.12);
-  let size = 112; octx.font = `700 ${size}px Fredoka`;
+  let size = CAP_SIZE; octx.font = `700 ${size}px Fredoka`;
   const parts = c.words.map((w) => ({ txt: capClean(w.text), acc: w.accent }));
   const full = parts.map((p) => p.txt).join(" ");
-  while (octx.measureText(full).width > W * 0.84 && size > 64) { size -= 4; octx.font = `700 ${size}px Fredoka`; }
+  while (octx.measureText(full).width > W * CAP_MAXW && size > CAP_MIN) { size -= 4; octx.font = `700 ${size}px Fredoka`; }
   const total = octx.measureText(full).width;
   octx.save(); octx.translate(W / 2, CAP_Y); octx.scale(0.86 + 0.14 * k, 0.86 + 0.14 * k);
   let x = -total / 2;
