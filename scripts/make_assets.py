@@ -906,6 +906,125 @@ def story_bed():
     return fade_edges(out, 0.02, 0.02)
 
 
+# ---------------------------------------------------------------- doughnut Short
+
+def sizzle(dur=6.0):
+    """Hot oil frying: dense crackle of tiny pops over a bright hiss."""
+    x = hp(noise(dur), 3000) * 0.25
+    n = len(x)
+    for p in RNG.integers(0, n - 300, int(260 * dur)):
+        ln = int(RNG.uniform(40, 220))
+        x[p:p + ln] += bp(noisen(ln), 1500, 9000) * env_ad(ln, 0.0002, 0.003, 6) * RNG.uniform(0.2, 1.3)
+    t = t_axis(dur)
+    x *= 0.85 + 0.15 * np.sin(2 * np.pi * 0.7 * t)
+    return fade_edges(x, 0.15, 0.6)
+
+
+def waves(dur=10.0):
+    """Open sea: slow swells, hull slap and the odd timber creak."""
+    t = t_axis(dur)
+    swell = 0.55 + 0.45 * np.sin(2 * np.pi * t / 3.4) ** 2
+    x = lp(noise(dur), 700) * swell * 0.8 + bp(noise(dur), 400, 2500) * swell ** 3 * 0.35
+    for k in np.arange(0.6, dur - 0.6, 1.7):
+        n = int(0.5 * SR); j = int((k + RNG.uniform(0, 0.4)) * SR)
+        x[j:j + n] += lp(noisen(n), 300) * env_ad(n, 0.01, 0.2, 5) * 0.8
+    for k in (2.1, 6.3):
+        n = int(0.7 * SR); j = int(k * SR); tt = np.arange(n) / SR
+        f = 220 + 60 * np.sin(2 * np.pi * 1.4 * tt)
+        cr = signal.sawtooth(2 * np.pi * np.cumsum(f) / SR) * (0.5 + 0.5 * np.sin(2 * np.pi * 23 * tt) ** 8)
+        x[j:j + n] += bp(cr, 300, 1800) * np.sin(np.pi * tt / tt[-1]) * 0.25
+    return fade_edges(x, 0.6, 1.0)
+
+
+def munch():
+    """Three crunchy bites."""
+    d = 1.3
+    x = np.zeros(int(d * SR))
+    for k in (0.0, 0.38, 0.74):
+        n = int(0.22 * SR); j = int(k * SR)
+        c = bp(noisen(n), 900, 6000) * env_ad(n, 0.002, 0.08, 4)
+        for _ in range(14):
+            q = int(RNG.uniform(0, 0.15) * SR); m = 120
+            c[q:q + m] += hp(noisen(m), 2000) * env_ad(m, 0.0002, 0.003, 6) * RNG.uniform(0.5, 1.5)
+        x[j:j + n] += c
+    return fade_edges(x, 0.002, 0.1)
+
+
+def squish():
+    """Wet gooey squelch."""
+    d = 0.7
+    t = t_axis(d)
+    f = 260 - 150 * t / d + 40 * np.sin(2 * np.pi * 9 * t)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.4 + bp(noise(d), 300, 1600) * 0.7
+    x = lp(x, 1800) * env_ad(len(t), 0.02, 0.35, 3)
+    return fade_edges(x, 0.005, 0.1)
+
+
+def groan():
+    """A few sailors groaning, falling in pitch."""
+    d = 1.6
+    t = t_axis(d)
+    x = np.zeros(len(t))
+    for _ in range(6):
+        f0 = RNG.uniform(95, 150) * (1.15 - 0.3 * t / d)
+        e = np.clip(t / 0.12, 0, 1) * np.clip((d - t) / 0.5, 0, 1)
+        x += voice_babble(d, f0, "ou"[RNG.integers(0, 2)], e) * RNG.uniform(0.5, 1.0)
+    return fade_edges(lp(x, 2200), 0.01, 0.2)
+
+
+def tin_punch():
+    """Tin lid pressed through dough: soft thud, tinny ring, a wet pop."""
+    d = 0.9
+    t = t_axis(d)
+    thud = np.sin(2 * np.pi * np.cumsum(90 + 120 * np.exp(-t * 30)) / SR) * env_ad(len(t), 0.002, 0.15, 5)
+    ring = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * k) for f, a, k in ((1850, 0.5, 9), (3120, 0.35, 12), (4630, 0.2, 15)))
+    pp = np.zeros(len(t)); j = int(0.16 * SR); n = int(0.06 * SR); tt = np.arange(n) / SR
+    pp[j:j + n] = np.sin(2 * np.pi * np.cumsum(500 + 900 * tt / tt[-1]) / SR) * env_ad(n, 0.001, 0.04, 5)
+    return fade_edges(thud * 1.2 + ring * 0.5 + pp * 0.8, 0.0005, 0.2)
+
+
+def seagull():
+    d = 1.4
+    x = np.zeros(int(d * SR))
+    for k in (0.0, 0.42, 0.8):
+        ln = 0.32; n = int(ln * SR); tt = np.arange(n) / SR
+        f0 = 1400 + 900 * np.sin(np.pi * tt / ln) - 600 * tt / ln
+        v = np.sin(2 * np.pi * np.cumsum(f0) / SR) + 0.4 * np.sin(2 * np.pi * np.cumsum(2 * f0) / SR)
+        v = bp(v + 0.2 * noisen(n), 900, 5000) * np.sin(np.pi * tt / ln) ** 1.5
+        j = int(k * SR); x[j:j + n] += v * (1 - 0.25 * k)
+    return fade_edges(x, 0.005, 0.1)
+
+
+def shanty_bed():
+    """Bouncy sea-shanty bed in D minor-ish: plucked bass on 1/3, accordion-like chord stabs, 112 bpm."""
+    bpm = 112; beat = 60 / bpm; bars = 32
+    dur = bars * 4 * beat
+    out = np.zeros(int(dur * SR) + SR)
+    prog = [(146.83, (293.66, 349.23, 440.0)), (130.81, (261.63, 329.63, 392.0)),
+            (116.54, (233.08, 293.66, 349.23)), (110.0, (220.0, 277.18, 329.63))]
+    mel = [587.33, 659.25, 698.46, 659.25, 587.33, 523.25, 587.33, 440.0]
+    for b in range(bars):
+        root, ch = prog[b % 4]
+        for q in range(4):
+            j = int((b * 4 + q) * beat * SR)
+            if q in (0, 2):
+                p = pluck(root if q == 0 else root * 1.5, beat * 1.6, 1.0, 0.3)
+                out[j:j + len(p)] += p * 0.9
+            else:
+                n = int(beat * 0.45 * SR); tt = np.arange(n) / SR
+                s = sum(signal.sawtooth(2 * np.pi * f * tt * (1 + 0.003 * i)) for i, f in enumerate(ch))
+                s = lp(s, 1600) * env_ad(n, 0.01, 0.3, 3) * (0.5 + 0.5 * np.sin(2 * np.pi * 6 * tt) ** 2)
+                out[j:j + n] += s * 0.12
+        if b % 8 >= 4:
+            for e in range(2):
+                f = mel[(b * 2 + e) % len(mel)]
+                p = marimba_note(f, beat * 1.8, 0.5)
+                j = int((b * 4 + e * 2) * beat * SR)
+                out[j:j + len(p)] += p * 0.35
+    out = out[: int(dur * SR)]
+    return fade_edges(out, 0.02, 0.02)
+
+
 def main():
     sfx = {
         "thwump": thwump(), "flame_whoosh": flame_whoosh(), "fire_crackle": fire_crackle(),
@@ -925,12 +1044,16 @@ def main():
         "scribble": scribble(), "tick": tick(), "applause": applause(), "gavel": gavel(), "fuse": fuse(),
         "water": water(), "wind": wind(), "coins": coins(), "trot": trot(), "train": train(),
         "rock_crack": rock_crack(), "drip": drip(), "ship_horn": ship_horn(),
+        # doughnut Short
+        "sizzle": sizzle(), "waves": waves(), "munch": munch(), "squish": squish(), "groan": groan(),
+        "tin_punch": tin_punch(), "seagull": seagull(),
     }
     for name, x in sfx.items():
         save(os.path.join(ROOT, "sfx", name + ".wav"), x)
     save(os.path.join(ROOT, "music", "curious_marimba.wav"), music_bed(), peak=0.8)
     save(os.path.join(ROOT, "music", "oldtime_pizz.wav"), oldtime_bed(), peak=0.8)
     save(os.path.join(ROOT, "music", "story_minor.wav"), story_bed(), peak=0.8)
+    save(os.path.join(ROOT, "music", "shanty.wav"), shanty_bed(), peak=0.8)
     print("assets written to", os.path.abspath(ROOT))
 
 
