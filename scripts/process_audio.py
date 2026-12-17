@@ -113,7 +113,7 @@ def mix_voice_music_sfx(voice_wav, plan, out_mp3, sample_rate=44100):
     tail = float(plan.get("tail", 0.0) or 0.0)
     echo_at = plan.get("tail_echo_at")
     total_dur = voice_dur + tail
-    vchain = "volume=1.0"
+    vchain = f"volume={float(plan.get('voice_gain', 1.0)):.3f}"
     for a, b in plan.get("voice_fixes") or []:
         # ease the read down across the window (soft low-pass over any pop), then ease back in at the word
         dip = f"1-0.55*clip((t-{a:.3f})/0.06,0,1)*clip(({b:.3f}-t)/0.04,0,1)"

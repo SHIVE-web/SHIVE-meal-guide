@@ -199,6 +199,8 @@ def main():
             sfx[-1]["dur"] = cue[5]
         cues.append({"t": round(t, 3), "name": name, "shake": SHAKE.get(name, 0.0)})
     plan["music"] = PROJECT["music"]
+    if "voice_gain" in PROJECT:
+        plan["voice_gain"] = PROJECT["voice_gain"]
     tail = float(PROJECT.get("tail", 0.0))
     hold = PROJECT.get("end_hold")  # seconds of picture/audio kept after the last spoken word
     if hold is not None:
