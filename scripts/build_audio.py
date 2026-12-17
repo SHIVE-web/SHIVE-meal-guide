@@ -190,13 +190,19 @@ def main():
 
     spans = line_spans(words, len(lines))
     sfx, cues = [], []
-    for line, word, name, off, vol in SFX_CUES:
+    for cue in SFX_CUES:
+        line, word, name, off, vol = cue[:5]
         t = max(0.0, find_word(words, line, word) + off)
         sfx.append({"time": round(t, 3), "file": f"assets/sfx/{name}.wav", "volume": vol,
                     "name": name, "line": line, "word": word})
+        if len(cue) > 5:  # optional 6th field: max seconds
+            sfx[-1]["dur"] = cue[5]
         cues.append({"t": round(t, 3), "name": name, "shake": SHAKE.get(name, 0.0)})
     plan["music"] = PROJECT["music"]
     tail = float(PROJECT.get("tail", 0.0))
+    hold = PROJECT.get("end_hold")  # seconds of picture/audio kept after the last spoken word
+    if hold is not None:
+        tail = round(max(0.3, float(hold) - (vdur - words[-1]["end"])), 3)
     if tail > 0:
         plan["tail"] = tail
         plan["tail_echo_at"] = round(words[-1]["start"], 3)
@@ -207,6 +213,13 @@ def main():
     if ducks:
         plan["music_duck"] = ducks
     plan["sfx"] = sfx
+    # micro-fade + declick windows just before given words (smooths small clips in the read)
+    fixes = []
+    for line, word, pre, post in PROJECT.get("voice_fixes", []):
+        t = find_word(words, line, word)
+        fixes.append([round(t - pre, 3), round(t + post, 3)])
+    if fixes:
+        plan["voice_fixes"] = fixes
     with open(args.plan, "w", encoding="utf-8") as f:
         json.dump(plan, f, indent=2)
     run_process_audio(voice, args.plan, args.out)

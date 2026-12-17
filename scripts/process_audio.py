@@ -114,6 +114,12 @@ def mix_voice_music_sfx(voice_wav, plan, out_mp3, sample_rate=44100):
     echo_at = plan.get("tail_echo_at")
     total_dur = voice_dur + tail
     vchain = "volume=1.0"
+    for a, b in plan.get("voice_fixes") or []:
+        # ease the read down across the window (soft low-pass over any pop), then ease back in at the word
+        dip = f"1-0.55*clip((t-{a:.3f})/0.06,0,1)*clip(({b:.3f}-t)/0.04,0,1)"
+        vchain += (f",adeclick=w=20:enable='between(t,{a:.3f},{b:.3f})'"
+                   f",lowpass=f=3200:enable='between(t,{a + 0.03:.3f},{b - 0.03:.3f})'"
+                   f",volume='{dip}':eval=frame")
     if tail > 0:
         vchain += f",apad=pad_dur={tail:.3f}"  # finite pad keeps amix duration=first working
     inputs = ["-i", voice_wav]
@@ -149,9 +155,12 @@ def mix_voice_music_sfx(voice_wav, plan, out_mp3, sample_rate=44100):
         delay_ms = max(0, int(round(float(sfx.get("time", 0.0)) * 1000)))
         sfx_vol = float(sfx.get("volume", 0.35))
         lbl = f"[s{i}]"
+        # optional max length: cut the effect with a short fade so it never spills into the next line
+        dur = sfx.get("dur")
+        trim = f"atrim=end={float(dur):.3f},afade=t=out:st={max(0.0, float(dur) - 0.25):.3f}:d=0.25," if dur else ""
         inputs.extend(["-i", sfx_file])
         filter_lines.append(
-            f"[{next_idx}:a]volume={sfx_vol},adelay={delay_ms}|{delay_ms},apad[s{i}]"
+            f"[{next_idx}:a]{trim}volume={sfx_vol},adelay={delay_ms}|{delay_ms},apad[s{i}]"
         )
         mix_labels.append(lbl)
         next_idx += 1

@@ -16,15 +16,15 @@ How did the man who made war more powerful end up creating the most famous prize
 
 Chapters
 00:00 The obituary
-00:23 A family of inventors
-01:02 The most dangerous liquid
-02:00 Dynamite
+00:24 A family of inventors
+01:03 The most dangerous liquid
+02:01 Dynamite
 02:57 The lonely millionaire
 03:48 The obituary
 04:27 The secret will
-05:25 The fight for the fortune
+05:21 The fight for the fortune
 06:11 December 10, 1901
-06:34 The last invention
+06:33 The last invention
 
 If you opened tomorrow's paper and read your own obituary, what would it say? Tell me in the comments.
 

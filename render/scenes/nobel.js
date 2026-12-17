@@ -216,7 +216,13 @@ function portraitDraw(o) { // painted portrait of a stickman
     if (o.hat === "bowler") { g.fillStyle = "#222"; g.beginPath(); g.ellipse(hx, hy - hr * 0.78, hr * 0.75, hr * 0.55, 0, PI, 0); g.fill(); g.fillRect(hx - hr, hy - hr * 0.8, hr * 2, 10); }
     g.fillStyle = "#151515"; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(hx + s * hr * 0.35, hy - hr * 0.1, 10, 13, 0, 0, 7); g.fill(); }
     if (o.mouth !== "none") { g.lineWidth = 7; g.beginPath(); g.moveTo(hx - 24, hy + hr * 0.24); g.quadraticCurveTo(hx, hy + hr * (o.smile === false ? 0.18 : 0.38), hx + 24, hy + hr * 0.24); g.stroke(); }
-    if (o.plaque) { g.fillStyle = "#c9a14a"; g.fillRect(w * 0.18, h - 58, w * 0.64, 42); signText(g, o.plaque, w / 2, h - 36, 28, "#2a1a08", null); }
+    if (o.plaque) { // engraved name plate: name on top, dates below, each line fitted to the plate
+      const two = !!o.dates, ph = two ? 84 : 46, pw = w * 0.78, px = (w - pw) / 2, py = h - ph - 14;
+      g.fillStyle = "#c9a14a"; g.fillRect(px, py, pw, ph); g.strokeStyle = "#7a5a1a"; g.lineWidth = 4; g.strokeRect(px + 3, py + 3, pw - 6, ph - 6);
+      const fit = (s, size) => { g.font = `700 ${size}px Fredoka`; const tw = g.measureText(s).width; return Math.min(size, Math.floor(size * (pw - 24) / tw)); };
+      signText(g, o.plaque, w / 2, py + (two ? 24 : ph / 2), fit(o.plaque, 30), "#2a1a08", null);
+      if (two) signText(g, o.dates, w / 2, py + 60, fit(o.dates, 28), "#2a1a08", null);
+    }
     if (o.ribbon) { g.fillStyle = "#111"; g.beginPath(); g.moveTo(w - 90, 0); g.lineTo(w, 0); g.lineTo(w, 90); g.closePath(); g.fill(); }
   };
 }
@@ -249,7 +255,7 @@ room(apt, { w: 10, d: 7, h: 4.4, wall: T.apt, windows: [aptWin] });
   const fp = new THREE.Group(); box(1.8, 1.2, 0.4, M.std(0xd8ccb8), 0, 0.6, 0, fp); box(1.0, 0.7, 0.42, M.std(0x1a1410), 0, 0.42, 0.02, fp); box(2.0, 0.08, 0.5, M.std(0xe6dcc8), 0, 1.24, 0, fp); fp.position.set(-2.2, 0, -3.25); apt.add(fp);
   const fg = glowSprite(0xff8a30, 1.0, TEX.glowWarm, fp); fg.position.set(0, 0.45, 0.3); fg.material.opacity = 0.6;
   box(0.3, 0.36, 0.14, MAT.gold, -2.2, 1.46, -3.2, apt);
-  const por = makeBoard(0.9, 1.1, portraitDraw({ beard: "#9a9a9a", coat: "#6a4a30", plaque: "I. NOBEL" }), { frameMat: MAT.gold, parent: apt }); por.position.set(-2.2, 2.6, -3.38);
+  const por = makeBoard(0.9, 1.1, portraitDraw({ beard: "#9a9a9a", coat: "#6a4a30", plaque: "IMMANUEL NOBEL", dates: "1801–1872" }), { frameMat: MAT.gold, parent: apt }); por.position.set(-2.2, 2.6, -3.38);
   chandelier(apt, 0, 3.4, 0.2);
   table(apt, 0, 0.3, 1.6, 1.0, 0.78, MAT.dark, MAT.cloth);
   chair(apt, 0, -0.45, 0); chair(apt, 1.15, 0.3, -PI / 2);
@@ -334,7 +340,7 @@ for (let i = 0; i < 22; i++) { const b = box(RR(0.3, 1.2), RR(0.06, 0.16), RR(0.
 const labWhole = new THREE.Group(); lab.add(labWhole); for (const g of [...labGlass]) { lab.remove(g); labWhole.add(g); }
 const kegs = tog(new THREE.Group()); lab.add(kegs); // factory crates of dynamite
 for (let i = 0; i < 12; i++) { const c = box(0.6, 0.4, 0.4, MAT.wood, -2 + (i % 4) * 0.66, 0.2 + Math.floor(i / 8) * 0.42, 0.6 + (Math.floor(i / 4) % 2) * 0.46, kegs); withOutline(c, 0.008); const lb = makeBoard(0.4, 0.2, (g, w, h) => { g.fillStyle = "#e8dcc0"; g.fillRect(0, 0, w, h); signText(g, "DYNAMITE", w / 2, h / 2, 120, "#a01a1a", null); }, { frame: false, parent: kegs }); lb.position.set(c.position.x, c.position.y, c.position.z + 0.205); }
-const memorial = tog(new THREE.Group()); lab.add(memorial); { candle(memorial, -0.3, 0.92, -1.3); candle(memorial, 0.3, 0.92, -1.3, 0.18); const fr = makeBoard(0.5, 0.62, portraitDraw({ coat: "#3c6a9a", plaque: "EMIL 1843–1864", bg: "#4a4a50", ribbon: true }), { frameMat: MAT.dark, parent: memorial }); fr.position.set(0, 1.27, -1.5); fr.rotation.x = -0.1; }
+const memorial = tog(new THREE.Group()); lab.add(memorial); { candle(memorial, -0.3, 0.92, -1.3); candle(memorial, 0.3, 0.92, -1.3, 0.18); const fr = makeBoard(0.5, 0.62, portraitDraw({ coat: "#3c6a9a", plaque: "EMIL NOBEL", dates: "1843–1864", bg: "#4a4a50", ribbon: true }), { frameMat: MAT.dark, parent: memorial }); fr.position.set(0, 1.27, -1.5); fr.rotation.x = -0.1; }
 
 // ================================================================== LAKE: Mälaren barge / Panama harbour / San Remo terrace
 const O_LAK = V(1200, 0, 0), LK = at(O_LAK);
@@ -460,7 +466,7 @@ chandelier(salon, 0, 3.9, 0, 10);
 const salTable = table(salon, 0, -0.4, 3.0, 1.2, 0.8, MAT.dark, M.std(0x2a5a3a));
 const willDoc = makeBoard(0.42, 0.56, paperDraw([{ text: "TESTAMENT", size: 64, serif: true }, { text: "27 NOV 1895", size: 34, serif: true }, { rule: 3 }, { lines: 18, cols: 1 }, { text: "Alfred Nobel", size: 46, serif: true, col: "#1a2a6a" }]), { frame: false, glow: 0.3, parent: salon });
 willDoc.rotation.x = -PI / 2; willDoc.position.set(0, 0.84, -0.3);
-const salonPortrait = makeBoard(1.2, 1.5, portraitDraw({ beard: "#3b2a1e", hair: "#3b2a1e", coat: "#2b2f3d", plaque: "ALFRED NOBEL" }), { frameMat: MAT.gold, parent: salon }); salonPortrait.position.set(0, 2.8, -3.88);
+const salonPortrait = makeBoard(1.2, 1.5, portraitDraw({ beard: "#3b2a1e", hair: "#3b2a1e", coat: "#2b2f3d", plaque: "ALFRED NOBEL", dates: "1833–1896" }), { frameMat: MAT.gold, parent: salon }); salonPortrait.position.set(0, 2.8, -3.88);
 const blackRibbon = tog(box(0.06, 1.7, 0.03, M.black || M.std(0x111111), 0.45, 2.8, -3.82, salon)); blackRibbon.rotation.z = -0.6;
 const courtBench = tog(new THREE.Group()); salon.add(courtBench); { box(4, 1.2, 0.8, MAT.dark, 0, 0.6, -3.0, courtBench); box(4.2, 0.08, 1.0, MAT.wood, 0, 1.24, -3.0, courtBench); const gv = box(0.12, 0.12, 0.3, MAT.wood, 0.6, 1.34, -3.0, courtBench); gv.rotation.y = 0.4; }
 const throne = tog(new THREE.Group()); salon.add(throne); { box(1.2, 0.5, 1, M.std(0x7a1418), 0, 0.5, 0, throne); box(1.2, 2.2, 0.2, MAT.gold, 0, 1.4, -0.5, throne); box(1.4, 0.3, 0.3, MAT.gold, 0, 2.5, -0.5, throne); } throne.position.set(0, 0.3, -2.6); box(3, 0.3, 2, M.std(0x7a1418), 0, 0.15, -2.6, throne).position.set(0, -0.15, 0);
@@ -477,8 +483,8 @@ const press = new THREE.Group(); news.add(press); press.position.set(-2.8, 0, -1
 const pressSheets = []; for (let i = 0; i < 8; i++) { const s = makeBoard(0.62, 0.82, paperDraw([{ text: "LE MARCHAND DE LA MORT EST MORT", size: 48, serif: true }, { rule: 3 }, { lines: 20, cols: 3 }]), { frame: false, glow: 0.25, parent: news }); s.rotation.x = -PI / 2; s.visible = false; pressSheets.push(s); }
 const deskE = table(news, 1.6, -1.2, 2.2, 1.0, 0.78, MAT.dark); chair(news, 1.6, -0.5, PI);
 const typewriter = new THREE.Group(); news.add(typewriter); { box(0.5, 0.16, 0.36, MAT.iron, 0, 0, 0, typewriter); const pl = cyl(0.05, 0.05, 0.5, MAT.iron, 0, 0.12, -0.12, typewriter, 10); pl.rotation.z = PI / 2; box(0.36, 0.3, 0.01, MAT.paper, 0, 0.3, -0.13, typewriter); } typewriter.position.set(1.6, 0.89, -1.3);
-const deadPortrait = makeBoard(0.7, 0.9, portraitDraw({ beard: "#5a4a3a", hair: "#5a4a3a", coat: "#2a3040", plaque: "L. NOBEL" }), { frameMat: MAT.dark, parent: news }); deadPortrait.position.set(0.6, 2.4, -3.88);
-const alfPortrait = makeBoard(0.7, 0.9, portraitDraw({ beard: "#3b2a1e", hair: "#3b2a1e", coat: "#2b2f3d", plaque: "A. NOBEL" }), { frameMat: MAT.dark, parent: news }); alfPortrait.position.set(2.6, 2.4, -3.88);
+const deadPortrait = makeBoard(0.7, 0.9, portraitDraw({ beard: "#5a4a3a", hair: "#5a4a3a", coat: "#2a3040", plaque: "LUDVIG NOBEL", dates: "1831–1888" }), { frameMat: MAT.dark, parent: news }); deadPortrait.position.set(0.6, 2.4, -3.88);
+const alfPortrait = makeBoard(0.7, 0.9, portraitDraw({ beard: "#3b2a1e", hair: "#3b2a1e", coat: "#2b2f3d", plaque: "ALFRED NOBEL", dates: "1833–1896" }), { frameMat: MAT.dark, parent: news }); alfPortrait.position.set(2.6, 2.4, -3.88);
 const mixArrow = tog(makeBoard(1.6, 0.5, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = "#c01a1a"; g.lineWidth = 16; g.lineCap = "round"; g.beginPath(); g.moveTo(40, h / 2); g.quadraticCurveTo(w / 2, -20, w - 60, h / 2); g.stroke(); g.beginPath(); g.moveTo(w - 100, h / 2 - 40); g.lineTo(w - 50, h / 2 + 4); g.lineTo(w - 110, h / 2 + 30); g.stroke(); signText(g, "WRONG BROTHER", w / 2, h - 40, 60, "#c01a1a", "#fff"); }, { frame: false, transparent: true, parent: news })); mixArrow.position.set(1.6, 3.1, -3.85);
 const archive = new THREE.Group(); news.add(archive); for (let i = 0; i < 4; i++) shelf(archive, -5.0 + 0.0, -2 + i * 2.1, PI / 2, 2, 3);
 const qmarks = tog(makeBoard(2.4, 1.2, (g, w, h) => { g.clearRect(0, 0, w, h); signText(g, "?  ?  ?", w / 2, h / 2, 300, "#ffd84a", "#2a1a08"); }, { frame: false, transparent: true, glow: 0.8, parent: news })); qmarks.position.set(-3.2, 3.0, 1.4); qmarks.rotation.y = PI / 2;
@@ -495,7 +501,7 @@ box(12, 0.05, 4.1, M.std(0x7a1418), 0, 0.63, -3.8, hall);
 for (const x of [-7.5, 7.5]) { const cur = mesh(new THREE.PlaneGeometry(3, 7), MAT.velvetM, false); cur.position.set(x, 3.5, -5.8); hall.add(cur); }
 chandelier(hall, -4, 5.8, 0, 10); chandelier(hall, 4, 5.8, 0, 10); chandelier(hall, 0, 6, -3, 12);
 const hallBanner = makeBoard(7, 1.1, (g, w, h) => { g.fillStyle = "#1e3a6a"; g.fillRect(0, 0, w, h); g.strokeStyle = "#f0c850"; g.lineWidth = 12; g.strokeRect(12, 12, w - 24, h - 24); signText(g, "NOBELPRISET · 10 DECEMBER 1901", w / 2, h / 2 + 6, 120, "#f6e6b0", null); }, { frame: false, glow: 0.55, parent: hall }); hallBanner.position.set(0, 5.4, -5.85);
-const hallPortrait = makeBoard(2, 2.5, portraitDraw({ beard: "#3b2a1e", hair: "#3b2a1e", coat: "#2b2f3d", plaque: "ALFRED NOBEL 1833–1896" }), { frameMat: MAT.gold, parent: hall }); hallPortrait.position.set(0, 3.3, -5.85);
+const hallPortrait = makeBoard(2, 2.5, portraitDraw({ beard: "#3b2a1e", hair: "#3b2a1e", coat: "#2b2f3d", plaque: "ALFRED NOBEL", dates: "1833–1896" }), { frameMat: MAT.gold, parent: hall }); hallPortrait.position.set(0, 3.3, -5.85);
 const pedestals = []; ["PHYSICS", "CHEMISTRY", "MEDICINE", "LITERATURE", "PEACE"].forEach((n, i) => { const g = new THREE.Group(); cyl(0.3, 0.36, 1.1, M.std(0xe8e2d6), 0, 0.55, 0, g, 18); const lb = makeBoard(0.6, 0.18, (c, w, h) => { c.fillStyle = "#e8e2d6"; c.fillRect(0, 0, w, h); signText(c, n, w / 2, h / 2, 110, "#5a3a10", null); }, { frame: false, parent: g }); lb.position.set(0, 0.85, 0.37); const md = medal(g, 0.8); md.position.set(0, 1.4, 0); g.userData.medal = md; g.position.set(-4 + i * 2, 0.6, -3.4); hall.add(g); pedestals.push(g); });
 const xrayBoard = tog(makeBoard(1.6, 2.0, (g, w, h) => { g.fillStyle = "#0a1420"; g.fillRect(0, 0, w, h); const gr = g.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, w * 0.6); gr.addColorStop(0, "rgba(160,200,230,0.5)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.strokeStyle = "#e8f4ff"; g.lineCap = "round"; g.lineWidth = 26; const bx = w / 2, by = h * 0.92; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx, by - 330); g.stroke(); [[-150, -470], [-60, -560], [30, -580], [120, -540], [190, -300]].forEach(([dx, dy], i) => { g.lineWidth = 20; g.beginPath(); g.moveTo(bx + dx * 0.4, by - 330); g.lineTo(bx + dx, by + dy * 0.78); g.lineTo(bx + dx * 1.05, by + dy); g.stroke(); }); g.fillStyle = "#c8a040"; g.beginPath(); g.ellipse(bx - 60 * 0.95, by - 450, 26, 12, 0, 0, 7); g.fill(); signText(g, "X-RAY · 1895", w / 2, 60, 60, "#9ad8f0", null); }, { frame: true, glow: 0.8, parent: hall })); xrayBoard.position.set(-5, 2.2, -5.82);
 const redCross = tog(makeBoard(1.8, 1.2, (g, w, h) => { g.fillStyle = "#fafafa"; g.fillRect(0, 0, w, h); g.fillStyle = "#d01818"; g.fillRect(w / 2 - 50, h / 2 - 170, 100, 340); g.fillRect(w / 2 - 170, h / 2 - 50, 340, 100); }, { frame: false, glow: 0.4, parent: hall })); redCross.position.set(5, 2.4, -5.82);
@@ -922,7 +928,7 @@ S(C(67), lab, (t, s) => { // keeps working, inventing, getting richer
   walk(miners[0], O_LAB, [[3.6, 1.6], [-3.4, 1.6]], s.t0, s.t1, t, -PI / 2, -PI / 2, F("happy", "grin"));
   return K(O_LAB, [[3.6, 1.8, 4.4], [0, 1.0, 0.2], 44], [[-3.0, 2.2, 4.4], [0, 1.0, 0], 44])(t, s);
 }, { dis: 0.5, flash: 0.3 });
-S(C(68), apt, (t, s) => { // quietly rewriting his will
+S(LE(67) + 0.02, apt, (t, s) => { // quietly rewriting his will (hard cut as soon as L67 ends)
   aptNight.visible = true; aptCandles.forEach((c, i) => c.scale.setScalar(fl(t, i))); drafts.visible = true;
   sit(alfred, WP(O_APT, 0, -0.45), 0, WRITE, F(blink(t, 25), "flat", -0.2));
   placeL(willPage, 0.05, 0.82, 0.15, -PI / 2, 0, 0.1); placeL(quill, 0.15, 0.95, 0.1, 0, 0, 0);
@@ -948,8 +954,8 @@ S(C(72), salon, (t, s) => { // the will is opened: stunned
   rel.forEach((r, i) => pose(r, WP(O_SAL, -1.8 + i * 1.2, 0.8 + (i % 2) * 0.3), PI, t > st ? GASP : HAND_DOWN, F(t > st ? "wide" : blink(t, i), t > st ? "o" : "smile", t > st ? 1 : 0)));
   return K(O_SAL, [[1.0, 2.1, -3.4], [0, 1.5, 1.0], 42], [[0.2, 1.9, -3.0], [-0.4, 1.6, 0.9], 38])(t, s);
 });
-S(C(73), blue, (t, s) => { diagState("will", sstep(w("instead", 73), LE(73), t) * 0.55); return bpCam(t, s, [[-2.4, 2.2, 2.8], [-1.0, 2.2, -2], 40], [[-1.2, 2.4, 2.2], [-1.0, 2.2, -2], 38]); }, { dis: 0.35 });
-S(C(74), blue, (t, s) => { diagState("will", 0.55 + sstep(LS(74), LE(74) - 1, t) * 0.45); return bpCam(t, s, [[1.4, 2.4, 3.0], [1.4, 2.4, -2], 40], [[0, 2.4, 4.2], [0.4, 2.4, -2], 44]); });
+S(C(73), blue, (t, s) => { diagState("will", sstep(w("instead", 73), LE(73), t) * 0.55); return bpCam(t, s, [[-3.0, 2.6, 4.4], [-1.4, 2.3, -2], 42], [[-0.6, 2.2, 3.0], [-1.0, 2.3, -2], 36]); }, { dis: 0.35 });
+S(C(74), blue, (t, s) => { diagState("will", 0.55 + sstep(LS(74), LE(74) - 1, t) * 0.45); return bpCam(t, s, [[2.4, 2.1, 3.0], [1.4, 2.4, -2], 36], [[-0.4, 2.6, 4.6], [0.2, 2.4, -2], 44]); });
 S(C(75), blue, (t, s) => { const ks = ["five", "physics", "chemistry", "medicine", "literature"]; let k = 0; ks.forEach((x, i) => { if (t > w(x, 75)) k = i === 0 ? 0.01 : i / 5 + 0.01; }); diagState("five", k); return bpCam(t, s, [[-2.4, 2.3, 3.2], [-1.0, 2.3, -2], 42], [[0.6, 2.4, 3.6], [0.2, 2.3, -2], 42]); });
 S(C(76), blue, (t, s) => { diagState("five", t > w("peace", 76) ? 1 : 0.8); return bpCam(t, s, [[1.6, 2.3, 2.6], [2.4, 2.2, -2], 36], [[2.4, 2.2, 1.6], [2.6, 2.1, -2], 30]); });
 S(C(77), salon, (t, s) => { // one more strange request
@@ -970,14 +976,14 @@ S(C(80), salon, (t, s) => { // roadblock
   const ts = w("roadblock", 80); throne.visible = false;
   rel.forEach((r, i) => pose(r, WP(O_SAL, -1.8 + i * 1.2, 0.8 + (i % 2) * 0.3), PI, t > ts ? ARMS_CROSSED : HAND_DOWN, F("squint", "frown", -0.8)));
   return K(O_SAL, [[0.8, 2.6, -3.4], [0, 1.4, 0.9], 44], [[0, 2.0, -3.0], [0, 1.6, 0.9], 40])(t, s);
-});
+}, { dis: 0.12, flash: 0.6 });
 
 // ================================================================== PART 8 — the fight for the fortune (1896 – 1900)
 S(C(81), salon, (t, s) => { // "He gave it all away?!"
   pose(rel[0], WP(O_SAL, -0.6, 0.8), PI, { ...ARGUE, lean: 0.15 }, F("big", talking(t, LS(81), LE(81)) ? "shout" : "o", -0.9));
   pose(rel[1], WP(O_SAL, 0.6, 1.1), PI, GASP, F("wide", "o", 1));
   const c = K(O_SAL, [[-0.5, 1.6, -1.0], [-0.6, 1.75, 0.8], 34], [[-0.55, 1.7, -0.5], [-0.6, 1.8, 0.8], 28])(t, s); c.roll = 0.07; return c;
-}, { push: 0.1, dis: 0.25, flash: 0.4 });
+}, { push: 0.1 });
 S(C(82), salon, (t, s) => { // relatives challenge the will in court
   courtBench.visible = true; pose(lawyer, WP(O_SAL, 0, -3.6), 0, t > w("challenge", 82) ? { rh: [0.3, 1.7, 0.3] } : HAND_DOWN, F("squint", "flat", -0.3));
   rel.forEach((r, i) => pose(r, WP(O_SAL, -2.6 + i * 0.9, -0.6), PI + 0.1 - i * 0.05, i % 2 ? POINT : ARGUE, F("squint", "frown", -0.8)));
@@ -989,7 +995,7 @@ S(C(83), salon, (t, s) => { // the King: unpatriotic
   sit(king, WP(O_SAL, 0, -2.6, 0.3), 0, { ...ARMS_CROSSED, hipY: 0.5 }, F("squint", "frown", -0.8));
   return K(O_SAL, [[0, 0.8, 1.2], [0, 1.8, -2.6], 38], [[0.8, 1.4, 0.6], [0, 1.9, -2.6], 34])(t, s);
 });
-S(C(84), blue, (t, s) => { diagState("pickers", sstep(w("names", 84), LE(84) + 0.2, t) * 0.92 + (t > w("agreed", 84) ? 0.08 : 0)); return bpCam(t, s, [[-1.6, 2.4, 4.6], [-0.4, 2.4, -2], 42], [[1.4, 2.4, 4.0], [0.6, 2.4, -2], 42]); }, { dis: 0.35 });
+S(C(84), blue, (t, s) => { diagState("pickers", sstep(w("names", 84), LE(84) + 0.2, t) * 0.92 + (t > w("agreed", 84) ? 0.08 : 0)); return bpCam(t, s, [[-2.4, 2.9, 4.8], [-0.8, 2.6, -2], 42], [[1.8, 2.1, 3.6], [0.8, 2.2, -2], 38]); }, { dis: 0.35 });
 S(C(85), salon, (t, s) => { // a few handwritten pages
   placeL(willDoc, 0, 0.84, -0.3, -PI / 2, 0, 0.2);
   return K(O_SAL, [[0, 2.8, 0.6], [0, 0.84, -0.3], 36], [[0.1, 1.5, -0.1], [0, 0.84, -0.3], 30])(t, s);
@@ -1079,11 +1085,11 @@ S(C(101), apt, (t, s) => { // your obituary: what would it say?
 const segs = SHOTS.map((sh, i) => {
   const nx = SHOTS[i + 1]; const t1 = nx ? nx.t0 + (nx.dis || 0) : DUR + 1;
   const O = SET_O.get(sh.set);
-  return { t0: sh.t0, t1, show: [sh.set], flash: sh.flash || 0, push: sh.push, hand: sh.hand,
+  return { t0: sh.t0, t1, show: [sh.set], flash: sh.flash || 0, push: sh.push ?? (sh.set === blue || sh.set === mapSet ? 0.14 : undefined), hand: sh.hand ?? (sh.set === blue || sh.set === mapSet ? 1.4 : undefined),
     setup: (t) => { reset(); const s = { t0: sh.t0, t1: Math.min(t1, DUR) }; const c = sh.fn(t, s); c.mood = c.mood || sh.mood || SET_MOOD.get(sh.set); c.shadow = c.shadow || sh.shadow || 14; return c; } };
 });
 // chapter cards: small title over the first 2.6 s of each part
-const CH = [[8, "PART 2 · A FAMILY OF INVENTORS"], [17, "PART 3 · THE MOST DANGEROUS LIQUID"], [31, "PART 4 · DYNAMITE"], [45, "PART 5 · THE LONELY MILLIONAIRE"], [57, "PART 6 · THE OBITUARY"], [67, "PART 7 · THE SECRET WILL"], [81, "PART 8 · THE FIGHT FOR THE FORTUNE"], [91, "PART 9 · DECEMBER 10, 1901"], [96, "PART 10 · THE LAST INVENTION"]].map(([n, s]) => [LS(n), s]);
+const CH = [[8, "PART 2 · A FAMILY OF INVENTORS"], [17, "PART 3 · THE MOST DANGEROUS LIQUID"], [31, "PART 4 · DYNAMITE"], [45, "PART 5 · THE LONELY MILLIONAIRE"], [57, "PART 6 · THE OBITUARY"], [67, "PART 7 · THE SECRET WILL"], [80, "PART 8 · THE FIGHT FOR THE FORTUNE"], [91, "PART 9 · DECEMBER 10, 1901"], [96, "PART 10 · THE LAST INVENTION"]].map(([n, s]) => [SHOTS.find((x) => Math.abs(x.t0 - C(n)) < 0.01)?.t0 ?? LS(n), s]);  // card lands on the cut
 function post(t) {
   for (const [t0, s] of CH) {
     const u = t - t0; if (u < 0 || u > 2.8) continue;
