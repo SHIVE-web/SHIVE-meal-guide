@@ -1101,4 +1101,22 @@ function post(t) {
   // final tail: gentle fade to black after the last word
   const tl = LE(101); if (t > tl + 0.2) { octx.fillStyle = `rgba(0,0,0,${clamp((t - tl - 0.2) / 0.8) * 0.85})`; octx.fillRect(0, 0, W, H); }
 }
-installFrames({ segments: segs, allSets, flash: true, post, warm: [1, 30, 100] });
+// ================================================================== thumbnail shot (?thumb): render at any t past the end (no captions)
+const THUMB = new URLSearchParams(location.search).has("thumb");
+const thumbPaper = makeBoard(0.62, 0.82, paperDraw([{ text: "PARIS · 1888", size: 30, serif: true, gap: 4 }, { rule: 4 }, { text: "MERCHANT", size: 104, serif: true, gap: 0 }, { text: "OF DEATH", size: 104, serif: true, gap: 0 }, { text: "IS DEAD", size: 112, serif: true, col: "#9a1010", gap: 8 }, { rule: 3 }, { lines: 12, cols: 3 }]), { frame: false, glow: 0.35 });
+thumbPaper.add(box(0.62, 0.82, 0.01, MAT.paper, 0, 0, -0.005)); thumbPaper.visible = false;
+const thumbMedal = medal(scene, 1); thumbMedal.visible = false;
+const thumbGlow = glowSprite(0xffc040, 2.6, TEX.glowWarm); thumbGlow.visible = false;
+const thumbSeg = { t0: -1, t1: 1e9, show: [apt], flash: 0, push: 0, hand: 0, setup: (t) => {
+  reset(); thumbPaper.visible = thumbMedal.visible = thumbGlow.visible = false;
+  const P0 = WP(O_APT, -0.55, 0.9);
+  pose(alfred, P0, 0.25, { ...HOLD, lh: [-0.22, 1.18, 0.4], rh: [0.22, 1.24, 0.42], lean: -0.06 }, F("wide", "o", 1, { sweat: true }));
+  placeW(thumbPaper, O_APT, -0.22, 1.36, 1.62, -0.04, 0.32, 0.06).scale.setScalar(0.78);
+  placeW(thumbMedal, O_APT, 0.66, 1.5, 1.2, 0, -0.22, -0.12).scale.setScalar(0.72);
+  placeW(thumbGlow, O_APT, 0.68, 1.5, 1.0); thumbGlow.scale.setScalar(3.4); thumbGlow.material.opacity = 0.8;
+  placeW(dynamite, O_APT, 0.3, 1.02, 2.2, 0.1, 0.35, 0.1); dynamite.scale.setScalar(1.1); dynamite.userData.fl.visible = true;
+  aptNight.visible = false;
+  redrawBoard(aptWin.board, "night");
+  return { pos: WP(O_APT, 0.08, 3.7, 1.7), look: WP(O_APT, 0.05, 1.0, 1.55), fov: 32, mood: "aptNight" };
+} };
+installFrames({ segments: THUMB ? [thumbSeg] : segs, allSets, flash: true, post: THUMB ? null : post, warm: THUMB ? [] : [1, 30, 100] });
