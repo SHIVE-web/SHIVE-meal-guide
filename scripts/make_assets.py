@@ -1089,6 +1089,102 @@ def wah():
     return fade_edges(np.concatenate(out), 0.01, 0.2)
 
 
+# ---------------------------------------------------------------- matcha Short
+
+def koto_bed():
+    """Playful koto/shamisen-style bed in the miyako-bushi scale (D Eb G A Bb), 104 bpm."""
+    bpm = 104; beat = 60 / bpm; bars = 40
+    dur = bars * 4 * beat
+    out = np.zeros(int(dur * SR) + SR)
+    F = lambda m: 440.0 * 2 ** ((m - 69) / 12)
+    scale = [62, 63, 67, 69, 70, 74, 75, 79]
+    phrase = [5, 4, 3, 4, 2, 3, 0, None, 2, 3, 4, 6, 5, 4, 3, None,
+              5, 6, 7, 6, 5, 3, 4, None, 3, 2, 0, 1, 0, None, None, None]
+    cache = {}
+    def P(m, d, br):
+        k = (m, d, br)
+        if k not in cache:
+            cache[k] = pluck(F(m), d, 1.0, br)
+        return cache[k]
+    for b in range(bars):
+        bs = b * 4 * beat
+        # low drone pluck + fifth, shamisen-like on the off-beats
+        for q in range(4):
+            j = int((bs + q * beat) * SR)
+            if q in (0, 2):
+                x = P(38 if q == 0 else 45, beat * 1.6, 0.25) * 0.7
+            else:
+                x = P(50 + (7 if (b + q) % 2 else 0), 0.25, 0.9) * 0.22
+            out[j:j + len(x)] += x[: len(out) - j]
+        if b % 8 < 7:
+            for e in range(8):
+                idx = phrase[(b * 8 + e) % len(phrase)]
+                if idx is None:
+                    continue
+                m = scale[idx]
+                x = P(m, 0.9, 0.8) * (0.32 if e % 2 == 0 else 0.24)
+                j = int((bs + e * beat / 2) * SR)
+                out[j:j + len(x)] += x[: len(out) - j]
+        # soft taiko on bar starts
+        n = int(0.3 * SR); tt = np.arange(n) / SR
+        dr = np.sin(2 * np.pi * (70 - 30 * tt) * tt) * np.exp(-tt * 14) * 0.5
+        j = int(bs * SR); out[j:j + n] += dr
+        for q in (1.5, 3.5):
+            sl = int(0.05 * SR); j = int((bs + q * beat) * SR)
+            out[j:j + sl] += hp(noisen(sl), 5000) * env_ad(sl, 0.001, 0.04, 5) * 0.06
+    out = out[: int(dur * SR)]
+    return fade_edges(out, 0.02, 0.02)
+
+
+def rustle(dur=0.9):
+    """Dry straw / reed mat being dragged."""
+    t = t_axis(dur)
+    x = bp(noise(dur), 1500, 9000)
+    m = np.zeros(len(x))
+    for p in RNG.integers(0, len(x) - 400, 160):
+        m[p:p + 300] += env_ad(300, 0.0005, 0.006, 5) * RNG.uniform(0.3, 1.0)
+    x = x * (0.25 + m) * np.sin(np.pi * t / dur) ** 0.7
+    return fade_edges(x, 0.01, 0.1)
+
+
+def sparkle():
+    """Bright magical shimmer: rising chime cluster."""
+    dur = 1.4; out = np.zeros(int(dur * SR))
+    fs = [1567.98, 2093.0, 2349.3, 2637.0, 3135.96, 3520.0, 4186.0]
+    for i, f in enumerate(fs):
+        t0 = i * 0.07; j = int(t0 * SR); n = len(out) - j; tt = np.arange(n) / SR
+        s = (np.sin(2 * np.pi * f * tt) + 0.3 * np.sin(2 * np.pi * f * 2.01 * tt)) * np.exp(-tt * 4) * np.clip(tt / 0.004, 0, 1)
+        out[j:j + n] += s * 0.4
+    return fade_edges(out, 0.002, 0.2)
+
+
+def grind(dur=1.6):
+    """Stone tea mill turning: low gritty rumble with a slow rotation pulse."""
+    t = t_axis(dur)
+    x = lp(noise(dur), 900) * 1.4 + bp(noise(dur), 1500, 4000) * 0.25
+    x *= 0.6 + 0.4 * np.sin(2 * np.pi * 1.6 * t) ** 2
+    return fade_edges(x, 0.05, 0.2)
+
+
+def slurp():
+    """A happy sip."""
+    dur = 0.55; t = t_axis(dur)
+    f = 600 + 900 * t / dur
+    x = bp(noise(dur), 500, 3000) * (0.5 + 0.5 * np.sin(2 * np.pi * np.cumsum(f) / SR * 0.05) ** 2)
+    return fade_edges(x * np.sin(np.pi * t / dur), 0.01, 0.05)
+
+
+def koto_sting():
+    """Quick koto glissando up the scale."""
+    F = lambda m: 440.0 * 2 ** ((m - 69) / 12)
+    ms = [62, 63, 67, 69, 70, 74, 75, 79]
+    out = np.zeros(int(1.6 * SR))
+    for i, m in enumerate(ms):
+        x = pluck(F(m), 1.2, 1.0, 0.8) * (0.5 + 0.06 * i)
+        j = int(i * 0.045 * SR); out[j:j + len(x)] += x[: len(out) - j]
+    return fade_edges(out, 0.002, 0.2)
+
+
 def main():
     sfx = {
         "thwump": thwump(), "flame_whoosh": flame_whoosh(), "fire_crackle": fire_crackle(),
@@ -1120,6 +1216,10 @@ def main():
     save(os.path.join(ROOT, "music", "oldtime_pizz.wav"), oldtime_bed(), peak=0.8)
     save(os.path.join(ROOT, "music", "story_minor.wav"), story_bed(), peak=0.8)
     save(os.path.join(ROOT, "music", "shanty.wav"), shanty_bed(), peak=0.8)
+    # matcha Short (generated after the older beds so their random streams stay unchanged)
+    for name, x in {"rustle": rustle(), "sparkle": sparkle(), "grind": grind(), "slurp": slurp(), "koto_sting": koto_sting()}.items():
+        save(os.path.join(ROOT, "sfx", name + ".wav"), x)
+    save(os.path.join(ROOT, "music", "koto.wav"), koto_bed(), peak=0.8)
     print("assets written to", os.path.abspath(ROOT))
 
 
