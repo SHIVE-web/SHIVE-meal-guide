@@ -127,9 +127,10 @@ def find_word(words, line, word):
     ws = [w for w in words if w["line"] == line]
     if word is None:
         return ws[0]["start"]
-    for w in ws:
-        if w["key"] == word:
-            return w["start"]
+    word, _, nth = word.partition("#")  # "word#2" = second occurrence in the line
+    hits = [w for w in ws if w["key"] == word]
+    if len(hits) >= int(nth or 1):
+        return hits[int(nth or 1) - 1]["start"]
     raise KeyError(f"cue word {word!r} not in line {line}")
 
 

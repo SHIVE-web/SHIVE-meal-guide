@@ -1025,6 +1025,70 @@ def shanty_bed():
     return fade_edges(out, 0.02, 0.02)
 
 
+# ---------------------------------------------------------------- matches Short
+
+def scrape():
+    """Wood dragged across stone: gritty rasp."""
+    d = 0.55
+    t = t_axis(d)
+    x = bp(noise(d), 1200, 7000) * (0.6 + 0.4 * np.sin(2 * np.pi * 38 * t) ** 2)
+    for p in RNG.integers(0, len(x) - 200, 90):
+        x[p:p + 120] += hp(noisen(120), 3000) * env_ad(120, 0.0002, 0.003, 6) * RNG.uniform(0.3, 1.0)
+    return fade_edges(x * np.sin(np.pi * t / d) ** 0.6, 0.01, 0.08)
+
+
+def match_strike():
+    """Match struck: short rasp, crackling flare, then a soft burning hiss."""
+    d = 1.6
+    t = t_axis(d)
+    x = np.zeros(len(t))
+    n = int(0.16 * SR)
+    x[:n] += bp(noisen(n), 1500, 8000) * np.sin(np.pi * np.arange(n) / n) * 0.8
+    j = int(0.14 * SR)
+    m = len(t) - j
+    tt = np.arange(m) / SR
+    flare = (bp(noisen(m), 600, 6000) * env_ad(m, 0.01, 0.25, 4) * 1.3 + lp(noisen(m), 900) * env_ad(m, 0.02, 0.6, 3) * 0.8)
+    for p in RNG.integers(0, int(0.3 * SR), 40):
+        flare[p:p + 100] += hp(noisen(100), 2500) * env_ad(100, 0.0002, 0.003, 6) * RNG.uniform(0.3, 1.2)
+    x[j:] += flare + bp(noisen(m), 2000, 9000) * 0.12 * np.exp(-tt * 1.2)
+    return fade_edges(x, 0.003, 0.3)
+
+
+def flint_strike():
+    """Steel on flint: bright metallic clink with a few sparks."""
+    d = 0.5
+    t = t_axis(d)
+    x = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * k) for f, a, k in ((3150, 1, 30), (5200, 0.6, 40), (7400, 0.4, 55)))
+    x += bp(noise(d), 3000, 9000) * env_ad(len(t), 0.0003, 0.02, 7) * 1.2
+    for p in RNG.integers(int(0.02 * SR), int(0.3 * SR), 12):
+        x[p:p + 80] += hp(noisen(80), 4000) * env_ad(80, 0.0001, 0.002, 6) * 0.6
+    return fade_edges(x, 0.0005, 0.05)
+
+
+def clink():
+    """Glass jar and spoon clink."""
+    d = 0.8
+    t = t_axis(d)
+    x = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * k) for f, a, k in ((2380, 1, 9), (3920, 0.5, 12), (6110, 0.3, 16)))
+    x2 = np.zeros(len(t)); j = int(0.16 * SR); x2[j:] = x[: len(t) - j] * 0.6
+    return fade_edges(x + x2 + bp(noise(d), 3000, 8000) * env_ad(len(t), 0.0003, 0.01, 7) * 0.5, 0.0005, 0.1)
+
+
+def wah():
+    """Sad descending 'wah wah wah wahhh' on a muted brass tone."""
+    notes = [(311.1, 0.3), (293.7, 0.3), (277.2, 0.3), (261.6, 1.0)]
+    out = []
+    for f, d in notes:
+        t = t_axis(d)
+        vib = 1 + (0.02 * np.sin(2 * np.pi * 6 * t) if d > 0.5 else 0)
+        ph = 2 * np.pi * np.cumsum(f * vib) / SR
+        s = sum(np.sin(k * ph) / k ** 0.8 for k in range(1, 9))
+        wahf = 0.5 + 0.5 * np.sin(np.pi * np.clip(t / min(d, 0.3), 0, 1))
+        s = lp(s, 900) * (0.4 + 0.6 * wahf) + bp(s, 900, 2400) * wahf * 0.6
+        out.append(s * env_ad(len(t), 0.03, d, 1.5) * np.clip((d - t) / 0.06, 0, 1))
+    return fade_edges(np.concatenate(out), 0.01, 0.2)
+
+
 def main():
     sfx = {
         "thwump": thwump(), "flame_whoosh": flame_whoosh(), "fire_crackle": fire_crackle(),
@@ -1047,6 +1111,8 @@ def main():
         # doughnut Short
         "sizzle": sizzle(), "waves": waves(), "munch": munch(), "squish": squish(), "groan": groan(),
         "tin_punch": tin_punch(), "seagull": seagull(),
+        # matches Short
+        "scrape": scrape(), "match_strike": match_strike(), "flint_strike": flint_strike(), "clink": clink(), "wah": wah(),
     }
     for name, x in sfx.items():
         save(os.path.join(ROOT, "sfx", name + ".wav"), x)
