@@ -45,6 +45,8 @@ Apply these rules automatically to every Short and Long-form video unless the us
 - `beats`: one `[label, pitch_pct, speed]` per script line. `word_fx`: `[line, word, pitch_add, speed, pre_s, post_s]` for impact words; the pitch adds to the line's pitch.
 - `pitch_clamp_st` (default 5) caps every segment's final shift, which keeps formants natural.
 - Voice tone goes in `voice_eq` (e.g. `highshelf=f=4000:g=2`). The silence trim is set by `trim_keep` (seconds of pause kept), and the hold after the last word by `end_hold` (0.7–1.0).
+- To keep the hook and the ending from sounding quieter than the middle, use `master_boost`: `[[first_line, last_line, gain]]`, applied after mastering with a limiter (e.g. `[[1,1,1.45],[19,21,1.45]]`). `line_gain` uses the same shape but lifts the voice before the mix. `music.fade_out` sets the music's fade length in seconds.
+- `node render/render.mjs remux` re-masters the audio onto the rendered video when only the audio changed.
 - Caption height goes in `caption_y` (fraction of frame height; 0.60 keeps it above the Shorts/TikTok buttons).
 - Run `python3 scripts/build_audio.py` after any change to the voice or project. It re-aligns the words and rewrites `build/timeline.json`, and every cut, caption and SFX cue follows from that.
 - Export checks:

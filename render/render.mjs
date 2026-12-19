@@ -91,16 +91,36 @@ async function video(workers) {
   const list = path.join(dir, "list.txt"); await writeFile(list, files.map((f) => `file '${f}'`).join("\n"));
   const silent = path.join(dir, "video.mp4");
   await run("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list, "-c", "copy", silent]);
+  await mux(silent, tl);
+  console.log("wrote", `${total} frames`);
+}
+// master the mix to about -14 LUFS for Shorts and put it on the picture (the picture is copied untouched);
+// "master_boost" windows from the timeline lift whole lines (e.g. the hook and the ending) after mastering
+async function mux(silent, tl) {
   await mkdir(path.join(ROOT, "outputs"), { recursive: true });
   const outMp4 = path.join(ROOT, `outputs/${PROJECT.name}${(PROJECT.width || 1080) > (PROJECT.height || 1920) ? "" : "_short"}.mp4`);
-  // master the mix to about -14 LUFS for Shorts; keep the picture untouched
+  let af = "dynaudnorm=f=150:g=15:p=0.9:m=8,acompressor=threshold=-24dB:ratio=4:attack=5:release=200:makeup=3,loudnorm=I=-14.6:TP=-1.5:LRA=3";
+  const mb = tl.master_boost || [];
+  if (mb.length) {
+    const terms = mb.map(([a, b, g]) => `${(g - 1).toFixed(3)}*clip(min((t-${a})/0.3\\,(${b}-t)/0.3)\\,0\\,1)`).join("+");
+    af += `,volume='1+${terms}':eval=frame,alimiter=limit=0.84:level=false`;
+  }
   await run("ffmpeg", ["-y", "-loglevel", "error", "-i", silent, "-i", path.join(ROOT, "outputs/final_mix.mp3"),
-    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "dynaudnorm=f=150:g=15:p=0.9:m=8,acompressor=threshold=-24dB:ratio=4:attack=5:release=200:makeup=3,loudnorm=I=-14.6:TP=-1.5:LRA=3", "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
+    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", af, "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
     "-shortest", "-movflags", "+faststart", outMp4]);
-  console.log("wrote", outMp4, `${total} frames`);
+  console.log("wrote", outMp4);
+}
+// re-master the audio onto an already rendered video (no re-render; timing must be unchanged)
+async function remux() {
+  const tl = JSON.parse(await readFile(path.join(ROOT, "build/timeline.json"), "utf8"));
+  const name = `outputs/${PROJECT.name}${(PROJECT.width || 1080) > (PROJECT.height || 1920) ? "" : "_short"}.mp4`;
+  const silent = path.join(ROOT, "build/remux_silent.mp4");
+  await run("ffmpeg", ["-y", "-loglevel", "error", "-i", path.join(ROOT, name), "-an", "-c:v", "copy", silent]);
+  await mux(silent, tl);
 }
 
 const [mode, arg, arg2] = process.argv.slice(2);
 if (mode === "preview") await preview(arg ? arg.split(",").map(Number) : null);
 else if (mode === "video") await video(arg === "--workers" ? Number(arg2) : 4);
+else if (mode === "remux") await remux();
 else console.log("usage: render.mjs preview [times] | video [--workers N]");

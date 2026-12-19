@@ -176,7 +176,8 @@
   "voice_eq": "highpass=f=80,equalizer=f=260:t=q:w=1.1:g=-1.5,highshelf=f=4000:g=2",
   "music": {
     "file": "assets/music/baroque.wav",
-    "volume": 0.08
+    "volume": 0.08,
+    "fade_out": 0.4
   },
   "voice_gain": 1.25,
   "tail": 0.32,
@@ -191,6 +192,16 @@
       39.84,
       40.44,
       0.5
+    ],
+    [
+      -0.05,
+      3.2,
+      1.5
+    ],
+    [
+      47.52,
+      56.12,
+      1.5
     ]
   ],
   "sfx": [
@@ -777,5 +788,22 @@
       "line": 21,
       "word": "babies"
     }
+  ],
+  "voice_boost": [
+    [
+      0.0,
+      3.24,
+      1.35
+    ],
+    [
+      47.52,
+      52.3,
+      1.4
+    ],
+    [
+      52.28,
+      56.89,
+      1.8
+    ]
   ]
 }

@@ -266,6 +266,14 @@ def main():
         fixes.append([round(t - pre, 3), round(t + post, 3)])
     if fixes:
         plan["voice_fixes"] = fixes
+    # louder voice over whole lines: [first_line, last_line, gain] (e.g. a punchier hook and ending)
+    boosts = []
+    for l0, l1, gain in PROJECT.get("line_gain", []):
+        ws = [w for w in words if l0 <= w["line"] <= l1]
+        end = ws[-1]["end"] + 0.2 if l1 < max(w["line"] for w in words) else vdur + tail + 1.0
+        boosts.append([round(max(0.0, ws[0]["start"] - 0.1), 3), round(end, 3), gain])
+    if boosts:
+        plan["voice_boost"] = boosts
     with open(args.plan, "w", encoding="utf-8") as f:
         json.dump(plan, f, indent=2)
     run_process_audio(voice, args.plan, args.out)
@@ -285,6 +293,15 @@ def main():
         "words": [{k: w[k] for k in ("line", "text", "key", "start", "end", "accent")} for w in words],
         "cues": cues,
     }
+    # louder master over whole lines: [first_line, last_line, gain], applied after loudness mastering
+    mb = []
+    last_line = max(w["line"] for w in words)
+    for l0, l1, gain in PROJECT.get("master_boost", []):
+        ws = [w for w in words if l0 <= w["line"] <= l1]
+        end = ws[-1]["end"] + 0.25 if l1 < last_line else vdur + tail + 1.0
+        mb.append([round(max(0.0, ws[0]["start"] - 0.15), 3) if l0 > 1 else -1.0, round(end, 3), gain])
+    if mb:
+        timeline["master_boost"] = mb
     with open(args.timeline, "w", encoding="utf-8") as f:
         json.dump(timeline, f, indent=1)
     print(f"wrote {args.plan}, {args.out}, {args.timeline} ({vdur:.2f}s)")

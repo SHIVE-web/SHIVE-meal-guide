@@ -122,6 +122,9 @@ def mix_voice_music_sfx(voice_wav, plan, out_mp3, sample_rate=44100):
         vchain += (f",adeclick=w=20:enable='between(t,{a:.3f},{b:.3f})'"
                    f",lowpass=f=3200:enable='between(t,{a + 0.03:.3f},{b - 0.03:.3f})'"
                    f",volume='{dip}':eval=frame")
+    for a, b, g in plan.get("voice_boost") or []:
+        # lift whole lines, ramping in over 0.1 s and out over 0.2 s
+        vchain += f",volume='1+{float(g) - 1:.3f}*clip(min((t-{a:.3f})/0.1,({b:.3f}-t)/0.2),0,1)':eval=frame"
     if tail > 0:
         vchain += f",apad=pad_dur={tail:.3f}"  # finite pad keeps amix duration=first working
     inputs = ["-i", voice_wav]
@@ -145,7 +148,7 @@ def mix_voice_music_sfx(voice_wav, plan, out_mp3, sample_rate=44100):
         inputs.extend(["-stream_loop", "-1", "-i", music_file])
         filter_lines.append(
             f"[{next_idx}:a]{music_volume_expr(music_vol, plan.get('music_duck') or [])},atrim=0:{total_dur:.4f},"
-            f"afade=t=out:st={max(0.0, total_dur - (1.2 if tail > 0 else 0.8)):.4f}:d={1.2 if tail > 0 else 0.8}[m]"
+            f"afade=t=out:st={max(0.0, total_dur - float(music_cfg.get('fade_out', 1.2 if tail > 0 else 0.8))):.4f}:d={float(music_cfg.get('fade_out', 1.2 if tail > 0 else 0.8))}[m]"
         )
         mix_labels.append("[m]")
         next_idx += 1
