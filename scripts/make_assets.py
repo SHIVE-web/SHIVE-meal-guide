@@ -1185,6 +1185,72 @@ def koto_sting():
     return fade_edges(out, 0.002, 0.2)
 
 
+# ---------------------------------------------------------------- trampoline Short
+
+def calliope_note(freq, dur, amp=1.0):
+    t = t_axis(dur)
+    x = sum((0.6 / k) * np.sin(2 * np.pi * freq * k * t * (1 + 0.004 * np.sin(2 * np.pi * 5.5 * t))) for k in (1, 2, 3, 4))
+    return x * np.clip(t / 0.015, 0, 1) * np.clip((dur - t) / 0.04, 0, 1) * amp
+
+
+def circus_bed():
+    """Bouncy circus waltz (3/4) with calliope melody, tuba oom-pah-pah, 168 bpm."""
+    bpm = 168; beat = 60 / bpm; bars = 64
+    dur = bars * 3 * beat
+    out = np.zeros(int(dur * SR) + SR)
+    F = lambda m: 440.0 * 2 ** ((m - 69) / 12)
+    prog = [(48, [64, 67, 72]), (43, [62, 65, 71]), (43, [62, 65, 71]), (48, [64, 67, 72]),
+            (53, [65, 69, 72]), (48, [64, 67, 72]), (43, [62, 65, 71]), (48, [64, 67, 72])]
+    mel = [76, 77, 79, 84, 83, 79, 77, 74, 76, 74, 72, 74, 76, 79, 81, 79, 77, 76, 74, 71, 72, 74, 76, 72]
+    for b in range(bars):
+        root, ch = prog[b % 8]
+        bs = b * 3 * beat
+        x = tuba(F(root), beat * 0.9, 0.6); j = int(bs * SR); out[j:j + len(x)] += x[: len(out) - j]
+        for q in (1, 2):
+            for m in ch:
+                x = calliope_note(F(m), beat * 0.45, 0.05); j = int((bs + q * beat) * SR); out[j:j + len(x)] += x[: len(out) - j]
+        if b % 16 < 14:
+            for q in range(3):
+                m = mel[(b * 3 + q) % len(mel)]
+                x = calliope_note(F(m), beat * 0.9, 0.14); j = int((bs + q * beat) * SR); out[j:j + len(x)] += x[: len(out) - j]
+    out = out[: int(dur * SR)]
+    return fade_edges(out, 0.02, 0.02)
+
+
+def shutter():
+    """Old flash camera: pop + click + whine."""
+    d = 0.6; t = t_axis(d)
+    pop = hp(noise(d), 1500) * np.exp(-t * 60) * 0.9
+    click = np.zeros(len(t)); n = int(0.004 * SR); j = int(0.05 * SR); click[j:j + n] = hp(noisen(n), 3000)
+    whine = np.sin(2 * np.pi * (2500 + 3000 * t / d) * t) * 0.08 * np.clip((t - 0.1) / 0.05, 0, 1)
+    return fade_edges(pop + click * 0.8 + whine, 0.001, 0.1)
+
+
+def spring():
+    """Metal spring twang."""
+    d = 0.8; t = t_axis(d)
+    f = 420 * (1 + 0.25 * np.exp(-t * 8))
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * (1 + 0.5 * np.sin(2 * np.pi * 31 * t)) * np.exp(-t * 6)
+    x += 0.4 * np.sin(2 * np.pi * np.cumsum(f * 2.7) / SR) * np.exp(-t * 10)
+    return fade_edges(x, 0.002, 0.1)
+
+
+def bounce():
+    """Canvas trampoline bounce: soft low thump with a springy wobble."""
+    d = 0.5; t = t_axis(d)
+    f = 70 + 90 * np.exp(-t * 12)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 9) + lp(noise(d), 600) * np.exp(-t * 25) * 0.5
+    return fade_edges(x, 0.002, 0.08)
+
+
+def drumroll(dur=1.6):
+    t = t_axis(dur)
+    x = np.zeros(len(t)); step = int(SR / 22)
+    for j in range(0, len(t) - 800, step):
+        n = 800; x[j:j + n] += bp(noisen(n), 300, 5000) * env_ad(n, 0.0005, 0.02, 5) * (0.5 + 0.5 * j / len(t))
+    return fade_edges(x, 0.01, 0.05)
+
+
 def main():
     sfx = {
         "thwump": thwump(), "flame_whoosh": flame_whoosh(), "fire_crackle": fire_crackle(),
@@ -1220,6 +1286,10 @@ def main():
     for name, x in {"rustle": rustle(), "sparkle": sparkle(), "grind": grind(), "slurp": slurp(), "koto_sting": koto_sting()}.items():
         save(os.path.join(ROOT, "sfx", name + ".wav"), x)
     save(os.path.join(ROOT, "music", "koto.wav"), koto_bed(), peak=0.8)
+    # trampoline Short
+    for name, x in {"shutter": shutter(), "spring": spring(), "bounce": bounce(), "drumroll": drumroll()}.items():
+        save(os.path.join(ROOT, "sfx", name + ".wav"), x)
+    save(os.path.join(ROOT, "music", "circus.wav"), circus_bed(), peak=0.8)
     print("assets written to", os.path.abspath(ROOT))
 
 

@@ -1,100 +1,25 @@
 {
- "name": "matcha",
- "scene": "matcha",
+ "name": "trampoline",
+ "scene": "trampoline",
  "music": {
-  "file": "assets/music/koto.wav",
+  "file": "assets/music/circus.wav",
   "volume": 0.08
  },
  "voice_gain": 1.25,
  "beats": [
   [
    "hook",
-   4,
+   5,
    1.0
   ],
   [
    "hook",
-   5,
-   1.0
-  ],
-  [
-   "scene",
-   0,
-   1.0
-  ],
-  [
-   "scene",
-   1,
-   1.0
-  ],
-  [
-   "setback",
-   -2,
-   1.0
-  ],
-  [
-   "setback",
-   -3,
-   0.98
-  ],
-  [
-   "tense",
-   -2,
-   1.0
-  ],
-  [
-   "build",
-   1,
-   1.0
-  ],
-  [
-   "build",
    3,
    1.0
   ],
   [
    "scene",
    0,
-   1.0
-  ],
-  [
-   "quote",
-   60,
-   1.12
-  ],
-  [
-   "tense",
-   -2,
-   0.98
-  ],
-  [
-   "payoff",
-   5,
-   1.0
-  ],
-  [
-   "quote",
-   60,
-   1.12
-  ],
-  [
-   "payoff",
-   3,
-   1.0
-  ],
-  [
-   "scene",
-   1,
-   1.0
-  ],
-  [
-   "build",
-   2,
-   1.0
-  ],
-  [
-   "build",
-   3,
    1.0
   ],
   [
@@ -109,7 +34,87 @@
   ],
   [
    "payoff",
+   4,
+   1.0
+  ],
+  [
+   "scene",
+   0,
+   1.0
+  ],
+  [
+   "quote",
+   60,
+   1.12
+  ],
+  [
+   "scene",
+   1,
+   1.0
+  ],
+  [
+   "build",
+   2,
+   1.0
+  ],
+  [
+   "setback",
+   -3,
+   0.97
+  ],
+  [
+   "build",
+   1,
+   1.0
+  ],
+  [
+   "payoff",
+   5,
+   1.0
+  ],
+  [
+   "scene",
+   1,
+   1.0
+  ],
+  [
+   "setback",
+   -3,
+   0.98
+  ],
+  [
+   "tense",
+   1,
+   1.0
+  ],
+  [
+   "payoff",
    3,
+   1.0
+  ],
+  [
+   "payoff",
+   4,
+   1.0
+  ],
+  [
+   "quote",
+   60,
+   1.12
+  ],
+  [
+   "build",
+   3,
+   1.0
+  ],
+  [
+   "payoff",
+   3,
+   1.0
+  ],
+  [
+   "scene",
+   2,
    1.0
   ],
   [
@@ -121,38 +126,46 @@
  "sfx_cues": [
   [
    1,
-   "hid",
-   "rustle",
+   "bounced",
+   "bounce",
    0,
-   0.3
-  ],
-  [
-   1,
-   "green",
-   "sparkle",
-   -0.05,
    0.35
   ],
   [
    1,
-   "green",
-   "shing",
+   "bounced",
+   "spring",
+   0.05,
+   0.15
+  ],
+  [
+   1,
+   "kangaroo",
+   "boing",
    0,
-   0.18
+   0.3
+  ],
+  [
+   1,
+   "kangaroo",
+   "bounce",
+   0.1,
+   0.3
   ],
   [
    2,
-   "your",
+   "and",
    "cut_whoosh",
    -0.15,
    0.22
   ],
   [
    2,
-   "bitter",
-   "groan",
+   "circus",
+   "crowd_murmur",
    0,
-   0.18
+   0.08,
+   3
   ],
   [
    3,
@@ -163,300 +176,456 @@
   ],
   [
    3,
-   "uji",
-   "koto_sting",
-   0,
-   0.3
-  ],
-  [
-   3,
    null,
-   "wind",
+   "crowd_murmur",
    0,
-   0.06,
-   8
+   0.08,
+   3
   ],
   [
    4,
-   "grind",
-   "grind",
-   0,
-   0.3
-  ],
-  [
-   5,
-   "bitter",
-   "groan",
-   0,
-   0.2
-  ],
-  [
-   6,
-   "still",
-   "wah",
-   0.05,
-   0.16
-  ],
-  [
-   6,
-   "still#2",
-   "wah",
-   0.05,
-   0.2
-  ],
-  [
-   8,
-   "they",
+   "teenage",
    "cut_whoosh",
    -0.12,
    0.2
   ],
   [
-   8,
-   "build",
-   "hammer",
-   0.05,
+   4,
+   "trapeze",
+   "soft_whoosh",
+   0,
    0.22
   ],
   [
+   4,
+   "fly",
+   "soft_whoosh",
+   0,
+   0.22
+  ],
+  [
+   5,
+   "best",
+   "drumroll",
+   0,
+   0.25,
+   1.4
+  ],
+  [
+   5,
+   "fall",
+   "drop_whoosh",
+   0,
+   0.35
+  ],
+  [
+   6,
+   "net",
+   "bounce",
+   0,
+   0.4
+  ],
+  [
+   6,
+   "bounce",
+   "boing",
+   0,
+   0.3
+  ],
+  [
+   6,
+   "back",
+   "cheer",
+   0,
+   0.18
+  ],
+  [
+   7,
+   "george",
+   "cut_whoosh",
+   -0.12,
+   0.18
+  ],
+  [
    8,
-   "straw",
-   "rustle",
+   "show",
+   "sparkle",
    0,
    0.3
   ],
   [
    9,
-   "blocking",
-   "soft_whoosh",
-   -0.1,
-   0.25
+   "he",
+   "cut_whoosh",
+   -0.12,
+   0.2
   ],
   [
    9,
-   "from",
-   "soft_whoosh",
-   -0.1,
-   0.25
+   "scrap",
+   "clank",
+   0,
+   0.3
   ],
   [
    9,
-   "that",
-   "soft_whoosh",
-   -0.1,
+   "canvas",
+   "rustle",
+   0,
    0.25
   ],
   [
    10,
-   "the",
-   "cut_whoosh",
-   -0.12,
+   "builds",
+   "hammer",
+   0,
+   0.25
+  ],
+  [
+   10,
+   "stretches",
+   "rustle",
+   0,
+   0.25
+  ],
+  [
+   10,
+   "jumps",
+   "soft_whoosh",
+   0,
    0.2
   ],
   [
    11,
-   "dark",
-   "boing",
-   0.05,
-   0.16
+   "thud",
+   "thwump",
+   -0.05,
+   0.45
+  ],
+  [
+   11,
+   "stiff",
+   "groan",
+   0,
+   0.18
   ],
   [
    12,
-   "weeks",
+   "rubber",
+   "spring",
+   0,
+   0.25
+  ],
+  [
+   12,
+   "tires",
+   "spring",
+   0,
+   0.2
+  ],
+  [
+   13,
+   "boing",
+   "boing",
+   -0.05,
+   0.45
+  ],
+  [
+   13,
+   "boing",
+   "bounce",
+   -0.08,
+   0.4
+  ],
+  [
+   13,
+   "door",
+   "cheer",
+   0.1,
+   0.15
+  ],
+  [
+   14,
+   "names",
+   "scribble",
+   0,
+   0.25
+  ],
+  [
+   14,
+   "diving",
+   "pop",
+   0,
+   0.2
+  ],
+  [
+   15,
+   "nobody",
+   "wah",
+   0.1,
+   0.22
+  ],
+  [
+   16,
+   "years",
    "time_whoosh",
    -0.1,
    0.28
   ],
   [
-   12,
-   "lift",
-   "rustle",
+   16,
+   "craziest",
+   "build_rise",
    0,
-   0.32
-  ],
-  [
-   12,
-   "peek",
-   "heartbeat",
-   -0.05,
-   0.4
-  ],
-  [
-   13,
-   "glowing",
-   "sparkle",
-   0,
-   0.4
-  ],
-  [
-   13,
-   "green",
-   "shing",
-   0,
-   0.22
-  ],
-  [
-   15,
-   "bitterness",
-   "cut_whoosh",
-   -0.15,
    0.2
   ],
   [
-   15,
-   "bitterness",
-   "grind",
-   0.1,
+   17,
+   "rents",
+   "pop",
+   0,
    0.2
   ],
   [
-   15,
-   "sweet",
-   "slurp",
+   17,
+   "kangaroo",
+   "boing",
+   0,
+   0.25
+  ],
+  [
+   18,
+   "bounce",
+   "bounce",
+   0,
+   0.35
+  ],
+  [
+   18,
+   "side",
+   "bounce",
    0,
    0.3
   ],
   [
-   16,
-   "here's",
-   "cut_whoosh",
-   -0.2,
+   18,
+   "side#2",
+   "bounce",
+   0,
+   0.3
+  ],
+  [
+   19,
+   "is",
+   "gasp",
+   -0.1,
+   0.35
+  ],
+  [
+   20,
+   "photos",
+   "shutter",
+   0,
+   0.35
+  ],
+  [
+   20,
+   "everywhere",
+   "shutter",
+   0,
+   0.3
+  ],
+  [
+   20,
+   "orders",
+   "paper",
+   0,
+   0.3
+  ],
+  [
+   20,
+   "pouring",
+   "coins",
+   0,
+   0.3
+  ],
+  [
+   21,
+   "fast",
+   "time_whoosh",
+   -0.1,
+   0.3
+  ],
+  [
+   21,
+   "olympic",
+   "shing",
+   0,
    0.22
   ],
   [
-   16,
-   "secret",
-   "shing",
+   21,
+   "sport",
+   "applause",
    0,
    0.2
   ],
   [
-   17,
-   "block",
-   "rustle",
-   0,
-   0.28
-  ],
-  [
-   17,
-   "panics",
-   "gasp",
-   0,
-   0.25
-  ],
-  [
-   18,
-   "pumps",
-   "hiss_rise",
-   -0.1,
-   0.28
-  ],
-  [
-   18,
-   "green",
-   "sparkle",
-   0,
-   0.32
-  ],
-  [
-   19,
-   "bitter",
-   "pop",
-   0,
-   0.25
-  ],
-  [
-   20,
-   "here's",
-   "cut_whoosh",
-   -0.15,
-   0.22
-  ],
-  [
-   20,
-   "twist",
-   "heartbeat",
-   -0.05,
-   0.4
-  ],
-  [
-   21,
+   22,
    "turns",
    "cut_whoosh",
-   -0.15,
-   0.22
-  ],
-  [
-   21,
-   "greenest",
-   "slurp",
-   0,
-   0.28
+   -0.12,
+   0.2
   ],
   [
    22,
+   "bounce",
+   "bounce",
+   0,
+   0.3
+  ],
+  [
+   23,
    "and",
    "cut_whoosh",
    -0.15,
    0.2
   ],
   [
-   22,
-   "hid",
-   "rustle",
+   23,
+   "caught",
+   "bounce",
    0,
-   0.28
+   0.35
   ],
   [
-   22,
-   "sun",
+   23,
+   "acrobat",
    "end_sting",
    0.3,
    0.38
+  ],
+  [
+   5,
+   "but",
+   "cut_whoosh",
+   -0.12,
+   0.18
+  ],
+  [
+   10,
+   "he",
+   "cut_whoosh",
+   -0.12,
+   0.16
+  ],
+  [
+   12,
+   "then",
+   "cut_whoosh",
+   -0.12,
+   0.16
+  ],
+  [
+   13,
+   "boing",
+   "cut_whoosh",
+   -0.3,
+   0.14
+  ],
+  [
+   14,
+   "he",
+   "cut_whoosh",
+   -0.12,
+   0.16
+  ],
+  [
+   15,
+   "but",
+   "cut_whoosh",
+   -0.12,
+   0.16
+  ],
+  [
+   18,
+   "they",
+   "cut_whoosh",
+   -0.12,
+   0.16
+  ],
+  [
+   19,
+   "is",
+   "cut_whoosh",
+   -0.15,
+   0.15
+  ],
+  [
+   20,
+   "photos",
+   "cut_whoosh",
+   -0.12,
+   0.15
+  ],
+  [
+   20,
+   "and",
+   "cut_whoosh",
+   -0.06,
+   0.14
   ]
  ],
  "shake": {
-  "pop": 0.0
+  "thwump": 0.3,
+  "boing": 0.15
  },
  "accent_words": [
-  "green",
-  "brown",
-  "bitter",
-  "500",
-  "uji",
-  "grind",
-  "still",
-  "crazy",
-  "roofs",
-  "sun",
-  "dark",
-  "glowing",
-  "electric",
-  "tea",
-  "sweet",
-  "secret",
-  "chlorophyll",
-  "panics",
-  "pumps",
-  "twist",
-  "everyone",
-  "greenest"
+  "kangaroo",
+  "circus",
+  "1930s",
+  "iowa",
+  "fly",
+  "fall",
+  "bounce",
+  "show",
+  "garage",
+  "jumps",
+  "thud",
+  "stiff",
+  "tires",
+  "boing",
+  "door",
+  "trampoline",
+  "nobody",
+  "craziest",
+  "2000",
+  "olympic",
+  "best",
+  "acrobat"
  ],
  "tail": 1.0,
  "end_hold": 1.0,
  "music_duck": [
   [
-   12,
-   "peek",
-   -0.2,
-   1.3,
+   5,
+   "fall",
+   -0.6,
+   1.0,
    0.3
   ],
   [
-   20,
-   "twist",
+   16,
+   "craziest",
    -0.2,
    1.2,
+   0.4
+  ],
+  [
+   12,
+   "tires",
+   -0.1,
+   0.5,
    0.35
   ]
  ]
