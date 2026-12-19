@@ -151,6 +151,16 @@ def apply_word_fx(segs, words, fx_list):
     return segs
 
 
+def clamp_pitch(segs):
+    """keep every shift inside +-pitch_clamp_st semitones so formants stay natural (1 st = 8.33 pitch_pct)."""
+    lim = float(PROJECT.get("pitch_clamp_st", 5.0)) * 100.0 / 12.0
+    for sg in segs:
+        if abs(sg["pitch_pct"]) > lim:
+            print(f"!! clamping line {sg['line']} pitch {sg['pitch_pct']} to +-{lim:.1f}")
+            sg["pitch_pct"] = round(max(-lim, min(lim, sg["pitch_pct"])), 2)
+    return segs
+
+
 def find_word(words, line, word):
     ws = [w for w in words if w["line"] == line]
     if word is None:
@@ -207,7 +217,7 @@ def main():
             "trim_keep": trim_keep,
             "trim_db": trim_db,
             "crossfade_ms": PROJECT.get("crossfade_ms", 20),
-            "segments": apply_word_fx(build_segments(spans, total), words, PROJECT.get("word_fx", [])),
+            "segments": clamp_pitch(apply_word_fx(build_segments(spans, total), words, PROJECT.get("word_fx", []))),
         }
         if PROJECT.get("voice_eq"):
             plan["voice_eq"] = PROJECT["voice_eq"]

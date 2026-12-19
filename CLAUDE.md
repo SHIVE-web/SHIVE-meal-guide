@@ -1,0 +1,53 @@
+# Universal Video Production & Retention Rules (CLAUDE.md)
+
+Apply these rules automatically to every Short and Long-form video unless the user explicitly overrides them for a single project.
+
+## 1. Script & Story Structure
+- Zero filler openers: never start with "So he," "You see," "Well," or throat-clearing intros.
+- Hook cold on the sharpest absurdity, contradiction, or stake.
+- Turn early obstacles, taunts, or failures into foreshadowing for later beats.
+- Build a brief "false comfort / laugh" beat right before major reversals when applicable.
+- Use a two-stage ending: (a) visual/story payoff, (b) quick mechanism/cause breakdown, (c) final ironic or incentive twist.
+- Keep spoken lines short and clean so cuts and captions stay tight.
+
+## 2. Voice Pitch & Delivery Curve (`process_audio.py` / TTS)
+- Baseline narration (`[BASE]`): `0 st` (if overall VO feels flat or dips mid-video, lift globally by `+1.0` to `+1.5 st` / `+6%` to `+9%` with a subtle `+2 dB` high-shelf above `4 kHz`).
+- Hooks & time jumps (`[UP]`): `+2.0` to `+3.0 st` (`+12%` to `+18%`), `1.05x–1.10x` tempo.
+- Impact words:
+  - Bright/springy/reveal hits (e.g., "Boing!", discoveries): `+3.5` to `+5.0 st` quick upward flick.
+  - Heavy/ironic/failure hits (e.g., "Thud.", deadpan cover-ups): `-2.5` to `-4.0 st` drop with a `0.15s–0.25s` pre-pause.
+- Quoted dialogue / character shifts (`[QUOTE]`):
+  - Taunts, shock, mocking lines: `+3.0` to `+4.5 st` with sharper consonants.
+  - Calm, sly, or deadpan lines: `-1.5` to `-2.5 st`, slightly slower/drier.
+- Clamp pitch shifts so formants stay natural (no chipmunk/robot artifacts).
+- Normalize loudness to `-14 LUFS`, trim dead air between sentences, and keep a `0.7s–1.0s` clean hold/buffer after the final word.
+
+## 3. Camera Motion, Framing & Cuts
+- Every shot must have motion (slow push-in, pan, whip/zoom cut, or parallax)—no frozen stills during explanations.
+- Break up multi-beat sequences (experiments, workshops, montages) with tighter push-ins and micro-cuts synced to verbs and SFX.
+- Protect edge signage and focal rigs from cropping; never let banners/overlays collide with background dates or titles.
+- Re-sync all cuts and captions whenever the VO track changes.
+
+## 4. Captions, SFX & Export Checks
+- Keep bottom captions above Shorts/TikTok UI safe margins.
+- Layer light, non-intrusive SFX on transitions, impacts, and reveals without burying the VO.
+- Before finishing any render, spot-check: `0:00` hook, time jumps, quote shifts, mid-video energy, text collisions, and the final `2s` tail buffer.
+
+---
+
+## How these rules map onto this pipeline
+- Pitch in `inputs/project.json` is `pitch_pct`, where 100 = one octave, so **1 semitone = 8.33**:
+  - +1.25 st ≈ 10;
+  - +2.5 st ≈ 21;
+  - +3 st = 25;
+  - +4.2 st = 35;
+  - −3 st = −25.
+- `beats`: one `[label, pitch_pct, speed]` per script line. `word_fx`: `[line, word, pitch_add, speed, pre_s, post_s]` for impact words; the pitch adds to the line's pitch.
+- `pitch_clamp_st` (default 5) caps every segment's final shift, which keeps formants natural.
+- Voice tone goes in `voice_eq` (e.g. `highshelf=f=4000:g=2`). The silence trim is set by `trim_keep` (seconds of pause kept), and the hold after the last word by `end_hold` (0.7–1.0).
+- Caption height goes in `caption_y` (fraction of frame height; 0.60 keeps it above the Shorts/TikTok buttons).
+- Run `python3 scripts/build_audio.py` after any change to the voice or project. It re-aligns the words and rewrites `build/timeline.json`, and every cut, caption and SFX cue follows from that.
+- Export checks:
+  - `ffmpeg -i outputs/<name>_short.mp4 -af ebur128=peak=true -f null -` gives loudness and peak;
+  - `ffmpeg -v error -i <file> -f null -` checks the file decodes;
+  - grab frames at the hook, the time jumps, the quotes and the last 2 s.
