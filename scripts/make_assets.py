@@ -1251,6 +1251,100 @@ def drumroll(dur=1.6):
     return fade_edges(x, 0.01, 0.05)
 
 
+# ------------------------------------------------------------------ chainsaw Short
+def harpsi(freq, dur, amp=1.0):
+    """Bright plucked harpsichord-ish note."""
+    t = t_axis(dur)
+    x = sum((1.0 / k ** 0.8) * np.sin(2 * np.pi * freq * k * t) * np.exp(-t * (3 + 2.2 * k)) for k in range(1, 9))
+    return x * np.clip(t / 0.002, 0, 1) * np.clip((dur - t) / 0.03, 0, 1) * amp
+
+
+def baroque_bed():
+    """Playful mock-baroque bed: harpsichord arpeggios + walking bass in D minor/F major, 116 bpm."""
+    bpm = 116; beat = 60 / bpm; bars = 40
+    dur = bars * 4 * beat
+    out = np.zeros(int(dur * SR) + SR)
+    F = lambda m: 440.0 * 2 ** ((m - 69) / 12)
+    prog = [(38, [62, 65, 69]), (45, [61, 64, 69]), (38, [62, 65, 69]), (43, [62, 67, 70]),
+            (41, [60, 65, 69]), (36, [60, 64, 67]), (41, [60, 65, 69]), (45, [61, 64, 67])]
+    for b in range(bars):
+        root, ch = prog[b % 8]
+        bs = b * 4 * beat
+        for q in range(4):
+            m = root + [0, 7, 12, 7][q]
+            x = harpsi(F(m), beat * 0.9, 0.42); j = int((bs + q * beat) * SR); out[j:j + len(x)] += x[: len(out) - j]
+        if b % 8 < 7:
+            pat = [0, 1, 2, 1, 2, 1, 0, 1, 2, 1, 2, 1, 0, 1, 2, 1]
+            for e in range(16):
+                m = ch[pat[e]] + (12 if (e // 4) % 2 and b % 2 else 0)
+                x = harpsi(F(m), beat * 0.45, 0.16 if e % 4 else 0.22); j = int((bs + e * beat / 4) * SR); out[j:j + len(x)] += x[: len(out) - j]
+    out = out[: int(dur * SR)]
+    return fade_edges(out, 0.02, 0.02)
+
+
+def chainsaw(dur=2.2):
+    """Two-stroke chainsaw: rev up, buzz, rev down."""
+    t = t_axis(dur)
+    rev = 0.35 + 0.65 * np.clip(t / 0.35, 0, 1) * np.clip((dur - t) / 0.5, 0.25, 1)
+    f0 = 35 + 95 * rev + 6 * np.sin(2 * np.pi * 9 * t)
+    ph = 2 * np.pi * np.cumsum(f0) / SR
+    saw = signal.sawtooth(ph) * 0.6 + signal.square(ph * 2, 0.3) * 0.25
+    chain = bp(noise(dur), 1800, 6000) * 0.35 * rev
+    x = lp(saw, 2200) + chain
+    x *= (0.7 + 0.3 * np.sin(ph * 0.5) ** 2)
+    return fade_edges(x, 0.01, 0.15)
+
+
+def crank():
+    """Hand crank: three wooden-ratchet click bursts."""
+    d = 0.9; out = np.zeros(int(d * SR))
+    for k in range(9):
+        n = int(0.012 * SR); j = int(k * 0.095 * SR)
+        out[j:j + n] += bp(noisen(n), 1500, 6000) * env_ad(n, 0.0005, 0.01, 4) * (0.6 + 0.4 * (k % 3 == 0))
+    return fade_edges(out, 0.001, 0.05)
+
+
+def chisel():
+    """Tiny knife tink on brick."""
+    d = 0.35; t = t_axis(d)
+    x = np.sin(2 * np.pi * 3100 * t) * np.exp(-t * 40) * 0.5 + hp(noise(d), 3000) * np.exp(-t * 80) * 0.6
+    return fade_edges(x, 0.001, 0.05)
+
+
+def crumble():
+    """Bricks / mortar crumbling."""
+    d = 1.0; t = t_axis(d); out = lp(noise(d), 1400) * np.exp(-t * 4) * 0.3
+    for k in range(14):
+        n = int(0.03 * SR); j = int(RNG.uniform(0, 0.7) * SR)
+        out[j:j + n] += bp(noisen(n), 300, 2500) * env_ad(n, 0.001, 0.02, 4) * RNG.uniform(0.3, 0.9)
+    return fade_edges(out, 0.002, 0.1)
+
+
+def drawer():
+    """Wooden drawer slides shut with a thunk."""
+    d = 0.9; t = t_axis(d)
+    slide = bp(noise(d), 200, 1500) * np.clip(t / 0.05, 0, 1) * np.clip((0.55 - t) / 0.05, 0, 1) * 0.4
+    th = np.sin(2 * np.pi * (90 - 40 * np.clip(t - 0.55, 0, 1)) * t) * np.exp(-np.clip(t - 0.55, 0, None) * 18) * (t > 0.55)
+    return fade_edges(slide + th * 0.9, 0.002, 0.08)
+
+
+def scratch():
+    """Record scratch for a fake-out."""
+    d = 0.45; t = t_axis(d)
+    f = 900 + 1400 * np.sin(2 * np.pi * 2.2 * t) ** 2
+    x = bp(noise(d), 600, 5000) * 0.6 + np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.25
+    return fade_edges(x * np.exp(-t * 3), 0.002, 0.06)
+
+
+def flap():
+    """Big bird wing flaps."""
+    d = 0.8; out = np.zeros(int(d * SR))
+    for k in range(4):
+        n = int(0.12 * SR); j = int(k * 0.18 * SR)
+        out[j:j + n] += lp(noisen(n), 900) * env_ad(n, 0.02, 0.09, 3)
+    return fade_edges(out, 0.002, 0.05)
+
+
 def main():
     sfx = {
         "thwump": thwump(), "flame_whoosh": flame_whoosh(), "fire_crackle": fire_crackle(),
@@ -1290,6 +1384,11 @@ def main():
     for name, x in {"shutter": shutter(), "spring": spring(), "bounce": bounce(), "drumroll": drumroll()}.items():
         save(os.path.join(ROOT, "sfx", name + ".wav"), x)
     save(os.path.join(ROOT, "music", "circus.wav"), circus_bed(), peak=0.8)
+    # chainsaw Short
+    for name, x in {"chainsaw": chainsaw(), "crank": crank(), "chisel": chisel(), "crumble": crumble(),
+                    "drawer": drawer(), "scratch": scratch(), "flap": flap()}.items():
+        save(os.path.join(ROOT, "sfx", name + ".wav"), x)
+    save(os.path.join(ROOT, "music", "baroque.wav"), baroque_bed(), peak=0.8)
     print("assets written to", os.path.abspath(ROOT))
 
 
