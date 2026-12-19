@@ -7,7 +7,7 @@ import {
   THREE, RoundedBoxGeometry, W, H, TL, DUR, clamp, lerp, sstep, easeIO, easeOut, easeIn, V, vl, mulberry, popIn, wt, LS, LE,
   scene, canvasTex, speckle, TEX, M, withOutline, mesh, box, cyl, MOODS, drawFace,
   makeStick, blinkAt, talking, signText, makeBoard, glowSprite, makePuffs, burst, hidePool,
-  P, walkPose, cam, makeRig, installFrames,
+  P, walkPose, cam, makeRig, installFrames, octx,
 } from "../lib/core.js";
 
 const rnd2 = mulberry(1788);
@@ -138,7 +138,7 @@ function makeStork(parent) {
   const knot = mesh(new THREE.SphereGeometry(0.05, 10, 8), MAT.cloth); knot.position.y = -0.08; bundle.add(knot);
   const cv = document.createElement("canvas"); cv.width = cv.height = 512; const ftex = new THREE.CanvasTexture(cv); ftex.colorSpace = THREE.SRGBColorSpace;
   const babyFace = mesh(new THREE.CircleGeometry(0.1, 20), new THREE.MeshBasicMaterial({ map: ftex })); babyFace.position.set(0, -0.22, 0.137); bundle.add(babyFace);
-  let fk = ""; const setBaby = (f) => { const k = JSON.stringify(f); if (k === fk) return; fk = k; const g = cv.getContext("2d"); g.fillStyle = "#f8dcc4"; g.fillRect(0, 0, 512, 512); drawFace(g, Object.assign({ eyes: "happy", mouth: "smile", brow: 0, blush: true }, f), { x: 0, y: 0 }); ftex.needsUpdate = true; };
+  let fk = ""; const setBaby = (f) => { const k = JSON.stringify(f); if (k === fk) return; fk = k; const g = cv.getContext("2d"); drawFace(g, Object.assign({ eyes: "happy", mouth: "smile", brow: 0, blush: true }, f), { x: 0, y: 0 }); g.globalCompositeOperation = "destination-over"; g.fillStyle = "#f8dcc4"; g.fillRect(0, 0, 512, 512); g.globalCompositeOperation = "source-over"; ftex.needsUpdate = true; };
   setBaby({});
   root.traverse((o) => { if (o.isMesh && !o.userData.isOutline) o.castShadow = true; });
   return {
@@ -753,8 +753,37 @@ function setupT(t) {
 const allSets = [forest, street, surg, shop, diag];
 window.__T = THREE;
 const DBG = (f) => (t) => { const c = f(t); if (window.DBGCAM) Object.assign(c, window.DBGCAM()); return c; };
+// ================================================================== thumbnail shot (?thumb): render any t past the end
+const THUMB = new URLSearchParams(location.search).has("thumb");
+const thumbSeg = { t0: -1, t1: 1e9, show: [surg], flash: 0, push: 0, hand: 0, setup: (t) => {
+  surgBase(0); ring.forEach((b) => (b.visible = false));
+  // Aitken thrusts the little crank saw toward the lens; the stork + baby look on, shocked
+  holdCrank(1.0, aitken, SW(-0.25, 0, -0.45), 0.35, 0, {});
+  crankSaw.scale.setScalar(2.4); crankSaw.position.set(0.2, 1.35, 0.5); crankSaw.rotation.set(0.15, -0.5, 0.25);
+  crankSaw.updateMatrix(); const g = crankSaw.userData.grip.clone().applyMatrix4(crankSaw.matrix);
+  aitken.pose(P({ rh: g.toArray(), lh: [-0.36, 1.7, 0.2], nod: -0.05, tilt: 0.12 }));
+  crankSaw.userData.chain.userData.update(0.3);
+  aitken.setFace({ eyes: "wide", mouth: "grin", brow: 0.9 });
+  storkFree(0.35, V(0.75, 0, -0.55), -0.45, 0); stork.pose(0.9, -0.05, 0.15);
+  stork.setBaby({ eyes: "wide", mouth: "o", blush: true });
+  return { ...FR(SW(0.05, 1.5, -0.35), 4.0, 6, 4, 46), mood: "candle", center: SW(0, 0, -0.5), shadow: 5 };
+} };
+function thumbText() {
+  const g = octx; g.save(); g.textAlign = "center"; g.lineJoin = "round";
+  const line = (txt, y, size, fill, stroke = "#14110f", sw = 0.2, rot = 0) => {
+    g.save(); g.translate(W / 2, y); g.rotate(rot); g.font = `700 ${size}px Fredoka, sans-serif`;
+    g.lineWidth = size * sw; g.strokeStyle = stroke; g.strokeText(txt, 0, 0);
+    g.fillStyle = fill; g.fillText(txt, 0, 0); g.restore();
+  };
+  const grd = g.createLinearGradient(0, 0, 0, H * 0.36); grd.addColorStop(0, "rgba(0,0,0,0.55)"); grd.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = grd; g.fillRect(0, 0, W, H * 0.36);
+  line("CHAINSAWS", H * 0.1, 150, "#ffffff");
+  line("WERE MADE FOR", H * 0.155, 92, "#ffffff");
+  line("BABIES?!", H * 0.255, 210, "#ffd23f", "#14110f", 0.2, -0.05);
+  g.restore();
+}
 installFrames({
-  segments: [
+  segments: THUMB ? [thumbSeg] : [
     { t0: -1, t1: C_A2, show: [forest], setup: DBG(setupA), push: 0.03 },
     { t0: C_A2, t1: CUT(2), show: [surg], setup: DBG(setupA2), push: 0.03 },
     { t0: CUT(2) - 0.2, t1: CUT(3), show: [street], setup: DBG(setupB), flash: 0.35, push: 0.02 },
@@ -778,6 +807,6 @@ installFrames({
     { t0: CUT(20), t1: CUT(21), show: [forest], setup: DBG(setupT), push: 0.02 },
     { t0: CUT(21), t1: DUR + 1, show: [surg], setup: DBG(setupU), push: 0.03 },
   ],
-  allSets, flash: true,
-  warm: [0.5, 2.5, 4, 6, 9, 13, 16, 19, 22, 24, 26, 28, 30, 33, 35, 38, 40.5, 43, 46, 48.5, 51, 54],
+  allSets, flash: true, post: THUMB ? thumbText : null,
+  warm: THUMB ? [] : [0.5, 2.5, 4, 6, 9, 13, 16, 19, 22, 24, 26, 28, 30, 33, 35, 38, 40.5, 43, 46, 48.5, 51, 54],
 });
