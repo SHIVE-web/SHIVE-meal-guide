@@ -57,6 +57,14 @@ const adopt = (pool, parent) => pool.forEach((p) => { scene.remove(p.s); parent.
 const face = (ch, t, seed, f) => ch.setFace(Object.assign({}, f, blinkAt(t, seed) && !f.eyes ? { eyes: "closed" } : {}), f.look || { x: 0, y: 0 });
 const FR = (tg, d, az, el, fov = 46) => { const a = az * PI / 180, e = el * PI / 180; return cam(tg.clone().add(V(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(d)), tg.clone(), fov); };
 const Y = V(0, 1, 0);
+// camera accents. punch: quick fov punch-in that holds; zoomIn: cut lands wide and snaps in; whip: lands panned and swings in
+function punch(c, t, tp, amt = 0.2, dur = 0.12) { if (t > tp) c.fov *= 1 - amt * easeOut((t - tp) / dur); return c; }
+function zoomIn(c, t, t0, amt = 0.3, dur = 0.28) { const u = clamp((t - t0) / dur); c.fov *= 1 + amt * (1 - easeOut(u)); return c; }
+function whip(c, t, t0, dir = 1, amt = 0.35, dur = 0.24) {
+  const u = clamp((t - t0) / dur); const k = (1 - easeOut(u)) * amt * dir; if (k === 0) return c;
+  const d = c.look.clone().sub(c.pos); const right = d.clone().cross(Y).normalize();
+  c.look = c.look.clone().add(right.multiplyScalar(d.length() * k)); return c;
+}
 function poseAt(ch, pos, ry, base) { ch.root.visible = true; ch.root.position.copy(pos); ch.root.rotation.set(0, ry, 0); ch.root.updateMatrixWorld(true); ch.pose(P(base)); }
 function ropeBetween(r, a, b) { r.visible = true; r.position.copy(a).add(b).multiplyScalar(0.5); r.scale.set(1, a.distanceTo(b), 1); r.quaternion.setFromUnitVectors(Y, b.clone().sub(a).normalize()); }
 
@@ -247,8 +255,8 @@ const iowa = new THREE.Group(); iowa.position.copy(IP); scene.add(iowa);
   const barn = new THREE.Group(); barn.position.set(-14, 0, -24); iowa.add(barn); box(5, 3.5, 4, MAT.red, 0, 1.75, 0, barn); const br = box(5.4, 0.2, 4.4, MAT.darkWood, 0, 4.0, 0, barn); br.rotation.z = 0;
 }
 const iowaSign = makeBoard(2.4, 0.9, (g, w, h) => { g.fillStyle = "#2a1a10"; g.fillRect(0, 0, w, h); g.strokeStyle = "#e8b840"; g.lineWidth = 12; g.strokeRect(14, 14, w - 28, h - 28); signText(g, "IOWA · 1930s", w / 2, h / 2 + 6, h * 0.42, "#ffe6a8", null); }, { frameMat: MAT.wood, glow: 0.6, parent: iowa });
-iowaSign.position.set(-1.5, 2.2, 3.4); iowaSign.rotation.y = 0.35;
-cyl(0.06, 0.06, 1.8, MAT.darkWood, -1.5, 0.9, 3.35, iowa, 6);
+iowaSign.position.set(1.9, 2.2, 3.6); iowaSign.rotation.y = -0.25;
+cyl(0.06, 0.06, 1.8, MAT.darkWood, 1.9, 0.9, 3.55, iowa, 6);
 const circusSign = makeBoard(3.0, 0.7, (g, w, h) => { g.fillStyle = "#c8302a"; g.fillRect(0, 0, w, h); signText(g, "★ CIRCUS TONIGHT ★", w / 2, h / 2 + 6, h * 0.48, "#fff2c8", "#5a1010"); }, { frameMat: MAT.gold, glow: 0.55, parent: iowa });
 circusSign.position.set(0, 3.0, 1.75);
 const walkers = [0x3a5a9a, 0x8a5a3a, 0x5a7a3a].map((c, i) => own(makeStick({ shirt: c, hat: i === 1 ? "bowler" : "hair", hatColor: 0x2a2018, dress: i === 2 ? c : undefined, faceBase: { blush: i === 2 } }), iowa));
@@ -328,10 +336,10 @@ const park = new THREE.Group(); park.position.copy(PP); scene.add(park);
   // rope fence behind
   for (let k = 0; k < 9; k++) cyl(0.04, 0.04, 0.9, MAT.wood, -4 + k, 0.45, -2.6, park, 6);
   const fr = cyl(0.015, 0.015, 8, MAT.rope, 0, 0.8, -2.6, park, 5); fr.rotation.z = PI / 2;
-  for (const x of [-2.6, 2.6]) cyl(0.07, 0.07, 3.4, MAT.darkWood, x, 1.7, -4.2, park, 8);
+  for (const x of [-1.45, 1.45]) cyl(0.07, 0.07, 3.0, MAT.darkWood, x, 1.5, -4.25, park, 8);
 }
-const parkBanner = makeBoard(5.4, 0.9, (g, w, h) => { g.fillStyle = "#2a6ab0"; g.fillRect(0, 0, w, h); signText(g, "NISSEN TRAMPOLINE", w / 2, h / 2 + 6, h * 0.5, "#fff2c8", "#14213d"); }, { frameMat: MAT.gold, glow: 0.45, parent: park });
-parkBanner.position.set(0, 3.1, -4.2);
+const parkBanner = makeBoard(3.0, 1.25, (g, w, h) => { g.fillStyle = "#2a6ab0"; g.fillRect(0, 0, w, h); signText(g, "NISSEN", w / 2, h * 0.3, h * 0.34, "#ffd23f", "#14213d"); signText(g, "TRAMPOLINE", w / 2, h * 0.7, h * 0.3, "#fff2c8", "#14213d"); }, { frameMat: MAT.gold, glow: 0.45, parent: park });
+parkBanner.position.set(0, 3.3, -4.2);
 const trP = makeTramp({ parent: park, w: 3.6, l: 2.0, gap: 0.3, h: 0.8, tube: 0.05, frameMat: M.std(0x3a5a8a, { roughness: 0.4, metalness: 0.4 }), matMat: MAT.webbing, links: [["spring", MAT.steel, 0.018]] });
 const gA = own(makeStick({ shirt: 0xf2f2ea, collar: true, tie: 0xc8302a, belt: 0x2a2a2a, hat: "hair", hatColor: 0x3a2410, shoes: 0x2a2a2a, faceBase: { browCol: "#3a2010", browW: 12 } }), park);
 { const pants = mesh(new THREE.CylinderGeometry(0.205, 0.205, 0.1, 20), M.std(0x2a3a5a)); pants.position.y = 0.16; }
@@ -384,9 +392,9 @@ const arena = new THREE.Group(); arena.position.copy(AP); scene.add(arena);
 }
 const arenaFill = new THREE.PointLight(0xe8f0ff, 24, 20, 1.2); arenaFill.position.set(0, 9, 5); arena.add(arenaFill);
 const banner2000 = makeBoard(4.2, 1.5, (g, w, h) => { g.fillStyle = "#14213d"; g.fillRect(0, 0, w, h); signText(g, "2000", w / 2, h / 2 + 10, h * 0.78, "#ffd23f", "#000"); }, { frameMat: MAT.gold, glow: 0.7, parent: arena });
-banner2000.position.set(0, 6.4, -9.5);
+banner2000.position.set(0, 5.9, -9.5);
 const olySign = makeBoard(4.4, 0.8, (g, w, h) => { g.fillStyle = "#ffd23f"; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 60); g.fill(); g.lineWidth = 12; g.strokeStyle = "#14213d"; g.stroke(); signText(g, "OLYMPIC SPORT!", w / 2, h / 2 + 6, h * 0.5, "#14213d", null); }, { frame: false, glow: 0.6, transparent: true, parent: arena });
-olySign.position.set(0, 8.0, -9.4);
+olySign.position.set(0, 7.85, -9.4);
 const trA = makeTramp({ parent: arena, w: 4.3, l: 2.2, gap: 0.35, h: 1.15, tube: 0.06, frameMat: M.std(0x8a8a90, { metalness: 0.6, roughness: 0.3 }), matMat: MAT.webbing, pads: M.std(0xc8302a, { roughness: 0.6 }), links: [["spring", MAT.steel, 0.02]] });
 const flipG = new THREE.Group(); arena.add(flipG);
 const gym = makeStick({ shirt: 0x2a4ae0, belt: 0xffd23f, hat: "hair", hatColor: 0x2a1a10, shoes: 0xf2f2f2, faceBase: { browCol: "#2a1a10" } }); scene.remove(gym.root); flipG.add(gym.root);
@@ -495,8 +503,8 @@ function setupB(t) { circusBase(t); acroAt(t, tRel1, tLand1); georgeSeat(t, { fa
 // ================================================================== C: outside the tent, Iowa, the 1930s
 const IW = (x, y, z) => IP.clone().add(V(x, y, z));
 const rigC = makeRig([
-  { t: C_C - 0.2, c: FR(IW(0, 3.6, -1), 15, 14, 16, 48) },
-  { t: C_D + 0.2, c: FR(IW(-0.6, 2.4, 1.5), 9.5, 18, 8, 48) },
+  { t: C_C - 0.2, c: FR(IW(0.4, 3.6, -1), 19, 10, 15, 48) },
+  { t: C_D + 0.2, c: FR(IW(0.5, 2.6, 1.5), 12.5, 6, 8, 48) },
 ]);
 function setupC(t) {
   const sp = popIn(t, t1930 - 0.05, 0.3); iowaSign.scale.setScalar(Math.max(0.01, sp));
@@ -582,14 +590,31 @@ const local = (o, set) => o.clone().sub(set.position);
 
 // I+J: builds the frame, stretches the canvas, jumps -> THUD
 const GBX = -1.75;
-const rigI = makeRig([
-  { t: C_I - 0.2, c: FR(GA(-0.9, 1.0, TR_Z), 6.4, 14, 14, 46) },
-  { t: tStretch, c: FR(GA(-0.8, 1.05, TR_Z), 5.8, 18, 15, 46) },
-  { t: tJumps, c: FR(GA(-0.1, 1.5, TR_Z), 5.0, 10, 9, 46) },
-  { t: tThud + 0.1, c: FR(GA(0, 1.45, TR_Z), 4.2, 8, 8, 46) },
-  { t: C_K + 0.2, c: FR(GA(0, 1.5, TR_Z), 3.8, 4, 7, 46) },
+// I1 builds the frame (push in), I2 stretches the canvas (close, push), I3 climbs + jumps, J the THUD (zoom cut)
+const C_I2 = tStretch - 0.12, C_I3 = tJumps - 0.4, C_J = tThud - 0.1;
+const rigI1 = makeRig([
+  { t: C_I - 0.1, c: FR(GA(-1.0, 1.0, TR_Z), 5.6, 38, 16, 46) },
+  { t: C_I2 + 0.1, c: FR(GA(-1.1, 1.05, TR_Z), 4.2, 30, 14, 44) },
 ]);
-function setupI(t) {
+const rigI2 = makeRig([
+  { t: C_I2 - 0.1, c: FR(GA(-1.5, 1.05, TR_Z + 0.1), 3.6, 66, 18, 44) },
+  { t: C_I3 + 0.1, c: FR(GA(-1.4, 1.1, TR_Z + 0.1), 2.9, 56, 16, 42) },
+]);
+const rigI3 = makeRig([
+  { t: C_I3 - 0.1, c: FR(GA(-0.5, 1.35, TR_Z), 5.6, -16, 10, 46) },
+  { t: C_J + 0.1, c: FR(GA(-0.1, 1.55, TR_Z), 4.6, -6, 9, 46) },
+]);
+const rigJ = makeRig([
+  { t: C_J - 0.1, c: FR(GA(-0.1, 1.7, TR_Z), 3.6, 14, 2, 44) },
+  { t: tStiff, c: FR(GA(-0.1, 1.85, TR_Z), 3.3, 10, 4, 44) },
+  { t: C_K + 0.2, c: FR(GA(-0.1, 1.95, TR_Z), 3.0, 4, 5, 44) },
+]);
+const garageI = (rig, t, fx) => { iScene(t); const c = rig(t); return { ...(fx ? fx(c) : c), mood: "garage", center: GA(0, 0, TR_Z), shadow: 7 }; };
+const setupI1 = (t) => garageI(rigI1, t, (c) => zoomIn(c, t, C_I, 0.18));
+const setupI2 = (t) => garageI(rigI2, t, (c) => whip(c, t, C_I2, 1, 0.3));
+const setupI3 = (t) => garageI(rigI3, t, (c) => whip(c, t, C_I3, -1, 0.3));
+const setupJ = (t) => garageI(rigJ, t, (c) => punch(zoomIn(c, t, C_J, 0.45, 0.2), t, tThud, 0.08, 0.1));
+function iScene(t) {
   garageBase(t);
   // the frame pops in, bar by bar
   trG.frame.forEach((f, i) => { const p = popIn(t, tBuilds - 0.05 + i * 0.07, 0.25); f.visible = p > 0.01; f.scale.setScalar(Math.max(0.01, p)); });
@@ -630,13 +655,13 @@ function setupI(t) {
     trG.sheet.userData.dip(dip > 0.002 ? [[x, 0.05, dip, 0.5]] : []);
     if (t > tThud - 0.05) burst(dust, t, tThud - 0.05, V(x, trG.top, TR_Z), { life: 0.7, spread: 0.9, rise: 0.15, size: 0.3, op: 0.5, flatZ: 0.6 });
   }
-  return { ...rigI(t), mood: "garage", center: GA(0, 0, TR_Z), shadow: 7 };
 }
 
 // K: rubber strips cut from old tires
 const rigK = makeRig([
-  { t: C_K - 0.2, c: FR(GA(0.6, 0.85, TR_Z + 0.9), 3.4, 200, 22, 46) },
-  { t: C_L + 0.2, c: FR(GA(0.5, 0.95, TR_Z + 0.9), 2.9, 210, 20, 46) },
+  { t: C_K - 0.2, c: FR(GA(0.7, 0.85, TR_Z + 0.9), 3.6, 196, 24, 46) },
+  { t: tTires, c: FR(GA(0.5, 0.9, TR_Z + 1.0), 2.8, 212, 20, 44) },
+  { t: C_L + 0.2, c: FR(GA(0.4, 0.9, TR_Z + 1.1), 2.4, 218, 18, 42) },
 ]);
 function setupK(t) {
   garageBase(t); cutTire.visible = true; looseTires[2].visible = false;
@@ -646,7 +671,7 @@ function setupK(t) {
   const work = Math.sin(t * 9);
   poseAt(georgeG, V(0.4, 0, TR_Z + 1.55), PI, { hipY: 0.52, lean: 0.12, nod: 0.05, kpoleL: [0, 0.3, 1], kpoleR: [0, 0.3, 1], lf: [-0.16, 0.04, 0.12], rf: [0.16, 0.04, 0.12], lh: [-0.2, 0.68 + 0.04 * work, 0.45], rh: [0.2, 0.68 - 0.04 * work, 0.45] });
   face(georgeG, t, 0.2, t > tTires ? { eyes: "smug", mouth: "smirk", brow: 0.3 } : { eyes: "squint", mouth: "teeth", brow: -0.2 });
-  return { ...rigK(t), mood: "garage", center: GA(0, 0, TR_Z), shadow: 7 };
+  return { ...whip(rigK(t), t, C_K, 1, 0.3), mood: "garage", center: GA(0, 0, TR_Z), shadow: 7 };
 }
 
 // L: BOING - higher than the garage door
@@ -664,7 +689,7 @@ function setupL(t) {
   poseAt(georgeG, V(0, trG.top + pre.y, TR_Z), 0, bouncePose(pre));
   face(georgeG, t, 0.2, pre.air ? { eyes: "big", mouth: "shout", brow: 0.9 } : { eyes: "squint", mouth: "grin", brow: 0.4 });
   trG.sheet.userData.dip(pre.dip > 0.002 ? [[0, 0, pre.dip, 0.7]] : []);
-  return { ...rigL(t), mood: "garage", center: GA(0, 0, 2), shadow: 9 };
+  return { ...punch(zoomIn(rigL(t), t, C_L, 0.35, 0.22), t, tBoing - 0.02, 0.1, 0.1), mood: "garage", center: GA(0, 0, 2), shadow: 9 };
 }
 
 // M: names it the trampoline (Spanish: trampolín = diving board)
@@ -715,10 +740,10 @@ function setupN(t) {
 const tDoorOpen = tRents + 0.05;
 const KOUT0 = tKang17 - 0.3;
 const rigO = makeRig([
-  { t: C_O - 0.2, c: FR(PW(2.2, 1.4, 0.4), 7.5, 30, 10, 48) },
-  { t: tCraziest, c: FR(PW(2.6, 1.3, 0.4), 5.8, 12, 7, 46) },
-  { t: tRents, c: FR(PW(2.9, 1.2, 0.4), 5.5, 10, 6, 46) },
-  { t: C_Q + 0.2, c: FR(PW(3.1, 1.2, 1.0), 5.2, 12, 6, 46) },
+  { t: C_O - 0.2, c: FR(PW(0.5, 1.6, 0.2), 8.8, 0, 10, 48) },
+  { t: tCraziest, c: FR(PW(2.7, 1.3, 0.4), 5.8, -20, 7, 46) },
+  { t: tRents, c: FR(PW(3.0, 1.2, 0.5), 5.5, -22, 6, 46) },
+  { t: C_Q + 0.2, c: FR(PW(3.1, 1.2, 1.0), 5.2, -24, 6, 46) },
 ]);
 function setupO(t) {
   parkBase(t);
@@ -740,7 +765,7 @@ function setupO(t) {
   else { kp.y = hy; roo.pose(out > 0 ? 0 : 0.2, out > 0 ? Math.sin(PI * out) : 0, t > tDoorOpen ? "wide" : "smug"); }
   roo.root.position.copy(kp); roo.root.rotation.set(0, -0.15, 0);
   if (t > KOUT0) burst(parkSpark, t, KOUT0, PW(3.3, 1.2, 1.2), { life: 0.9, spread: 1.0, rise: 0.5, size: 0.12, op: 0.9, stagger: 0.4 });
-  return { ...rigO(t), mood: "park", center: PW(2, 0, 0), shadow: 9 };
+  return { ...punch(punch(rigO(t), t, tDoorOpen, 0.12, 0.1), t, tKang17 - 0.05, 0.2, 0.12), mood: "park", center: PW(2, 0, 0), shadow: 9 };
 }
 
 // Q: side by side
@@ -748,7 +773,7 @@ const rigQ = makeRig([
   { t: C_Q - 0.2, c: FR(PW(0, 2.6, 0), 8.8, -22, 6, 48) },
   { t: C_R + 0.2, c: FR(PW(0, 2.6, 0), 8.0, -14, 5, 48) },
 ]);
-function setupQ(t) { duoScene(t, tSide - 0.12 - 0.8, 0.8, 1.15); return { ...rigQ(t), mood: "park", center: PW(0, 0, 0), shadow: 9 }; }
+function setupQ(t) { duoScene(t, tSide - 0.12 - 0.8, 0.8, 1.15); return { ...punch(zoomIn(rigQ(t), t, C_Q, 0.2, 0.2), t, wt("side", 18, "start", 1) - 0.1, 0.14, 0.1), mood: "park", center: PW(0, 0, 0), shadow: 9 }; }
 
 // R: "Is that man jumping with a KANGAROO?!"
 const LADY = V(-3.4, 0, 1.4), LADY_RY = 1.2;
@@ -761,7 +786,7 @@ function setupR(t) {
   const tk = talking(t, tIs, LE(19));
   poseAt(lady, LADY, LADY_RY, { rh: [0.32, 1.45, 0.45], lh: [-0.2, 1.62, 0.25], nod: -0.1, tilt: 0.1 });
   face(lady, t, 0.5, { eyes: t > tKang19 - 0.1 ? "big" : "wide", mouth: t > tKang19 - 0.1 ? "shout" : (tk || "o"), brow: 1 });
-  return { ...rigR(t), mood: "park", center: PW(-1, 0, 0), shadow: 9 };
+  return { ...punch(zoomIn(rigR(t), t, C_R, 0.25, 0.2), t, tKang19 - 0.08, 0.22, 0.1), mood: "park", center: PW(-1, 0, 0), shadow: 9 };
 }
 
 // S1: flashbulbs + the newspaper
@@ -785,7 +810,7 @@ function setupS(t) {
   flashLight.intensity = 40 * fl; flashLight.position.set(0, 2.5, 3);
   const pp = popIn(t, tEvery + 0.15, 0.35);
   paper.visible = pp > 0.01; paper.scale.setScalar(Math.max(0.01, pp) * 0.85); paper.position.set(-0.15, 1.9, 3.0); paper.rotation.set(-0.05, 0.12, (1 - Math.min(1, pp)) * 6 + 0.04);
-  return { ...rigS(t), mood: "park", center: PW(0, 0, 1), shadow: 9, flashFx: fl };
+  return { ...punch(punch(rigS(t), t, tPhotos, 0.08, 0.08), t, tEvery + 0.15, 0.1, 0.1), mood: "park", center: PW(0, 0, 1), shadow: 9, flashFx: fl };
 }
 
 // S2: orders pour in
@@ -834,8 +859,8 @@ function setupT(t) {
 
 // ================================================================== U: the bounce was the best part all along (park, golden)
 const rigU = makeRig([
-  { t: C_U - 0.2, c: FR(PW(0, 2.65, 0), 8.0, -40, 8, 48) },
-  { t: C_V + 0.2, c: FR(PW(0, 2.65, 0), 7.4, -20, 6, 48) },
+  { t: C_U - 0.2, c: FR(PW(0, 2.65, 0), 8.0, -14, 8, 48) },
+  { t: C_V + 0.2, c: FR(PW(0, 2.65, 0), 7.4, -4, 6, 48) },
 ]);
 function setupU(t) { duoScene(t, tBest22 - 0.15 - 1.0, 1.0, 1.35); return { ...rigU(t), mood: "parkGold", center: PW(0, 0, 0), shadow: 9 }; }
 
@@ -862,7 +887,10 @@ installFrames({
     { t0: C_E, t1: C_G, show: [circus], setup: DBG(setupE), push: 0.02 },
     { t0: C_G, t1: C_H, show: [circus], setup: DBG(setupG), push: 0.04 },
     { t0: C_H, t1: C_I, show: [garage], setup: DBG(setupH), push: 0.03 },
-    { t0: C_I, t1: C_K, show: [garage], setup: DBG(setupI), push: 0.02 },
+    { t0: C_I, t1: C_I2, show: [garage], setup: DBG(setupI1), push: 0.03 },
+    { t0: C_I2, t1: C_I3, show: [garage], setup: DBG(setupI2), push: 0.03 },
+    { t0: C_I3, t1: C_J, show: [garage], setup: DBG(setupI3), push: 0.02 },
+    { t0: C_J, t1: C_K, show: [garage], setup: DBG(setupJ), push: 0.02 },
     { t0: C_K, t1: C_L, show: [garage], setup: DBG(setupK), push: 0.03 },
     { t0: C_L, t1: C_M, show: [garage], setup: DBG(setupL), push: 0.02 },
     { t0: C_M, t1: C_N, show: [garage], setup: DBG(setupM), push: 0.03 },

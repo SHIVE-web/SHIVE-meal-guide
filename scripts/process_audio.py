@@ -114,6 +114,8 @@ def mix_voice_music_sfx(voice_wav, plan, out_mp3, sample_rate=44100):
     echo_at = plan.get("tail_echo_at")
     total_dur = voice_dur + tail
     vchain = f"volume={float(plan.get('voice_gain', 1.0)):.3f}"
+    if plan.get("voice_eq"):  # optional brightness / tone filters on the voice only
+        vchain += "," + plan["voice_eq"]
     for a, b in plan.get("voice_fixes") or []:
         # ease the read down across the window (soft low-pass over any pop), then ease back in at the word
         dip = f"1-0.55*clip((t-{a:.3f})/0.06,0,1)*clip(({b:.3f}-t)/0.04,0,1)"
@@ -206,7 +208,8 @@ def main():
 
         if args.trim_silence or plan.get("trim_silence", False):
             trimmed_wav = os.path.join(tmpdir, "trimmed.wav")
-            trim_silence_wav(base_wav, trimmed_wav)
+            trim_silence_wav(base_wav, trimmed_wav, min_silence_dur=float(plan.get("trim_keep", 0.25)),
+                             silence_thresh_db=float(plan.get("trim_db", -42)))
             work_wav = trimmed_wav
         else:
             work_wav = base_wav

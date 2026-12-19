@@ -123,6 +123,34 @@ def build_segments(spans, total):
     return segs
 
 
+def apply_word_fx(segs, words, fx_list):
+    """split line segments around single words and give the word its own pitch/speed accent.
+    fx: [line, word, pitch_add, speed_mult, (pre_s, post_s)] - pitch adds to the line's pitch."""
+    for fx in fx_list:
+        line, word, padd, smul = fx[:4]
+        pre, post = (fx[4], fx[5]) if len(fx) > 5 else (0.03, 0.06)
+        key, _, nth = word.partition("#")
+        hits = [w for w in words if w["line"] == line and w["key"] == key]
+        w = hits[int(nth or 1) - 1]
+        a, b = w["start"] - pre, w["end"] + post
+        out = []
+        for sg in segs:
+            if sg["line"] != line or b <= sg["start"] or a >= sg["end"]:
+                out.append(sg)
+                continue
+            lo, hi = max(a, sg["start"]), min(b, sg["end"])
+            if lo - sg["start"] > 0.03:
+                out.append(dict(sg, end=round(lo, 4)))
+            out.append(dict(sg, start=round(lo, 4), end=round(hi, 4), pitch_pct=sg["pitch_pct"] + padd,
+                            speed=round(sg["speed"] * smul, 4), beat=sg["beat"] + "+" + key))
+            if sg["end"] - hi > 0.03:
+                out.append(dict(sg, start=round(hi, 4)))
+            else:
+                out[-1]["end"] = sg["end"]
+        segs = out
+    return segs
+
+
 def find_word(words, line, word):
     ws = [w for w in words if w["line"] == line]
     if word is None:
@@ -168,16 +196,21 @@ def main():
         base = os.path.join(tmp, "base.wav")
         trimmed = os.path.join(tmp, "trimmed.wav")
         pa.decode_to_wav(voice, base)
-        pa.trim_silence_wav(base, trimmed)
+        trim_keep, trim_db = float(PROJECT.get("trim_keep", 0.25)), float(PROJECT.get("trim_db", -42))
+        pa.trim_silence_wav(base, trimmed, min_silence_dur=trim_keep, silence_thresh_db=trim_db)
         total = pa.get_wav_duration(trimmed)
         words, ratio = align(script_words, transcribe(trimmed), total)
         print(f"pass 1 alignment match ratio {ratio:.2f}, trimmed voice {total:.2f}s")
         spans = line_spans(words, len(lines))
         plan = {
             "trim_silence": True,
-            "crossfade_ms": 20,
-            "segments": build_segments(spans, total),
+            "trim_keep": trim_keep,
+            "trim_db": trim_db,
+            "crossfade_ms": PROJECT.get("crossfade_ms", 20),
+            "segments": apply_word_fx(build_segments(spans, total), words, PROJECT.get("word_fx", [])),
         }
+        if PROJECT.get("voice_eq"):
+            plan["voice_eq"] = PROJECT["voice_eq"]
         voice_plan = os.path.join(tmp, "voice_plan.json")
         json.dump(plan, open(voice_plan, "w"), indent=2)
         voice_only = os.path.join(tmp, "voice_processed.mp3")
@@ -237,6 +270,7 @@ def main():
         "voice_duration": vdur,
         "tail": tail,
         "voice": voice,
+        "caption_y": PROJECT.get("caption_y"),
         "lines": [dict(sp, text=lines[sp["line"] - 1]) for sp in spans],
         "words": [{k: w[k] for k in ("line", "text", "key", "start", "end", "accent")} for w in words],
         "cues": cues,

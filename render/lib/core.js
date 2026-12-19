@@ -425,7 +425,7 @@ export function shakeAt(t) {
 // 1-3 words at a time, as spoken (case + punctuation kept), bold rounded white with a thick black
 // outline, centred at ~64% height; accent colour only on key words.
 // landscape (long-form): a lower-third line at ~84% height so captions never sit on faces
-const CAP_Y = Math.round(H * (LANDSCAPE ? 0.845 : 0.64));
+const CAP_Y = Math.round(H * (TL.caption_y || (LANDSCAPE ? 0.845 : 0.64)));
 const CAP_SIZE = LANDSCAPE ? 84 : 112, CAP_MAXW = LANDSCAPE ? 0.62 : 0.84, CAP_MIN = LANDSCAPE ? 52 : 64;
 const chunks = [];
 {
