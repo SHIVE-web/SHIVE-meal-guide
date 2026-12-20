@@ -1345,6 +1345,66 @@ def flap():
     return fade_edges(out, 0.002, 0.05)
 
 
+# ------------------------------------------------------------------ smiley Short
+def organ(freq, dur, amp=1.0):
+    """Warm 60s combo-organ note with a little vibrato."""
+    t = t_axis(dur)
+    v = 1 + 0.003 * np.sin(2 * np.pi * 6 * t)
+    x = sum(a * np.sin(2 * np.pi * freq * k * t * v) for k, a in ((1, 1.0), (2, 0.5), (3, 0.3), (4, 0.18), (6, 0.08)))
+    return x * np.clip(t / 0.01, 0, 1) * np.clip((dur - t) / 0.03, 0, 1) * amp
+
+
+def pluck_bass(freq, dur, amp=1.0):
+    t = t_axis(dur)
+    x = np.sin(2 * np.pi * freq * t) + 0.35 * np.sin(2 * np.pi * freq * 2 * t)
+    return x * np.exp(-t * 4) * np.clip(t / 0.004, 0, 1) * np.clip((dur - t) / 0.03, 0, 1) * amp
+
+
+def sunny_bed():
+    """Sunny 60s pop bed: organ off-beat chords, bouncy bass, light snare + shaker, I-vi-IV-V in C, 118 bpm."""
+    bpm = 118; beat = 60 / bpm; bars = 44
+    dur = bars * 4 * beat
+    out = np.zeros(int(dur * SR) + SR)
+    F = lambda m: 440.0 * 2 ** ((m - 69) / 12)
+    prog = [(36, [60, 64, 67]), (45, [60, 64, 69]), (41, [60, 65, 69]), (43, [59, 62, 67])]
+    mel = [76, 79, 81, 79, 76, 74, 72, 74, 76, 76, 74, 72, 74, 76, 79, 76]
+    for b in range(bars):
+        root, ch = prog[(b // 2) % 4]
+        bs = b * 4 * beat
+        for q, off in enumerate([0, 7, 12, 7]):
+            x = pluck_bass(F(root + off), beat * 0.8, 0.5); j = int((bs + q * beat) * SR); out[j:j + len(x)] += x[: len(out) - j]
+        for q in range(4):
+            for m in ch:
+                x = organ(F(m), beat * 0.35, 0.05); j = int((bs + (q + 0.5) * beat) * SR); out[j:j + len(x)] += x[: len(out) - j]
+        for q in (1, 3):
+            n = int(0.12 * SR); x = bp(noisen(n), 1500, 7000) * env_ad(n, 0.001, 0.08, 6) * 0.22; j = int((bs + q * beat) * SR); out[j:j + n] += x[: len(out) - j]
+        for e in range(8):
+            n = int(0.05 * SR); x = hp(noisen(n), 6000) * env_ad(n, 0.002, 0.04, 5) * (0.06 if e % 2 else 0.035); j = int((bs + e * beat / 2) * SR); out[j:j + n] += x[: len(out) - j]
+        if b % 8 >= 2 and b % 8 < 7:
+            for q in range(4):
+                m = mel[(b * 4 + q) % len(mel)]
+                x = organ(F(m), beat * 0.85, 0.07); j = int((bs + q * beat) * SR); out[j:j + len(x)] += x[: len(out) - j]
+    out = out[: int(dur * SR)]
+    return fade_edges(out, 0.02, 0.02)
+
+
+def kaching():
+    """Cash register: drawer clunk + bright bell."""
+    d = 1.0; t = t_axis(d)
+    clunk = lp(noise(d), 500) * np.exp(-t * 30) * 0.8
+    bell = sum(a * np.sin(2 * np.pi * f * t) for f, a in ((2093, 0.6), (2637, 0.4), (4186, 0.2))) * np.exp(-(t - 0.08).clip(0) * 5) * (t > 0.08)
+    return fade_edges(clunk + bell * 0.7, 0.002, 0.1)
+
+
+def marker():
+    """Felt-pen squeak on paper: short rising squeaks."""
+    d = 0.8; t = t_axis(d)
+    f = 1800 + 900 * np.sin(2 * np.pi * 2.5 * t)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.25 + bp(noise(d), 2000, 6000) * 0.3
+    gate = (np.sin(2 * np.pi * 3.7 * t) > -0.2).astype(float)
+    return fade_edges(lp(gate, 60) * x, 0.01, 0.08)
+
+
 def main():
     sfx = {
         "thwump": thwump(), "flame_whoosh": flame_whoosh(), "fire_crackle": fire_crackle(),
@@ -1389,6 +1449,10 @@ def main():
                     "drawer": drawer(), "scratch": scratch(), "flap": flap()}.items():
         save(os.path.join(ROOT, "sfx", name + ".wav"), x)
     save(os.path.join(ROOT, "music", "baroque.wav"), baroque_bed(), peak=0.8)
+    # smiley Short
+    for name, x in {"kaching": kaching(), "marker": marker()}.items():
+        save(os.path.join(ROOT, "sfx", name + ".wav"), x)
+    save(os.path.join(ROOT, "music", "sunny.wav"), sunny_bed(), peak=0.8)
     print("assets written to", os.path.abspath(ROOT))
 
 
