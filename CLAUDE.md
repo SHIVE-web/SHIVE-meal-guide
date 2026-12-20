@@ -53,3 +53,31 @@ Apply these rules automatically to every Short and Long-form video unless the us
   - `ffmpeg -i outputs/<name>_short.mp4 -af ebur128=peak=true -f null -` gives loudness and peak;
   - `ffmpeg -v error -i <file> -f null -` checks the file decodes;
   - grab frames at the hook, the time jumps, the quotes and the last 2 s.
+
+---
+
+## 5. Hook & Narration Style (reference: "Why Sailors Carried Storm Oil" Short)
+Write every script and build every voice track in this style unless the user overrides it.
+
+**Hook (first 3–5 s)**
+- Open mid-scene on a cut-off, urgent quote from a tense later moment (e.g. "Captain, we're about to—"). Then cut straight to the absurd action, stated flatly: "He poured cooking oil into the sea."
+- The third line states the stakes right away: "...a pirate ship so close behind, he could hear them laughing."
+- No dates, names of inventions, or "why X exists" exposition up front. Weave facts into the action later.
+
+**Storytelling**
+- Close third person, told around ONE character who does something strange. Keep the reason a mystery until the payoff.
+- Give the protagonist short, cryptic lines as reported speech: "steer into the storm", "trust the oil". Everyone around them panics; they stay calm.
+- Others react with disbelief as a quote ending in `?`/`!`: "We're about to get boarded, and you're making soup?"
+- The narrator voices the antagonist's or doubter's smug thought: "Why waste a cannonball when the storm will do it for free?" This is the false-comfort beat.
+- Escalate with connectors: "But then," "So," "Deeper in," "And all he gets back is," "But he's still…". Each line raises the danger one notch.
+- Mostly present tense. 6–12 words per line, one picture per line.
+- Payoff: the strange act turns out to be the reason they survive. Then give a one-line mechanism, an ironic twist, and a loop back to the opening quote.
+
+**Delivery & pacing**
+- Fast and punchy: ~200–230 wpm (about 145–165 words in 40–45 s). Gaps between sentences 0.2–0.4 s (`trim_keep` ≈ 0.25).
+- Opening cut-off quote: `[QUOTE]` shock, +3.5–4 st (`pitch_pct` ≈ 30), slightly fast. The absurd action line drops to BASE, deadpan. The protagonist's cryptic lines are calm `[QUOTE]`, −1.5–2 st.
+- The narrator's antagonist taunt is smug, +2–3 st with a slight drawl.
+
+**Visual pacing for the hook**
+- Micro-cuts every 0.3–0.6 s for the first 4–6 s: the quote close-up, the action close-up (pouring), the threat wide (enemy ship), then the reaction two-shot. After that, one shot per line with push-ins.
+- Close-ups of the protagonist's deadpan face during their cryptic lines. Wide shots for escalating danger.
