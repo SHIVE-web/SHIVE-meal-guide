@@ -169,9 +169,9 @@ const dFace = mesh(new THREE.CircleGeometry(1.25, 48), MAT.yellow); diag.add(dFa
 const dRing = mesh(new THREE.TorusGeometry(1.25, 0.06, 10, 64), MAT.dark); diag.add(dRing);
 const dEyes = [-1, 1].map((s) => { const e = mesh(new THREE.SphereGeometry(0.13, 16, 12), MAT.dark); e.scale.set(0.7, 1.3, 0.4); e.position.set(s * 0.42, 0.35, 0.05); diag.add(e); return e; });
 const dGrin = mesh(new THREE.TorusGeometry(0.75, 0.07, 10, 40, PI * 0.64), MAT.dark); dGrin.rotation.z = PI + PI * 0.18; dGrin.position.set(0, 0.02, 0.05); diag.add(dGrin);
-const lblShapes = label("SIMPLE SHAPES", 1.9, stage, "#ffffff", "#14213d", 0.44);
-const lblYellow = label("BRIGHT YELLOW", 1.9, stage, "#ffd21f", "#14213d", 0.44);
-const lblJoy = label("INSTANT JOY", 1.7, stage, "#ff8ab0", "#14213d", 0.46);
+const lblShapes = label("NO TRADEMARK", 1.9, stage, "#ffffff", "#14213d", 0.44);
+const lblYellow = label("= FREE TO COPY", 2.1, stage, "#ffd21f", "#14213d", 0.44);
+const lblJoy = label("FOREVER!", 1.5, stage, "#ff8ab0", "#14213d", 0.46);
 const sparkS = makePuffs(20, TEX.glowWhite, 0xfff0b0, THREE.AdditiveBlending); adopt(sparkS, stage);
 // the phone (S)
 const kid = own(makeStick({ shirt: 0x2ab0a0, hat: "cap", hatColor: 0xff6a3a, shoes: 0xf2f2f2, faceBase: { blush: true } }), stage);
@@ -348,28 +348,29 @@ const stamper = new THREE.Group(); paris.add(stamper);
 const sparkP = makePuffs(14, TEX.glowWhite, 0xfff0b0, THREE.AdditiveBlending); adopt(sparkP, paris);
 
 // ================================================================== story times
-const tMillion1 = wt("million", 1), tAnd1 = wt("and", 1), tFF1 = wt("fortyfive", 1);
-const t1963 = wt("1963", 2);
-const tMerged = wt("merged", 3), tMiserable = wt("miserable", 3);
-const tCalls = wt("calls", 4), tHarvey4 = wt("harvey", 4);
-const tSmile5 = wt("smile", 5);
-const tGrabs = wt("grabs", 6), tPaper = wt("paper", 6), tPen = wt("pen", 6);
-const tCircle = wt("circle", 7), tDots = wt("dots", 7), tGrin = wt("grin", 7);
-const tTen = wt("ten", 8), tDone = wt("done", 8), tPaid = wt("paid", 8);
-const tPrints = wt("prints", 9), tButtons9 = wt("buttons", 9), tSmiles9 = wt("smiles", 9);
-const tHappy10 = wt("happy", 10), tEasy = wt("easy", 10);
-const tNever = wt("never", 11), tNot11 = wt("not", 11), tOnce = wt("once", 11);
-const t1970 = wt("1970", 12), tBrothers = wt("brothers", 12), tHave = wt("have", 12);
-const tExplode = wt("explode", 13), tMillion13 = wt("million", 13);
-const tTrade14 = wt("trademarks", 14), tEurope = wt("europe", 14);
-const tMillions15 = wt("millions", 15), tYear15 = wt("year", 15);
-const tFF16 = wt("fortyfive", 16);
-const tSimple = wt("simple", 17), tShapes = wt("shapes", 17), tYellow = wt("yellow", 17), tJoy = wt("joy", 17);
-const tShrugged = wt("shrugged", 18), tSteak = wt("steak", 18);
-const tSend = wt("send", 19), tEmoji = wt("emoji", 19);
-const tFF20 = wt("fortyfive", 20), tDoodle = wt("doodle", 20);
+const tSelling1 = wt("selling", 1), tFifty1 = wt("fifty", 1), tMillion1 = wt("million", 1), tOf1 = wt("of", 1);
+const tFF2 = wt("fortyfive", 2);
+const tRich3 = wt("rich", 3), tCopy3 = wt("copy", 3);
+const t1963 = wt("1963", 4);
+const tMerged = wt("merged", 5), tNobody = wt("nobody", 5);
+const tCalls = wt("calls", 6), tHarvey6 = wt("harvey", 6);
+const tSmile7 = wt("smile", 7);
+const tGrabs = wt("grabs", 8), tPaper = wt("paper", 8), tPen = wt("pen", 8);
+const tCircle = wt("circle", 9), tDots = wt("dots", 9), tGrin = wt("grin", 9), tTen = wt("ten", 9), tDone = wt("done", 9);
+const tPaid = wt("fortyfive", 10), tNo10 = wt("no", 10), tNot10 = wt("not", 10), tOnce = wt("once", 10);
+const tButtons11 = wt("buttons", 11), tSpreading = wt("spreading", 11);
+const tBrothers = wt("brothers", 12), tHave = wt("have", 12);
+const tFree = wt("free", 13);
+const tMillion14 = wt("million", 14), tHarveys14 = wt("harvey's", 14), tZero = wt("zero", 14);
+const tTrade15 = wt("trademarks", 15), tEarns = wt("earns", 15), tMillions15 = wt("millions", 15), tYearly = wt("yearly", 15);
+const tSue = wt("sue", 16);
+const tShrugs = wt("shrugs", 17), tSteak = wt("steak", 17);
+const tTM18 = wt("trademark", 18), tAnyone = wt("anyone", 18), tCopy18 = wt("copy", 18), tForever = wt("forever", 18);
+const tTheyre19 = wt("they're", 19), tFifty19 = wt("fifty", 19), tMillion19 = wt("million", 19);
+const tSmiles20 = wt("smiles", 20), tGood = wt("good", 20);
 const CUT = (n) => LS(n) - 0.1;
-const C_A2 = tAnd1 - 0.1;
+const tExplode = LS(14) + 0.15;
+const C_A = tFifty1 - 0.1, C_A2 = tOf1 - 0.05, C_K = tNo10 - 0.1, C_H = tTen - 0.1, C_P = tHarveys14 - 0.1, C_O2 = tEarns - 0.1, C_19 = tFifty19 - 0.1;
 
 const SW = (x, y, z) => SP.clone().add(V(x, y, z));
 const OW = (x, y, z) => V(x, y, z);
@@ -402,45 +403,72 @@ function parisBase() { french.root.visible = false; redrawBoard(poster, ""); hid
 
 // ================================================================== A: fifty million buttons (stage)
 const rigA = makeRig([
-  { t: -0.1, c: FR(SW(0, 1.2, -1.0), 7.4, 0, 18, 48) },
+  { t: C_A - 0.1, c: FR(SW(0, 1.2, -1.0), 7.4, 0, 18, 48) },
   { t: C_A2 + 0.1, c: FR(SW(0, 1.1, -1.0), 5.6, 8, 14, 48) },
 ]);
-function setupA(t) {
-  stageBase(); pileRain(t);
-  showPop(lblFifty, t, tMillion1 - 0.05); lblFifty.position.set(0, 3.0, -0.6);
-  burst(sparkS, t, tMillion1 - 0.05, SW(0, 2.9, -0.6), { life: 0.9, spread: 1.2, rise: 0.4, size: 0.12, op: 1, stagger: 0.4 });
-  return { ...punch(rigA(t), t, tMillion1 - 0.05, 0.1, 0.1), mood: "stage", center: SW(0, 0, -1), shadow: 7 };
+function pileShot(t, t0, tm, rig) {
+  stageBase(); pileRain(t - t0 + 0.6);
+  showPop(lblFifty, t, tm - 0.05); lblFifty.position.set(0, 3.0, -0.6);
+  burst(sparkS, t, tm - 0.05, SW(0, 2.9, -0.6), { life: 0.9, spread: 1.2, rise: 0.4, size: 0.12, op: 1, stagger: 0.4 });
+  return { ...punch(zoomIn(rig(t), t, t0, 0.18, 0.2), t, tm - 0.05, 0.1, 0.1), mood: "stage", center: SW(0, 0, -1), shadow: 7 };
 }
+const setupA = (t) => pileShot(t, C_A, tMillion1, rigA);
+const rig19 = makeRig([
+  { t: C_19 - 0.1, c: FR(SW(0, 1.2, -1.0), 7.8, 0, 18, 48) },
+  { t: CUT(20) + 0.1, c: FR(SW(0, 1.1, -1.0), 5.4, -8, 14, 48) },
+]);
+const setup19 = (t) => pileShot(t, C_19, tMillion19, rig19);
+// ================================================================== shout: "Harvey, they're selling / making millions..." (office, the boss on the phone)
+function shoutShot(t, ta, tb, rig, mood = "office") {
+  officeBase(); bossPhone(t, [ta, tb], 0, -10, true);
+  return { ...punch(rig(t), t, ta + 0.05, 0.12, 0.1), mood, center: OW(2.6, 0, 1.4), shadow: 5 };
+}
+const rigS1 = makeRig([
+  { t: -0.1, c: FR(OW(2.62, 1.9, 1.75), 2.6, -6, 4, 44) },
+  { t: C_A + 0.1, c: FR(OW(2.62, 1.92, 1.75), 2.1, -2, 4, 42) },
+]);
+const setupS1 = (t) => shoutShot(t, LS(1), tFifty1, rigS1);
+const rigS16 = makeRig([
+  { t: CUT(16) - 0.1, c: FR(OW(2.62, 1.85, 1.75), 3.2, 8, 4, 44) },
+  { t: CUT(17) + 0.1, c: FR(OW(2.62, 1.9, 1.75), 2.3, 4, 4, 42) },
+]);
+const setupS16 = (t) => { const c = shoutShot(t, LS(16), LE(16), rigS16); return punch(c, t, tSue - 0.05, 0.12, 0.1); };
+const rigS19 = makeRig([
+  { t: CUT(19) - 0.1, c: FR(OW(2.62, 1.85, 1.75), 3.0, -10, 4, 44) },
+  { t: C_19 + 0.1, c: FR(OW(2.62, 1.9, 1.75), 2.4, -6, 4, 42) },
+]);
+const setupS19 = (t) => shoutShot(t, tTheyre19, LE(19), rigS19);
 // ================================================================== A2: ...and its artist got $45 (stage)
 function harveyBill(t, ch, b, set, pos, ry, droop = 0) {
   poseAt(ch, pos, ry, { rh: [0.18, 1.32 - droop * 0.3, 0.32], lh: [-0.3, 0.98, 0.05], nod: droop * 0.2 });
   atHand(b, ch, "r", set, V(0, 0.12, 0.04)); b.rotation.set(0, ry, -0.1 - droop * 0.5);
 }
 const rigA2 = makeRig([
-  { t: C_A2 - 0.1, c: FR(SW(0, 1.55, 1.4), 3.8, -6, 4, 46) },
-  { t: CUT(2) + 0.1, c: FR(SW(0, 1.6, 1.4), 3.1, -2, 4, 44) },
+  { t: C_A2 - 0.1, c: FR(SW(0, 1.6, 1.4), 2.6, -4, 4, 44) },
+  { t: CUT(2) + 0.2, c: FR(SW(0, 1.55, 1.4), 3.6, -6, 4, 46) },
+  { t: CUT(3) + 0.1, c: FR(SW(0, 1.6, 1.4), 3.0, -2, 4, 44) },
 ]);
 function setupA2(t) {
   stageBase(); pileStill();
   harveyBill(t, harveyS, billS, stage, SW(0.05, 0, 1.4), 0);
-  face(harveyS, t, 0.3, t > tFF1 ? { eyes: "dot", mouth: "flat", brow: -0.1, look: { x: 0.2, y: 0.3 } } : { eyes: "dot", mouth: "smile", brow: 0.2 });
-  return { ...punch(zoomIn(rigA2(t), t, C_A2, 0.15), t, tFF1 - 0.04, 0.14, 0.1), mood: "stage", center: SW(0, 0, 0), shadow: 6 };
+  face(harveyS, t, 0.3, t > tFF2 ? { eyes: "dot", mouth: "flat", brow: -0.1, look: { x: 0.2, y: 0.3 } } : { eyes: "dot", mouth: "smile", brow: 0.2 });
+  return { ...punch(zoomIn(rigA2(t), t, C_A2, 0.15), t, tFF2 - 0.04, 0.14, 0.1), mood: "stage", center: SW(0, 0, 0), shadow: 6 };
 }
 // ================================================================== B: 1963, a Massachusetts insurance office (street)
 const rigB = makeRig([
-  { t: CUT(2) - 0.1, c: FR(RW(0, 4.6, -2.5), 15, 0, 6, 48) },
-  { t: CUT(3) + 0.1, c: FR(RW(0, 4.3, -2.5), 12, 4, 6, 48) },
+  { t: CUT(4) - 0.1, c: FR(RW(0, 4.6, -2.5), 15, 0, 6, 48) },
+  { t: CUT(5) + 0.1, c: FR(RW(0, 4.3, -2.5), 12, 4, 6, 48) },
 ]);
 function setupB(t) {
   streetBase(false); showPop(placeSign, t, t1963 - 0.05);
-  const s = (t - CUT(2)) * 0.95; poseAt(harveyW, RW(-4 + s, 0, 0.6), PI / 2, walkPose(s / 0.85 * PI)); face(harveyW, t, 0.4, { mouth: "smile" });
+  const s = (t - CUT(4)) * 0.95; poseAt(harveyW, RW(-4 + s, 0, 0.6), PI / 2, walkPose(s / 0.85 * PI)); face(harveyW, t, 0.4, { mouth: "smile" });
   return { ...rigB(t), mood: "street", center: RW(0, 0, -2), shadow: 12 };
 }
 // ================================================================== C: merged, workers miserable (office, gloom)
 const rigC = makeRig([
-  { t: CUT(3) - 0.1, c: FR(OW(-1.2, 1.7, -0.6), 7.6, 0, 6, 48) },
-  { t: tMiserable, c: FR(OW(-1.2, 1.55, -0.5), 6.4, 4, 6, 46) },
-  { t: CUT(4) + 0.1, c: FR(OW(-1.2, 1.5, -0.5), 6.0, 4, 6, 46) },
+  { t: CUT(5) - 0.1, c: FR(OW(-1.2, 1.7, -0.6), 7.6, 0, 6, 48) },
+  { t: tNobody, c: FR(OW(-1.2, 1.55, -0.5), 6.4, 4, 6, 46) },
+  { t: CUT(6) + 0.1, c: FR(OW(-1.2, 1.5, -0.5), 6.0, 4, 6, 46) },
 ]);
 function workersAt(t, mood) {
   const pos = [OW(-2.6, 0, -0.45), OW(-1.2, 0, -0.15), OW(0.25, 0, -0.45)];
@@ -458,38 +486,39 @@ function setupC(t) {
 }
 // ================================================================== D: the boss calls Harvey Ball (office)
 const rigD = makeRig([
-  { t: CUT(4) - 0.1, c: FR(OW(2.6, 1.6, 1.6), 4.8, -12, 6, 46) },
-  { t: CUT(5) + 0.1, c: FR(OW(2.6, 1.7, 1.6), 4.0, -8, 6, 44) },
+  { t: CUT(6) - 0.1, c: FR(OW(2.6, 1.6, 1.6), 4.8, -12, 6, 46) },
+  { t: CUT(7) + 0.1, c: FR(OW(2.6, 1.7, 1.6), 4.0, -8, 6, 44) },
 ]);
-function bossPhone(t, talk, plead = 0) {
+function bossPhone(t, talk, plead = 0, tl = tCalls, shock = false) {
   boss.root.visible = true;
-  const lift = sstep(tCalls - 0.25, tCalls + 0.1, t);
+  const lift = sstep(tl - 0.25, tl + 0.1, t);
   poseAt(boss, OW(2.6, 0, 1.75), 0.2, { rh: [0.24, lerp(0.98, 1.86, lift), lerp(0.25, 0.1, lift)], lh: plead ? [-0.35, 1.25 + 0.05 * Math.sin(t * 8), 0.35] : [-0.3, 0.98, 0.15], tilt: 0.12 * lift });
   const hw = boss.handWorld("r").sub(office.position).sub(bossDesk.position);
   if (lift > 0.05) { handset.position.copy(hw).add(V(0, 0.02, 0)); handset.rotation.set(0, 0.2, PI / 2 - 0.2); }
   const tk = talk ? talking(t, talk[0], talk[1]) : null;
+  if (shock) { face(boss, t, 0.5, { eyes: "wide", mouth: tk ? (tk === "talkA" ? "shout" : "o") : "o", brow: 0.9, sweat: true }); boss.root.position.y += 0.03 * Math.sin(t * 40); return; }
   face(boss, t, 0.5, { eyes: plead ? "big" : "dot", mouth: tk || (plead ? "smile" : "flat"), brow: plead ? 0.8 : -0.1, worry: !!plead });
 }
 function setupD(t) {
-  officeBase(); bossPhone(t, [LS(4), LE(4)]);
+  officeBase(); bossPhone(t, [LS(6), LE(6)]);
   // the boss sits facing the camera (behind his desk)
-  showPop(nameplate, t, tHarvey4 - 0.05, 0.7); nameplate.position.set(2.6, 2.75, 1.4);
-  return { ...punch(rigD(t), t, tHarvey4 - 0.05, 0.1, 0.1), mood: "office", center: OW(2.6, 0, 1.2), shadow: 6 };
+  showPop(nameplate, t, tHarvey6 - 0.05, 0.7); nameplate.position.set(2.6, 2.75, 1.4);
+  return { ...punch(rigD(t), t, tHarvey6 - 0.05, 0.1, 0.1), mood: "office", center: OW(2.6, 0, 1.2), shadow: 6 };
 }
 // ================================================================== E: "Can you draw something that makes people smile?"
 const rigE = makeRig([
-  { t: CUT(5) - 0.1, c: FR(OW(2.62, 1.85, 1.75), 3.0, -4, 4, 44) },
-  { t: CUT(6) + 0.1, c: FR(OW(2.62, 1.9, 1.75), 2.5, 0, 4, 42) },
+  { t: CUT(7) - 0.1, c: FR(OW(2.62, 1.85, 1.75), 3.0, -4, 4, 44) },
+  { t: CUT(8) + 0.1, c: FR(OW(2.62, 1.9, 1.75), 2.5, 0, 4, 42) },
 ]);
 function setupE(t) {
-  officeBase(); bossPhone(Math.max(t, tCalls + 0.2), [LS(5), LE(5)], 1);
-  return { ...punch(zoomIn(rigE(t), t, CUT(5), 0.2), t, tSmile5 - 0.05, 0.12, 0.1), mood: "office", center: OW(2.6, 0, 1.4), shadow: 5 };
+  officeBase(); bossPhone(Math.max(t, tCalls + 0.2), [LS(7), LE(7)], 1);
+  return { ...punch(zoomIn(rigE(t), t, CUT(7), 0.2), t, tSmile7 - 0.05, 0.12, 0.1), mood: "office", center: OW(2.6, 0, 1.4), shadow: 5 };
 }
 // ================================================================== F: Harvey grabs yellow paper and a black pen (studio)
 const HD = V(0.05, 0, -0.55); // Harvey at the drawing desk (in front of it, facing -z)... seen from the side
 const rigF = makeRig([
-  { t: CUT(6) - 0.1, c: FR(TW(0.05, 1.45, -1.5), 3.8, 10, 14, 46) },
-  { t: CUT(7) + 0.1, c: FR(TW(0.05, 1.3, -1.4), 3.0, 6, 22, 44) },
+  { t: CUT(8) - 0.1, c: FR(TW(0.05, 1.45, -1.5), 3.8, 10, 14, 46) },
+  { t: CUT(9) + 0.1, c: FR(TW(0.05, 1.3, -1.4), 3.0, 6, 22, 44) },
 ]);
 function harveyAtDesk(t, drawing, extra = {}) {
   poseAt(harvey, TW(0.05, 0, -1.95), 0, { lean: 0.22, hipY: 0.76, rh: drawing ? drawing : [0.25, 0.98, 0.1], lh: [-0.2, 1.0, 0.45], nod: 0.3, ...extra });
@@ -506,8 +535,8 @@ function setupF(t) {
 // ================================================================== G: a circle, two dots, one big grin (paper close-up from above)
 const PAPER_W = () => paperB.getWorldPosition(V(0, 0, 0));
 const rigG = makeRig([
-  { t: CUT(7) - 0.1, c: cam(TW(0.05, 2.15, -0.95), TW(0.05, 0.95, -1.18), 44) },
-  { t: CUT(8) + 0.1, c: cam(TW(0.05, 1.8, -1.0), TW(0.05, 0.95, -1.18), 44) },
+  { t: CUT(9) - 0.1, c: cam(TW(0.05, 2.15, -0.95), TW(0.05, 0.95, -1.18), 44) },
+  { t: C_H + 0.1, c: cam(TW(0.05, 1.8, -1.0), TW(0.05, 0.95, -1.18), 44) },
 ]);
 function setupG(t) {
   studioBase(); paperB.visible = true; paperB.scale.setScalar(1);
@@ -526,9 +555,9 @@ function setupG(t) {
 }
 // ================================================================== H: ten minutes later, done. Paid: $45 (studio)
 const rigH = makeRig([
-  { t: CUT(8) - 0.1, c: FR(TW(0.6, 1.9, -0.6), 4.6, 10, 6, 46) },
+  { t: C_H - 0.1, c: FR(TW(0.6, 1.9, -0.6), 4.6, 10, 6, 46) },
   { t: tPaid, c: FR(TW(0.3, 1.65, -0.4), 3.4, 4, 4, 44) },
-  { t: CUT(9) + 0.1, c: FR(TW(0.3, 1.65, -0.4), 3.1, 2, 4, 44) },
+  { t: C_K + 0.1, c: FR(TW(0.3, 1.65, -0.4), 3.1, 2, 4, 44) },
 ]);
 function setupH(t) {
   studioBase(); paperB.visible = false;
@@ -540,54 +569,45 @@ function setupH(t) {
   if (holdUp) { atHand(heldPaper, harvey, "l", studio, V(0, 0.18, 0.05)); heldPaper.rotation.set(0, 0.1, 0.08); heldPaper.scale.setScalar(Math.max(0.01, popIn(t, tDone - 0.15, 0.25))); }
   face(harvey, t, 0.3, t > tPaid ? { eyes: "happy", mouth: "grin", brow: 0.6 } : holdUp ? { eyes: "big", mouth: "grin", brow: 0.7 } : { eyes: "dot", mouth: "smile", look: { x: 0.6, y: 0.4 } });
   if (t > tPaid - 0.1) { atHand(billT, harvey, "r", studio, V(0, 0.12, 0.04)); billT.rotation.set(0, 0.1, -0.1); billT.scale.setScalar(Math.max(0.01, popIn(t, tPaid - 0.1, 0.3))); burst(sparkT, t, tPaid - 0.1, harvey.handWorld("r"), { life: 0.8, spread: 0.4, rise: 0.3, size: 0.08, op: 1, stagger: 0.3 }); }
-  return { ...punch(rigH(t), t, wt("fortyfive", 8) - 0.04, 0.14, 0.1), mood: "studio", center: TW(0, 0, -1), shadow: 5 };
+  return { ...punch(rigH(t), t, tPaid - 0.04, 0.14, 0.1), mood: "studio", center: TW(0, 0, -1), shadow: 5 };
 }
 // held drawing: a second board copy that follows Harvey's left hand (avoids moving the desk paper)
 const heldPaper = makeBoard(0.5, 0.5, (g, w, h) => { g.fillStyle = "#ffd84a"; g.fillRect(0, 0, w, h); drawSmiley(g, w / 2, h / 2, w * 0.38, { c: 1, d: 1, m: 1, line: w * 0.035 }); }, { frame: false, glow: 0.45, parent: studio });
 heldPaper.visible = false;
 // ================================================================== I: the company prints buttons, smiles spread (office)
 const rigI = makeRig([
-  { t: CUT(9) - 0.1, c: FR(OW(0, 1.2, -1.1), 2.6, 12, 18, 44) },
-  { t: tSmiles9 - 0.1, c: FR(OW(-1.0, 1.55, -0.6), 7.0, 4, 8, 48) },
-  { t: CUT(10) + 0.1, c: FR(OW(-1.0, 1.55, -0.6), 7.6, 0, 8, 48) },
+  { t: CUT(11) - 0.1, c: FR(OW(0, 1.2, -1.1), 2.6, 12, 18, 44) },
+  { t: tSpreading - 0.1, c: FR(OW(-1.0, 1.55, -0.6), 7.0, 4, 8, 48) },
+  { t: CUT(12) + 0.1, c: FR(OW(-1.0, 1.55, -0.6), 7.6, 0, 8, 48) },
 ]);
 function setupI(t) {
   officeBase(); press.visible = true;
-  const stroke = t > tPrints - 0.1 ? Math.max(0, Math.sin((t - tPrints + 0.1) * 12)) : 0; ram.position.y = 0.6 - 0.32 * stroke;
-  pressBtns.forEach((b, k) => { const t0 = tPrints + k * 0.2; const p = popIn(t, t0, 0.2); b.visible = p > 0.01; b.scale.setScalar(Math.max(0.01, p) * 0.8); b.position.set(-0.4 + (k % 3) * 0.14 + 0.62, 0.13 + Math.floor(k / 3) * 0.05, 0.12 + (k % 2) * 0.05); b.rotation.set(0.2, k, 0); });
-  const happy = t > tSmiles9 - 0.15;
+  const stroke = t > (tButtons11 - 0.35) - 0.1 ? Math.max(0, Math.sin((t - (tButtons11 - 0.35) + 0.1) * 12)) : 0; ram.position.y = 0.6 - 0.32 * stroke;
+  pressBtns.forEach((b, k) => { const t0 = (tButtons11 - 0.35) + k * 0.2; const p = popIn(t, t0, 0.2); b.visible = p > 0.01; b.scale.setScalar(Math.max(0.01, p) * 0.8); b.position.set(-0.4 + (k % 3) * 0.14 + 0.62, 0.13 + Math.floor(k / 3) * 0.05, 0.12 + (k % 2) * 0.05); b.rotation.set(0.2, k, 0); });
+  const happy = t > tSpreading - 0.15;
   workersAt(t, happy ? "happy" : "flat");
-  workers.forEach((w, i) => { const b = officeBtns[i]; const p = popIn(t, tSmiles9 - 0.15 + i * 0.12, 0.25); b.visible = p > 0.01; b.scale.setScalar(Math.max(0.01, p) * 0.55); w.root.updateMatrixWorld(true); b.rotation.set(PI / 2, 0, 0); b.quaternion.premultiply(w.root.quaternion); b.position.copy(w.root.localToWorld(V(0.09, 1.22, 0.2))).sub(office.position); });
-  return { ...punch(rigI(t), t, tButtons9 - 0.05, 0.1, 0.1), mood: happy ? "office" : "gloom", center: OW(0, 0, -1), shadow: 8 };
+  workers.forEach((w, i) => { const b = officeBtns[i]; const p = popIn(t, tSpreading - 0.15 + i * 0.12, 0.25); b.visible = p > 0.01; b.scale.setScalar(Math.max(0.01, p) * 0.55); w.root.updateMatrixWorld(true); b.rotation.set(PI / 2, 0, 0); b.quaternion.premultiply(w.root.quaternion); b.position.copy(w.root.localToWorld(V(0.09, 1.22, 0.2))).sub(office.position); });
+  return { ...punch(rigI(t), t, tButtons11 - 0.05, 0.1, 0.1), mood: happy ? "office" : "gloom", center: OW(0, 0, -1), shadow: 8 };
 }
 // ================================================================== J: Harvey goes home happy. Easy money, right? (street, dusk)
-const rigJ = (t) => { const u = clamp((t - CUT(10)) / (CUT(11) - CUT(10))); const xh = -2.6 + (t - CUT(10)) * 1.15; return FR(RW(xh + 0.25, 1.4, 0.6), lerp(5.2, 4.4, u), 14, 6, 46); };
-function setupJ(t) {
-  streetBase(false);
-  const s = (t - CUT(10)) * 1.15; const hop = Math.abs(Math.sin(s * 3.2)) * 0.12;
-  poseAt(harveyW, RW(-2.6 + s, hop, 0.6), PI / 2 - 0.25, { ...walkPose(s / 0.8 * PI, 1.2), rh: [0.3, 1.25 + 0.2 * Math.sin(t * 6), 0.15] });
-  face(harveyW, t, 0.4, { eyes: "happy", mouth: "grin", brow: 0.6, blush: true });
-  billW.visible = true; billW.position.copy(harveyW.handWorld("r")).sub(STR).add(V(0, 0.12, 0.02)); billW.rotation.set(0, 0.3, Math.sin(t * 6) * 0.2);
-  return { ...rigJ(t), mood: "dusk", center: RW(0, 0, 0), shadow: 8 };
-}
 const billW = bill(street, 1.0);
 // ================================================================== K: he never trademarks it. Not even once. (studio)
 const rigK = makeRig([
-  { t: CUT(11) - 0.1, c: FR(TW(-0.6, 1.4, -0.6), 4.2, 10, 10, 46) },
-  { t: tNot11 - 0.1, c: FR(TW(-0.1, 1.4, -0.8), 4.3, 4, 16, 44) },
-  { t: CUT(12) + 0.1, c: FR(TW(-0.2, 1.3, -0.9), 3.6, 4, 22, 44) },
+  { t: C_K - 0.1, c: FR(TW(-0.6, 1.4, -0.6), 4.2, 10, 10, 46) },
+  { t: tNot10 - 0.1, c: FR(TW(-0.1, 1.4, -0.8), 4.3, 4, 16, 44) },
+  { t: CUT(11) + 0.1, c: FR(TW(-0.2, 1.3, -0.9), 3.6, 4, 22, 44) },
 ]);
 function setupK(t) {
   studioBase(); paperB.visible = true; paperB.scale.setScalar(1);
   form.visible = true; form.position.set(-0.46, 0.962, -1.12); form.rotation.set(-PI / 2, 0, 0.1);
   // Harvey strolls past the form, whistling
-  const s = clamp((t - CUT(11)) / 1.8); const x = lerp(-2.4, 0.4, s);
-  poseAt(harvey, TW(x, 0, -0.35), PI / 2, { ...walkPose(t * 7.5, t < tNot11 - 0.1 ? 1 : 0), rh: [0.3, 1.0, 0.1] });
-  if (t > tNot11 - 0.1) { harvey.root.rotation.y = 0.1; harvey.root.updateMatrixWorld(true); harvey.pose(P({ lh: [-0.4, 1.35, 0.25], rh: [0.4, 1.35, 0.25] })); }
-  face(harvey, t, 0.3, t > tNot11 - 0.1 ? { eyes: "dot", mouth: "smile", brow: 0.6, look: { x: -0.6, y: 0 } } : { eyes: "happy", mouth: "o", brow: 0.3 });
-  burst(dust, t, CUT(11), TW(-0.46, 1.05, -1.12), { life: 1.4, spread: 0.3, rise: 0.15, size: 0.1, op: 0.35, stagger: 1.2 });
+  const s = clamp((t - C_K) / Math.max(0.5, tNot10 - 0.1 - C_K)); const x = lerp(-1.6, 0.4, s);
+  poseAt(harvey, TW(x, 0, -0.35), PI / 2, { ...walkPose(t * 7.5, t < tNot10 - 0.1 ? 1 : 0), rh: [0.3, 1.0, 0.1] });
+  if (t > tNot10 - 0.1) { harvey.root.rotation.y = 0.1; harvey.root.updateMatrixWorld(true); harvey.pose(P({ lh: [-0.4, 1.35, 0.25], rh: [0.4, 1.35, 0.25] })); }
+  face(harvey, t, 0.3, t > tNot10 - 0.1 ? { eyes: "dot", mouth: "smile", brow: 0.6, look: { x: -0.6, y: 0 } } : { eyes: "happy", mouth: "o", brow: 0.3 });
+  burst(dust, t, C_K, TW(-0.46, 1.05, -1.12), { life: 1.4, spread: 0.3, rise: 0.15, size: 0.1, op: 0.35, stagger: 1.2 });
   if (t > tOnce - 0.08) { showPop(stampNever, t, tOnce - 0.08, 0.9); stampNever.position.set(-0.46, 0.975, -1.12); stampNever.rotation.set(-PI / 2, 0, 0.25); }
-  return { ...punch(punch(rigK(t), t, tNot11 - 0.06, 0.18, 0.06), t, tOnce - 0.06, 0.12, 0.08), mood: "studio", center: TW(-0.5, 0, -0.8), shadow: 5 };
+  return { ...punch(punch(rigK(t), t, tNot10 - 0.06, 0.18, 0.06), t, tOnce - 0.06, 0.12, 0.08), mood: "studio", center: TW(-0.5, 0, -0.8), shadow: 5 };
 }
 // ================================================================== L: 1970, two brothers add "Have a Happy Day!" (street, booth)
 const rigL = makeRig([
@@ -607,27 +627,27 @@ function setupL(t) {
 }
 // ================================================================== M: their buttons explode. Fifty million in two years! (stage)
 const rigM = makeRig([
-  { t: CUT(13) - 0.1, c: FR(SW(0, 1.0, -0.6), 4.0, 0, 12, 46) },
+  { t: CUT(14) - 0.1, c: FR(SW(0, 1.0, -0.6), 4.0, 0, 12, 46) },
   { t: tExplode + 0.3, c: FR(SW(0, 2.0, -0.6), 8.6, 0, 14, 50) },
-  { t: CUT(14) + 0.1, c: FR(SW(0, 2.0, -0.6), 9.4, 4, 14, 50) },
+  { t: C_P + 0.1, c: FR(SW(0, 2.0, -0.6), 9.4, 4, 14, 50) },
 ]);
 function setupM(t) {
   stageBase(0xff8a3a, 0xffc070); giftBox.visible = true;
   const open = clamp((t - (tExplode - 0.08)) / 0.2); boxLid.position.set(0, 0.97 + open * 1.6, 0); boxLid.rotation.set(open * 1.2, 0, open * 0.6);
   giftBox.scale.set(1 + 0.06 * Math.sin(t * 30) * (t < tExplode ? 1 : 0), 1, 1);
   pileExplode(t, tExplode - 0.05);
-  showPop(lblFiftyM, t, tMillion13 - 0.05, 1.1); lblFiftyM.position.set(0, 3.7, -0.6);
+  showPop(lblFiftyM, t, tMillion14 - 0.05, 1.1); lblFiftyM.position.set(0, 3.7, -0.6);
   return { ...rigM(t), mood: "stage", center: SW(0, 0, 0), shadow: 9 };
 }
 // ================================================================== N: then a Frenchman trademarks it across Europe (Paris)
 const rigN = makeRig([
-  { t: CUT(14) - 0.1, c: FR(PW(0.75, 1.9, -2.5), 5.4, 10, 4, 46) },
-  { t: tTrade14, c: FR(PW(0.8, 1.85, -2.6), 4.2, -10, 4, 44) },
-  { t: CUT(15) + 0.1, c: FR(PW(0.8, 1.85, -2.6), 3.9, -12, 4, 44) },
+  { t: CUT(15) - 0.1, c: FR(PW(0.75, 1.9, -2.5), 5.4, 10, 4, 46) },
+  { t: tTrade15, c: FR(PW(0.8, 1.85, -2.6), 4.2, -10, 4, 44) },
+  { t: C_O2 + 0.1, c: FR(PW(0.8, 1.85, -2.6), 3.9, -12, 4, 44) },
 ]);
 function setupN(t) {
   parisBase();
-  const slam = t > tTrade14 - 0.12; const up = slam ? clamp(1 - (t - (tTrade14 - 0.12)) / 0.1) : 1;
+  const slam = t > tTrade15 - 0.12; const up = slam ? clamp(1 - (t - (tTrade15 - 0.12)) / 0.1) : 1;
   poseAt(french, PW(1.35, 0, -2.45), -PI / 2 + 0.75, {});
   // his hand drives the stamp onto the poster's lower-right corner
   const target = PW(0.86, 1.64, -2.84), rest = PW(1.05, 1.35, -2.25);
@@ -635,98 +655,102 @@ function setupN(t) {
   stamper.visible = true; stamper.position.copy(hw).sub(PP); stamper.rotation.set(PI / 2, 0, 0);
   french.root.updateMatrixWorld(true); const loc = french.root.worldToLocal(hw.clone().add(V(0, 0, 0.3)));
   french.pose(P({ rh: loc.toArray(), lh: [-0.3, 0.98, 0.05], turn: -0.2 }));
-  if (t > tTrade14 - 0.02) { parisSign.visible = false; showPop(lblTM, t, tTrade14 - 0.02, 0.72); redrawBoard(poster, "tm"); burst(sparkP, t, tTrade14 - 0.02, target, { life: 0.8, spread: 0.4, rise: 0.2, size: 0.08, op: 1, stagger: 0.3 }); }
-  face(french, t, 0.5, t > tTrade14 ? { eyes: "smug", mouth: "smirk", brow: 0.5, look: { x: 0.5, y: 0 } } : { eyes: "squint", mouth: "smirk", brow: -0.2, look: { x: 0.6, y: 0.2 } });
-  return { ...punch(rigN(t), t, tTrade14 - 0.04, 0.14, 0.1), mood: "paris", center: PW(0, 0, -2), shadow: 7 };
+  if (t > tTrade15 - 0.02) { parisSign.visible = false; showPop(lblTM, t, tTrade15 - 0.02, 0.72); redrawBoard(poster, "tm"); burst(sparkP, t, tTrade15 - 0.02, target, { life: 0.8, spread: 0.4, rise: 0.2, size: 0.08, op: 1, stagger: 0.3 }); }
+  face(french, t, 0.5, t > tTrade15 ? { eyes: "smug", mouth: "smirk", brow: 0.5, look: { x: 0.5, y: 0 } } : { eyes: "squint", mouth: "smirk", brow: -0.2, look: { x: 0.6, y: 0.2 } });
+  return { ...punch(rigN(t), t, tTrade15 - 0.04, 0.14, 0.1), mood: "paris", center: PW(0, 0, -2), shadow: 7 };
 }
 // ================================================================== O: his company still makes millions every year (stage, money)
-const rigO = makeRig([
-  { t: CUT(15) - 0.1, c: FR(SW(0, 1.8, -0.8), 6.4, 0, 10, 48) },
-  { t: CUT(16) + 0.1, c: FR(SW(0, 2.1, -0.8), 5.6, -6, 10, 48) },
-]);
-function setupO(t) {
+function moneyShot(t, t0, ta, tb, rig) {
   stageBase(0x6ac46a, 0xc8f0a0);
-  stacks.forEach((s, k) => { s.visible = true; const g = easeOut(clamp((t - CUT(15) - k * 0.06) / 0.6)) * (1 + 0.6 * sstep(tMillions15, tYear15, t)); s.scale.set(1, Math.max(0.01, g * s.userData.h), 1); });
-  const lift = 1 + 0.4 * sstep(tMillions15, tYear15, t);
+  stacks.forEach((s, k) => { s.visible = true; const g = easeOut(clamp((t - t0 - k * 0.06) / 0.6)) * (1 + 0.6 * sstep(ta, tb, t)); s.scale.set(1, Math.max(0.01, g * s.userData.h), 1); });
   poseAt(frenchO, SW(0, 0, -0.8), 0, { lh: [-0.4, 1.6, 0.2], rh: [0.4, 1.6, 0.2] }); frenchO.root.position.y = 0;
   face(frenchO, t, 0.5, { eyes: "happy", mouth: "grin", brow: 0.7 });
-  showPop(lblMillions, t, tMillions15 - 0.05); lblMillions.position.set(0, 3.2, -0.6);
-  burst(coinsF, t, tMillions15 - 0.1, SW(0, 1.8, -0.6), { life: 1.0, spread: 1.6, rise: 1.0, size: 0.14, op: 1, stagger: 1.0, gravity: 1.5 });
-  return { ...punch(rigO(t), t, tYear15 - 0.04, 0.1, 0.1), mood: "stage", center: SW(0, 0, -0.8), shadow: 7 };
+  showPop(lblMillions, t, ta - 0.05); lblMillions.position.set(0, 3.2, -0.6);
+  burst(coinsF, t, ta - 0.1, SW(0, 1.8, -0.6), { life: 1.0, spread: 1.6, rise: 1.0, size: 0.14, op: 1, stagger: 1.0, gravity: 1.5 });
+  return { ...punch(rig(t), t, tb - 0.04, 0.1, 0.1), mood: "stage", center: SW(0, 0, -0.8), shadow: 7 };
+}
+const rigO3 = makeRig([
+  { t: CUT(3) - 0.1, c: FR(SW(0, 1.8, -0.8), 6.8, 0, 10, 48) },
+  { t: CUT(4) + 0.1, c: FR(SW(0, 2.1, -0.8), 5.6, -6, 10, 48) },
+]);
+const setupO3 = (t) => moneyShot(t, CUT(3), tRich3, tCopy3, rigO3);
+const rigO = makeRig([
+  { t: C_O2 - 0.1, c: FR(SW(0, 1.8, -0.8), 6.4, 0, 10, 48) },
+  { t: CUT(16) + 0.1, c: FR(SW(0, 2.1, -0.8), 5.6, 6, 10, 48) },
+]);
+const setupO = (t) => moneyShot(t, C_O2, tMillions15, tYearly, rigO);
+// ================================================================== L2: "Why pay the artist when the face is free?" (street, the brothers, smug)
+const rigL2 = makeRig([
+  { t: CUT(13) - 0.1, c: FR(RW(0, 1.75, -1.95), 4.6, 6, 4, 44) },
+  { t: CUT(14) + 0.1, c: FR(RW(0, 1.75, -1.95), 3.8, -4, 4, 42) },
+]);
+function setupL2(t) {
+  streetBase(true); banner.visible = false;
+  poseAt(bro1, RW(-0.6, 0, -1.95), 0.1, { lh: [-0.3, 0.98, 0.1], rh: [0.3, 1.3 + 0.05 * Math.sin(t * 9), 0.3] });
+  poseAt(bro2, RW(0.6, 0, -1.95), -0.1, { lh: [-0.3, 1.3, 0.3], rh: [0.3, 0.98, 0.1] });
+  [bro1, bro2].forEach((b, i) => face(b, t, i, { eyes: "smug", mouth: "smirk", brow: 0.5, look: { x: i ? -0.6 : 0.6, y: 0 } }));
+  if (t > tFree - 0.05) burst(sparkW, t, tFree - 0.05, RW(-0.4, 1.6, -1.7), { life: 0.8, spread: 0.4, rise: 0.3, size: 0.08, op: 1, stagger: 0.3 });
+  return { ...punch(rigL2(t), t, tFree - 0.04, 0.12, 0.1), mood: "street70", center: RW(0, 0, -1.5), shadow: 6 };
+}
+// ================================================================== U: Harvey finishes it: "Smiles? Good!" (studio, holding the drawing)
+const rigU = makeRig([
+  { t: CUT(20) - 0.1, c: FR(TW(0.1, 1.7, -0.45), 3.4, 6, 4, 44) },
+  { t: tGood, c: FR(TW(0.0, 1.75, -0.45), 3.1, 2, 4, 42) },
+  { t: DUR, c: FR(TW(0.0, 1.75, -0.45), 2.8, 0, 4, 40) },
+]);
+function setupU(t) {
+  studioBase(); paperB.visible = false;
+  poseAt(harvey, TW(0.0, 0, -0.5), 0.1, { lh: [-0.5, 1.4, 0.3], rh: [0.3, 0.98, 0.1] });
+  atHand(heldPaper, harvey, "l", studio, V(0, 0.18, 0.05)); heldPaper.rotation.set(0, 0.1, 0.08); heldPaper.scale.setScalar(1);
+  const tk = talking(t, LS(20), LE(20));
+  face(harvey, t, 0.3, t > tGood - 0.05 ? { eyes: "wink", mouth: "grin", brow: 0.6, blush: true } : { eyes: "happy", mouth: tk || "smile", brow: 0.4 });
+  if (t > tGood) burst(sparkT, t, tGood, TW(-0.35, 1.7, -0.3), { life: 1.0, spread: 0.5, rise: 0.4, size: 0.08, op: 1, stagger: 0.4 });
+  return { ...punch(punch(rigU(t), t, tSmiles20 - 0.04, 0.08, 0.1), t, tGood - 0.04, 0.12, 0.1), mood: "studio", center: TW(0, 0, -0.5), shadow: 5 };
 }
 // ================================================================== P: Harvey's total earnings? Still $45 (stage, dim spotlight)
 const rigP = makeRig([
-  { t: CUT(16) - 0.1, c: FR(SW(0, 1.6, 1.4), 4.4, 4, 6, 46) },
-  { t: CUT(17) + 0.1, c: FR(SW(0, 1.65, 1.4), 3.2, 0, 4, 44) },
+  { t: C_P - 0.1, c: FR(SW(0, 1.6, 1.4), 4.4, 4, 6, 46) },
+  { t: CUT(15) + 0.1, c: FR(SW(0, 1.65, 1.4), 3.2, 0, 4, 44) },
 ]);
 function setupP(t) {
   stageBase(0x3a3a48, 0x5a5a68);
-  const droop = sstep(tFF16, tFF16 + 0.6, t);
+  const droop = sstep(tZero, tZero + 0.6, t);
   harveyBill(t, harveyS, billS, stage, SW(0.05, 0, 1.4), 0, droop);
   spot.visible = true; spot.position.copy(SW(0.05, 2.6, 1.3)).sub(SP); spot.material.opacity = 0.35;
-  face(harveyS, t, 0.3, t > tFF16 ? { eyes: "dot", mouth: "frown", brow: -0.2, worry: true, look: { x: 0, y: -0.3 } } : { eyes: "dot", mouth: "flat", brow: 0 });
-  return { ...punch(rigP(t), t, tFF16 - 0.04, 0.1, 0.1), mood: "stageDim", center: SW(0, 0, 1), shadow: 5 };
+  face(harveyS, t, 0.3, t > tZero ? { eyes: "dot", mouth: "frown", brow: -0.2, worry: true, look: { x: 0, y: -0.3 } } : { eyes: "dot", mouth: "flat", brow: 0 });
+  return { ...punch(rigP(t), t, tZero - 0.04, 0.1, 0.1), mood: "stageDim", center: SW(0, 0, 1), shadow: 5 };
 }
 // ================================================================== Q: why did it spread? simple shapes, bright yellow, instant joy (stage diagram)
 const rigQ = makeRig([
-  { t: CUT(17) - 0.1, c: FR(SW(0, 3.3, -0.5), 7.0, 0, 2, 48) },
-  { t: CUT(18) + 0.1, c: FR(SW(0, 3.3, -0.5), 6.4, 4, 2, 48) },
+  { t: CUT(18) - 0.1, c: FR(SW(0, 3.3, -0.5), 7.0, 0, 2, 48) },
+  { t: CUT(19) + 0.1, c: FR(SW(0, 3.3, -0.5), 6.4, 4, 2, 48) },
 ]);
 function setupQ(t) {
   stageBase(0x4a8af0, 0xa8c8ff); diag.visible = true;
-  const sp = popIn(t, tSimple - 0.05, 0.3), ey = popIn(t, tShapes - 0.05, 0.3), gr = popIn(t, tShapes + 0.15, 0.3);
+  const sp = popIn(t, tTM18 - 0.05, 0.3), ey = popIn(t, tAnyone - 0.05, 0.3), gr = popIn(t, tAnyone + 0.15, 0.3);
   dRing.scale.setScalar(Math.max(0.01, sp)); dEyes.forEach((e) => { e.visible = ey > 0.01; e.scale.set(0.7 * ey, 1.3 * ey, 0.4); }); dGrin.visible = gr > 0.01; dGrin.scale.setScalar(Math.max(0.01, gr));
-  const yel = sstep(tYellow - 0.1, tYellow + 0.2, t); dFace.visible = yel > 0.01; dFace.scale.setScalar(Math.max(0.01, yel));
-  diag.rotation.y = 0.15 * Math.sin(t * 1.3); diag.rotation.z = t > tJoy ? 0.08 * Math.sin((t - tJoy) * 14) * Math.exp(-(t - tJoy) * 3) : 0;
-  showPop(lblShapes, t, tSimple - 0.05, 0.9); lblShapes.position.set(0, 5.3, -0.3);
-  showPop(lblYellow, t, tYellow - 0.05, 0.9); lblYellow.position.set(0, 4.75, -0.3);
-  showPop(lblJoy, t, tJoy - 0.05, 1.0); lblJoy.position.set(0, 4.15, -0.3);
-  if (t > tJoy - 0.05) burst(sparkS, t, tJoy - 0.05, SW(0, 2.3, 0), { life: 1.0, spread: 1.8, rise: 0.4, size: 0.14, op: 1, stagger: 0.4 });
+  const yel = sstep(tCopy18 - 0.1, tCopy18 + 0.2, t); dFace.visible = yel > 0.01; dFace.scale.setScalar(Math.max(0.01, yel));
+  diag.rotation.y = 0.15 * Math.sin(t * 1.3); diag.rotation.z = t > tForever ? 0.08 * Math.sin((t - tForever) * 14) * Math.exp(-(t - tForever) * 3) : 0;
+  showPop(lblShapes, t, tTM18 - 0.05, 0.9); lblShapes.position.set(0, 5.3, -0.3);
+  showPop(lblYellow, t, tCopy18 - 0.05, 0.9); lblYellow.position.set(0, 4.75, -0.3);
+  showPop(lblJoy, t, tForever - 0.05, 1.0); lblJoy.position.set(0, 4.15, -0.3);
+  if (t > tForever - 0.05) burst(sparkS, t, tForever - 0.05, SW(0, 2.3, 0), { life: 1.0, spread: 1.8, rise: 0.4, size: 0.14, op: 1, stagger: 0.4 });
   return { ...rigQ(t), mood: "stage", center: SW(0, 0, -0.5), shadow: 7 };
 }
 // ================================================================== R: "I can only eat one steak at a time!" (studio, dinner)
 const rigR = makeRig([
-  { t: CUT(18) - 0.1, c: FR(TW(-2.6, 1.3, 0.1), 2.5, 162, 16, 46) },
-  { t: CUT(19) + 0.1, c: FR(TW(-2.6, 1.45, 0.15), 2.1, 170, 12, 44) },
+  { t: CUT(17) - 0.1, c: FR(TW(-2.6, 1.3, 0.1), 2.5, 162, 16, 46) },
+  { t: CUT(18) + 0.1, c: FR(TW(-2.6, 1.45, 0.15), 2.1, 170, 12, 44) },
 ]);
 function setupR(t) {
   studioBase(); paperB.visible = false;
-  const shrug = Math.max(0, Math.sin((t - tShrugged) * 6)) * (t > tShrugged - 0.1 && t < tShrugged + 0.9 ? 1 : 0);
+  const shrug = Math.max(0, Math.sin((t - tShrugs) * 6)) * (t > tShrugs - 0.1 && t < tShrugs + 0.9 ? 1 : 0);
   poseAt(harvey, TW(-2.6, 0, 0.32), PI, { hipY: 0.52, lf: [-0.13, 0.04, 0.42], rf: [0.13, 0.04, 0.42], lh: [-0.36, 1.0 + 0.25 * shrug, 0.3], rh: [0.36, 1.0 + 0.25 * shrug, 0.3], tilt: 0.1 * shrug });
-  const tk = talking(t, wt("i", 18), LE(18));
+  const tk = talking(t, wt("i", 17), LE(17));
   face(harvey, t, 0.3, { eyes: "happy", mouth: tk || "smile", brow: 0.4 + 0.3 * shrug });
-  burst(steam, t, CUT(18), TW(-2.6, 0.9, -0.25), { life: 1.6, spread: 0.1, rise: 0.6, size: 0.12, op: 0.4, stagger: 1.6 });
+  burst(steam, t, CUT(17), TW(-2.6, 0.9, -0.25), { life: 1.6, spread: 0.1, rise: 0.6, size: 0.12, op: 0.4, stagger: 1.6 });
   return { ...punch(rigR(t), t, tSteak - 0.05, 0.1, 0.1), mood: "studio", center: TW(-2.6, 0, 0), shadow: 5 };
 }
-// ================================================================== S: next time you send a smiley emoji (stage, phone)
-const rigS = makeRig([
-  { t: CUT(19) - 0.1, c: FR(SW(0.15, 1.65, 0.4), 3.5, 10, 6, 44) },
-  { t: tSend, c: FR(SW(0.2, 1.55, 0.45), 2.6, 6, 4, 42) },
-  { t: CUT(20) + 0.1, c: FR(SW(0.2, 1.55, 0.45), 2.4, 4, 4, 42) },
-]);
-function setupS(t) {
-  stageBase(0xff8ab0, 0xffd0e0);
-  poseAt(kid, SW(0, 0, 0.1), 0, { rh: [0.36, 1.12, 0.36], lh: [0.12, 1.08, 0.38], nod: 0.05 });
-  phone.visible = true; phone.position.copy(SW(0.3, 1.3, 0.52)).sub(SP); phone.rotation.set(-0.12, -0.15, 0.08);
-  redrawBoard(screen, t > tSend ? "sent" : "");
-  face(kid, t, 0.4, { eyes: t > tSend ? "happy" : "dot", mouth: t > tSend ? "grin" : "smile", brow: 0.4 });
-  if (t > tEmoji - 0.05) { const p = popIn(t, tEmoji - 0.05, 0.3); emojiPop.visible = true; emojiPop.scale.setScalar(Math.max(0.01, p) * 0.45); emojiPop.position.set(0.55, 1.75 + (t - tEmoji) * 0.25, 0.6); }
-  return { ...punch(rigS(t), t, tSend - 0.04, 0.1, 0.08), mood: "stage", center: SW(0, 0, 0.3), shadow: 4 };
-}
-// ================================================================== T: remember it started as a $45 doodle (studio, the paper)
-const rigT = makeRig([
-  { t: CUT(20) - 0.1, c: FR(TW(0.05, 1.15, -1.2), 2.6, 0, 40, 46) },
-  { t: tDoodle, c: FR(TW(0.05, 1.0, -1.18), 1.5, 0, 62, 44) },
-  { t: DUR, c: FR(TW(0.05, 1.0, -1.18), 1.35, 0, 66, 42) },
-]);
-function setupT(t) {
-  studioBase(); paperB.visible = true; paperB.scale.setScalar(1); setPaper(1, 1, 1, t > tDoodle + 0.2);
-  pen.visible = true; pen.scale.setScalar(1.3); pen.position.set(0.42, 0.97, -1.0); pen.rotation.set(0, 0, PI / 2 - 0.1);
-  if (t > tFF20 - 0.05) { showPop(priceTag, t, tFF20 - 0.05, 0.45); priceTag.position.set(0.17, 1.0, -1.38); priceTag.rotation.set(-0.9, 0, 0.18); }
-  if (t > tDoodle) burst(sparkT, t, tDoodle, TW(0.05, 1.05, -1.18), { life: 0.9, spread: 0.35, rise: 0.25, size: 0.06, op: 1, stagger: 0.3 });
-  return { ...rigT(t), mood: "studio", center: TW(0, 0, -1), shadow: 3 };
-}
-
 // ================================================================== thumbnail shot (?thumb)
 const THUMB = new URLSearchParams(location.search).has("thumb");
 const thumbSeg = { t0: -1, t1: 1e9, show: [stage], flash: 0, push: 0, hand: 0, setup: (t) => {
@@ -749,28 +773,32 @@ const allSets = [stage, office, studio, street, paris];
 const DBG = (f) => (t) => { const c = f(t); if (window.DBGCAM) Object.assign(c, window.DBGCAM()); return c; };
 installFrames({
   segments: THUMB ? [thumbSeg] : [
-    { t0: -1, t1: C_A2, show: [stage], setup: DBG(setupA), push: 0.03 },
-    { t0: C_A2, t1: CUT(2), show: [stage], setup: DBG(setupA2), push: 0.03 },
-    { t0: CUT(2) - 0.2, t1: CUT(3), show: [street], setup: DBG(setupB), flash: 0.35, push: 0.02 },
-    { t0: CUT(3), t1: CUT(4), show: [office], setup: DBG(setupC), push: 0.03 },
-    { t0: CUT(4), t1: CUT(5), show: [office], setup: DBG(setupD), push: 0.03 },
-    { t0: CUT(5), t1: CUT(6), show: [office], setup: DBG(setupE), push: 0.03 },
-    { t0: CUT(6), t1: CUT(7), show: [studio], setup: DBG(setupF), push: 0.03 },
-    { t0: CUT(7), t1: CUT(8), show: [studio], setup: DBG(setupG), push: 0.03 },
-    { t0: CUT(8), t1: CUT(9), show: [studio], setup: DBG(setupH), push: 0.03 },
-    { t0: CUT(9), t1: CUT(10), show: [office], setup: DBG(setupI), push: 0.03 },
-    { t0: CUT(10), t1: CUT(11), show: [street], setup: DBG(setupJ), push: 0.03 },
-    { t0: CUT(11), t1: CUT(12), show: [studio], setup: DBG(setupK), push: 0.03 },
+    { t0: -1, t1: C_A, show: [office], setup: DBG(setupS1), push: 0.03 },
+    { t0: C_A, t1: C_A2, show: [stage], setup: DBG(setupA), push: 0.03 },
+    { t0: C_A2, t1: CUT(3), show: [stage], setup: DBG(setupA2), push: 0.03 },
+    { t0: CUT(3), t1: CUT(4), show: [stage], setup: DBG(setupO3), push: 0.03 },
+    { t0: CUT(4) - 0.2, t1: CUT(5), show: [street], setup: DBG(setupB), flash: 0.35, push: 0.02 },
+    { t0: CUT(5), t1: CUT(6), show: [office], setup: DBG(setupC), push: 0.03 },
+    { t0: CUT(6), t1: CUT(7), show: [office], setup: DBG(setupD), push: 0.03 },
+    { t0: CUT(7), t1: CUT(8), show: [office], setup: DBG(setupE), push: 0.03 },
+    { t0: CUT(8), t1: CUT(9), show: [studio], setup: DBG(setupF), push: 0.03 },
+    { t0: CUT(9), t1: C_H, show: [studio], setup: DBG(setupG), push: 0.03 },
+    { t0: C_H, t1: C_K, show: [studio], setup: DBG(setupH), push: 0.03 },
+    { t0: C_K, t1: CUT(11), show: [studio], setup: DBG(setupK), push: 0.03 },
+    { t0: CUT(11), t1: CUT(12), show: [office], setup: DBG(setupI), push: 0.03 },
     { t0: CUT(12) - 0.2, t1: CUT(13), show: [street], setup: DBG(setupL), flash: 0.35, push: 0.02 },
-    { t0: CUT(13), t1: CUT(14), show: [stage], setup: DBG(setupM), push: 0.02 },
-    { t0: CUT(14), t1: CUT(15), show: [paris], setup: DBG(setupN), push: 0.03 },
-    { t0: CUT(15), t1: CUT(16), show: [stage], setup: DBG(setupO), push: 0.03 },
-    { t0: CUT(16), t1: CUT(17), show: [stage], setup: DBG(setupP), push: 0.03 },
-    { t0: CUT(17), t1: CUT(18), show: [stage], setup: DBG(setupQ), push: 0.02 },
-    { t0: CUT(18), t1: CUT(19), show: [studio], setup: DBG(setupR), push: 0.03 },
-    { t0: CUT(19), t1: CUT(20), show: [stage], setup: DBG(setupS), push: 0.03 },
-    { t0: CUT(20), t1: DUR + 1, show: [studio], setup: DBG(setupT), push: 0.03 },
+    { t0: CUT(13), t1: CUT(14), show: [street], setup: DBG(setupL2), push: 0.03 },
+    { t0: CUT(14), t1: C_P, show: [stage], setup: DBG(setupM), push: 0.02 },
+    { t0: C_P, t1: CUT(15), show: [stage], setup: DBG(setupP), push: 0.03 },
+    { t0: CUT(15), t1: C_O2, show: [paris], setup: DBG(setupN), push: 0.03 },
+    { t0: C_O2, t1: CUT(16), show: [stage], setup: DBG(setupO), push: 0.03 },
+    { t0: CUT(16), t1: CUT(17), show: [office], setup: DBG(setupS16), push: 0.03 },
+    { t0: CUT(17), t1: CUT(18), show: [studio], setup: DBG(setupR), push: 0.03 },
+    { t0: CUT(18), t1: CUT(19), show: [stage], setup: DBG(setupQ), push: 0.02 },
+    { t0: CUT(19), t1: C_19, show: [office], setup: DBG(setupS19), push: 0.03 },
+    { t0: C_19, t1: CUT(20), show: [stage], setup: DBG(setup19), push: 0.03 },
+    { t0: CUT(20), t1: DUR + 1, show: [studio], setup: DBG(setupU), push: 0.03 },
   ],
   allSets, flash: true, post: THUMB ? thumbText : null,
-  warm: THUMB ? [] : [0.5, 2.5, 4, 8, 11, 14, 16, 18.5, 21, 24, 27, 29.5, 32.5, 35, 38, 40.5, 43, 46.5, 50, 53, 55.5],
+  warm: THUMB ? [] : [0.5, 1.2, 1.8, 3, 6, 9, 12, 14.5, 16.5, 19, 21, 23, 25, 28, 31, 33.5, 35.5, 37.5, 40, 41.5, 43.5, 46, 49, 51.5, 52.8, 55],
 });
