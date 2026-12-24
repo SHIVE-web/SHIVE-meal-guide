@@ -1507,6 +1507,55 @@ def space_bed():
     return fade_edges(out, 0.02, 0.02)
 
 
+def phone_ring(rings=2):
+    """1950s bell telephone: two clappered bells struck at ~20 Hz, 2 s on / gap."""
+    on = 1.0; gap = 0.35; dur = rings * (on + gap)
+    t = t_axis(dur); out = np.zeros(len(t))
+    for r in range(rings):
+        t0 = r * (on + gap)
+        for k in range(int(on * 20)):
+            ts = t0 + k / 20; j = int(ts * SR); tb = t_axis(0.12)
+            f1, f2 = (1040, 1420) if k % 2 else (1060, 1390)
+            x = (np.sin(2 * np.pi * f1 * tb) + 0.7 * np.sin(2 * np.pi * f2 * tb) + 0.3 * np.sin(2 * np.pi * f1 * 2.76 * tb)) * np.exp(-tb * 28)
+            out[j:j + len(x)] += x[: len(out) - j]
+    return fade_edges(np.tanh(out * 0.8), 0.003, 0.08)
+
+
+def radar_ping():
+    """Radar/sonar style ping with a soft echo tail."""
+    d = 1.4; t = t_axis(d)
+    x = np.sin(2 * np.pi * 1180 * t) * np.exp(-t * 5) * 0.7
+    e = np.zeros(len(t)); j = int(0.32 * SR); e[j:] = x[: len(t) - j] * 0.35
+    return fade_edges(x + e + bp(noise(d), 1000, 1400) * np.exp(-t * 9) * 0.05, 0.002, 0.2)
+
+
+def xmas_bed():
+    """Cosy 50s Christmas bed: swung celesta melody, walking pizzicato bass, brushed sleigh-bell shuffle. G major, 112 bpm."""
+    bpm = 112; beat = 60 / bpm; bars = 30
+    dur = bars * 4 * beat
+    out = np.zeros(int(dur * SR) + SR)
+    F = lambda m: 440.0 * 2 ** ((m - 69) / 12)
+    prog = [(43, [67, 71, 74]), (40, [64, 67, 71]), (45, [69, 72, 76]), (38, [66, 69, 72])]
+    walk = [0, 4, 7, 9]
+    for b in range(bars):
+        root, ch = prog[b % 4]
+        bs = b * 4 * beat
+        for qn in range(4):
+            tb = t_axis(beat * 0.8); fq = F(root + walk[qn])
+            x = (np.sin(2 * np.pi * fq * tb) + 0.3 * np.sin(4 * np.pi * fq * tb)) * np.exp(-tb * 7) * 0.26
+            j = int((bs + qn * beat) * SR); out[j:j + len(x)] += x[: len(out) - j]
+            h = jingle_hit(0.10 if qn % 2 == 0 else 0.16); j2 = int((bs + qn * beat + beat * 0.66) * SR); out[j2:j2 + len(h)] += h[: len(out) - j2]
+        mel = [ch[2] + 12, ch[1] + 12, ch[0] + 12, ch[1] + 12, ch[2] + 12, ch[2] + 14, ch[2] + 12, None] if b % 2 == 0 else [ch[0] + 12, None, ch[1] + 12, ch[2] + 12, ch[1] + 12, None, ch[0] + 12, None]
+        for e, m in enumerate(mel):
+            if m is None: continue
+            tb = t_axis(0.9); fq = F(m)
+            x = (np.sin(2 * np.pi * fq * tb) + 0.4 * np.sin(2 * np.pi * fq * 3.01 * tb) + 0.15 * np.sin(2 * np.pi * fq * 5.4 * tb)) * np.exp(-tb * 4.5) * 0.07
+            sw = beat * (0.0 if e % 2 == 0 else 0.62) + (e // 2) * beat
+            j = int((bs + sw) * SR); out[j:j + len(x)] += x[: len(out) - j]
+    out = out[: int(dur * SR)]
+    return fade_edges(out, 0.02, 0.02)
+
+
 def main():
     sfx = {
         "thwump": thwump(), "flame_whoosh": flame_whoosh(), "fire_crackle": fire_crackle(),
@@ -1560,6 +1609,10 @@ def main():
                     "harmonica_jingle": harmonica_jingle(), "rocket_rumble": rocket_rumble()}.items():
         save(os.path.join(ROOT, "sfx", name + ".wav"), x)
     save(os.path.join(ROOT, "music", "space.wav"), space_bed(), peak=0.8)
+    # NORAD Santa-misprint Short
+    for name, x in {"phone_ring": phone_ring(), "radar_ping": radar_ping()}.items():
+        save(os.path.join(ROOT, "sfx", name + ".wav"), x)
+    save(os.path.join(ROOT, "music", "xmas.wav"), xmas_bed(), peak=0.8)
     print("assets written to", os.path.abspath(ROOT))
 
 

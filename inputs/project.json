@@ -1,13 +1,18 @@
 {
-  "name": "jingle",
-  "scene": "jingle",
+  "name": "norad",
+  "scene": "norad",
   "music": {
-    "file": "assets/music/space.wav",
+    "file": "assets/music/xmas.wav",
     "volume": 0.09,
     "fade_out": 0.6
   },
   "voice_gain": 1.25,
   "beats": [
+    [
+      "up",
+      25.0,
+      1.08
+    ],
     [
       "quote",
       29.2,
@@ -16,12 +21,7 @@
     [
       "up",
       20.8,
-      1.06
-    ],
-    [
-      "drop",
-      -25.0,
-      0.97
+      1.05
     ],
     [
       "up",
@@ -31,27 +31,12 @@
     [
       "base",
       9.2,
-      1.04
-    ],
-    [
-      "base",
-      9.2,
-      1.04
-    ],
-    [
-      "snap",
-      25.0,
-      1.06
+      1.03
     ],
     [
       "quote",
       25.0,
-      1.05
-    ],
-    [
-      "down",
-      -20.8,
-      0.98
+      1.04
     ],
     [
       "base",
@@ -59,54 +44,74 @@
       1.03
     ],
     [
-      "quote",
+      "snap",
       29.2,
+      1.05
+    ],
+    [
+      "up",
+      20.8,
+      1.05
+    ],
+    [
+      "base",
+      10.0,
+      1.03
+    ],
+    [
+      "up",
+      16.7,
       1.05
     ],
     [
       "down",
       -12.5,
-      1.0
+      0.98
     ],
     [
       "quote",
+      33.3,
+      1.05
+    ],
+    [
+      "down",
+      -16.7,
+      0.98
+    ],
+    [
+      "quote",
+      -12.5,
+      0.95
+    ],
+    [
+      "up",
+      16.7,
+      1.0
+    ],
+    [
+      "base",
+      10.0,
+      1.03
+    ],
+    [
+      "up",
+      20.8,
+      1.05
+    ],
+    [
+      "snap",
+      25.0,
+      1.05
+    ],
+    [
+      "down",
       -16.7,
       0.97
     ],
     [
       "up",
       16.7,
-      1.05
-    ],
-    [
-      "base",
-      10.0,
       1.04
-    ],
-    [
-      "base",
-      10.0,
-      1.04
-    ],
-    [
-      "snap",
-      29.2,
-      1.06
-    ],
-    [
-      "up",
-      16.7,
-      1.05
-    ],
-    [
-      "base",
-      9.2,
-      1.03
-    ],
-    [
-      "up",
-      16.7,
-      1.05
     ],
     [
       "snap",
@@ -116,39 +121,46 @@
   ],
   "word_fx": [
     [
-      3,
-      "dead",
-      -4,
-      0.97,
-      0.2,
+      8,
+      "ho",
+      0,
+      1.0,
+      0.12,
       0.0
     ],
     [
-      9,
-      "controllers",
-      -2,
+      12,
+      "stare",
+      0,
       0.98,
       0.2,
       0.0
     ],
     [
-      13,
-      "red",
-      -2,
-      0.95,
-      0.12,
+      14,
+      "calm",
+      0,
+      0.97,
+      0.2,
+      0.0
+    ],
+    [
+      20,
+      "one",
+      0,
+      0.97,
+      0.2,
       0.0
     ]
   ],
   "radio_lines": [
     [
-      1,
-      1
+      6,
+      6
     ]
   ],
   "shake": {
     "boom": 0.3,
-    "rocket_rumble": 0.12,
     "alarm": 0.05
   },
   "tail": 1.0,
@@ -160,248 +172,296 @@
   "pitch_clamp_st": 5.0,
   "line_gain": [
     [
-      20,
       21,
+      22,
       1.3
     ],
     [
-      21,
-      21,
+      22,
+      22,
       1.35
     ]
   ],
   "master_boost": [
     [
       1,
-      1,
+      2,
       1.45
     ],
     [
-      20,
       21,
+      22,
       1.5
     ],
     [
-      21,
-      21,
+      22,
+      22,
       1.4
     ]
   ],
-  "music_duck": [
-    [
-      17,
-      "together",
-      -0.1,
-      4.6,
-      0.25
-    ]
-  ],
+  "music_duck": [],
   "sfx_cues": [
     [
-      2,
-      "two",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      3,
-      "and",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      4,
-      "it's",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      5,
-      "wally",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      6,
-      "down",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      8,
-      "an",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      9,
-      "controllers",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      9,
-      "a",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      10,
-      "but",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      11,
-      "i",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      12,
-      "then",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      13,
-      "the",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      14,
-      "houston",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      14,
+      1,
       "santa",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
+      1,
+      "nuclear",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      2,
+      "colonel",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      2,
+      "ringing",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      3,
+      "a",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      3,
+      "santa",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      4,
+      "december",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      4,
+      "inside",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      5,
+      "colonel",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      5,
+      "soviet",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      6,
+      "is",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      7,
+      "shoup",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      8,
+      "instead",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      9,
+      "then",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      9,
+      "again",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      10,
+      "a",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      11,
+      "now",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      11,
+      "military",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      12,
+      "his",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      13,
+      "we're",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      14,
+      "shoup",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
       15,
-      "schirra",
+      "put",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      15,
+      "radar",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
       16,
-      "stafford",
+      "surely",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
       17,
-      "together",
+      "but",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
       18,
-      "those",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      19,
       "today",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
-      20,
-      "if",
+      19,
+      "over",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
       20,
-      "houston",
+      "one",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      20,
+      "colonel",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
       21,
-      "check",
+      "if",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      22,
+      "don't",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      22,
+      "santa",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
       1,
-      "houston",
-      "quindar",
-      -0.3,
-      0.18
+      "would",
+      "phone_ring",
+      0.0,
+      0.16,
+      1.0
     ],
     [
       1,
-      "houston",
-      "radio_crackle",
-      -0.05,
-      0.22,
-      0.6
-    ],
-    [
-      1,
-      "object",
-      "radio_crackle",
+      "nuclear",
+      "boom",
       0,
-      0.18,
-      0.5
+      0.14
     ],
     [
       1,
-      "toward",
+      "war",
       "alarm",
       0,
-      0.14,
-      1.2
+      0.1,
+      1.0
     ],
     [
       2,
-      "ufo",
-      "pop",
-      0,
-      0.25
-    ],
-    [
-      2,
-      "orbit",
-      "sparkle",
-      0,
-      0.2
+      "ringing",
+      "phone_ring",
+      -0.05,
+      0.3,
+      1.6
     ],
     [
       3,
-      "silent",
-      "heartbeat",
-      0.05,
-      0.3
+      "santa",
+      "pop",
+      0,
+      0.22
     ],
     [
       4,
@@ -412,293 +472,258 @@
     ],
     [
       4,
-      "1965",
+      "1955",
       "pop",
       0,
       0.2
     ],
     [
       4,
-      "capsule",
-      "rocket_rumble",
+      "command",
+      "wind",
       0,
-      0.22,
-      1.6
+      0.12,
+      1.5
     ],
     [
       5,
-      "history",
+      "harry",
       "shing",
       0,
-      0.28
+      0.2
     ],
     [
-      6,
-      "celebrating",
-      "cheer",
-      0,
-      0.28
-    ],
-    [
-      6,
-      "celebrating",
-      "applause",
-      0.1,
-      0.18,
-      1.6
-    ],
-    [
-      7,
-      "radio",
-      "radio_crackle",
-      0,
-      0.3,
-      1.0
-    ],
-    [
-      7,
-      "crackles",
-      "quindar",
-      0.2,
-      0.18
-    ],
-    [
-      8,
-      "an",
-      "radio_crackle",
-      -0.1,
-      0.15,
-      0.4
-    ],
-    [
-      8,
-      "reenter",
-      "alarm",
-      0,
-      0.18,
-      1.2
-    ],
-    [
-      9,
-      "freeze",
-      "heartbeat",
-      0,
-      0.32
-    ],
-    [
-      9,
-      "soviet",
-      "boom",
-      0,
-      0.18
-    ],
-    [
-      9,
-      "worse",
-      "drop_whoosh",
+      5,
+      "skies",
+      "radar_ping",
       0,
       0.22
     ],
     [
+      5,
+      "bombers",
+      "radar_ping",
+      0,
+      0.2
+    ],
+    [
+      6,
+      "santa",
+      "sparkle",
+      0,
+      0.2
+    ],
+    [
+      7,
+      "prank",
+      "thwump",
+      0,
+      0.2
+    ],
+    [
+      7,
+      "hangs",
+      "clank",
+      0,
+      0.16
+    ],
+    [
+      8,
+      "throat",
+      "gasp",
+      0,
+      0.12
+    ],
+    [
+      9,
+      "phone",
+      "phone_ring",
+      0,
+      0.26,
+      1.0
+    ],
+    [
       10,
+      "newspaper",
+      "paper",
+      0,
+      0.24
+    ],
+    [
+      10,
+      "wrong",
+      "stamp",
+      0,
+      0.28
+    ],
+    [
+      11,
+      "kid",
+      "phone_ring",
+      0,
+      0.2,
+      1.0
+    ],
+    [
+      11,
+      "military",
+      "phone_ring",
+      0,
+      0.22,
+      1.4
+    ],
+    [
+      12,
+      "stare",
+      "heartbeat",
+      0,
+      0.24
+    ],
+    [
+      13,
+      "santa",
+      "boing",
+      0,
+      0.16
+    ],
+    [
+      14,
       "calm",
       "soft_whoosh",
       0,
       0.2
     ],
     [
-      10,
-      "cheerful",
-      "sparkle",
+      15,
+      "radar",
+      "radar_ping",
       0,
-      0.24
-    ],
-    [
-      11,
-      "i",
-      "quindar",
-      -0.25,
-      0.16
-    ],
-    [
-      11,
-      "eight",
-      "pop",
-      0,
-      0.25
-    ],
-    [
-      11,
-      "smaller",
-      "pop",
-      0,
-      0.22
-    ],
-    [
-      12,
-      "deadpan",
-      "thwump",
-      0,
-      0.22
-    ],
-    [
-      13,
-      "the",
-      "quindar",
-      -0.25,
-      0.16
-    ],
-    [
-      13,
-      "red",
-      "shing",
-      0,
-      0.3
-    ],
-    [
-      13,
-      "suit",
-      "sleigh_bells",
-      0.05,
-      0.22,
-      1.0
-    ],
-    [
-      14,
-      "gets",
-      "gasp",
-      0,
-      0.22
-    ],
-    [
-      14,
-      "santa",
-      "sparkle",
-      0,
-      0.28
-    ],
-    [
-      14,
-      "orbit",
-      "sleigh_bells",
-      0,
-      0.25,
-      1.4
+      0.32
     ],
     [
       15,
-      "harmonica",
-      "pop",
-      0,
-      0.25
-    ],
-    [
-      15,
-      "aboard",
-      "shing",
-      0,
+      "radar",
+      "sparkle",
+      0.1,
       0.2
     ],
     [
       16,
-      "shakes",
-      "sleigh_bells",
+      "year",
+      "tick",
       0,
-      0.3,
-      1.8
+      0.2
     ],
     [
       17,
-      "together",
-      "harmonica_jingle",
+      "calling",
+      "phone_ring",
       0,
-      0.42
+      0.2,
+      1.0
+    ],
+    [
+      17,
+      "christmas",
+      "sleigh_bells",
+      0,
+      0.2,
+      1.4
     ],
     [
       18,
-      "first",
-      "bell_ding",
+      "norad",
+      "shing",
       0,
       0.24
     ],
     [
       18,
-      "space",
-      "sparkle",
+      "santa",
+      "radar_ping",
+      0,
+      0.24
+    ],
+    [
+      19,
+      "thousand",
+      "kaching",
+      0,
+      0.24
+    ],
+    [
+      19,
+      "night",
+      "crowd_murmur",
+      0,
+      0.12,
+      1.2
+    ],
+    [
+      20,
+      "digit",
+      "stamp",
+      0,
+      0.22
+    ],
+    [
+      20,
+      "hang",
+      "bell_ding",
       0,
       0.2
     ],
     [
-      19,
-      "smithsonian",
-      "shutter",
-      0,
-      0.25
-    ],
-    [
-      20,
-      "houston",
-      "quindar",
-      -0.25,
-      0.16
-    ],
-    [
-      20,
-      "object",
-      "radio_crackle",
-      0,
-      0.2,
-      0.5
-    ],
-    [
       21,
-      "suit",
-      "shing",
+      "rings",
+      "phone_ring",
       0,
-      0.28
+      0.26,
+      1.3
     ],
     [
-      21,
-      "red",
+      22,
+      "santa",
       "sleigh_bells",
       0,
       0.28,
       1.2
     ],
     [
-      21,
-      "red",
+      22,
+      "santa",
       "end_sting",
       0.35,
       0.4
     ]
   ],
   "accent_words": [
-    "houston",
-    "object",
-    "ufo",
-    "silent",
-    "1965",
-    "gemini",
-    "history",
-    "celebrating",
-    "crackles",
-    "reenter",
-    "freeze",
-    "soviet",
-    "worse",
-    "calm",
-    "cheerful",
-    "eight",
-    "deadpan",
-    "red",
-    "suit",
     "santa",
-    "orbit",
-    "harmonica",
-    "bells",
-    "jingle",
-    "first",
-    "smithsonian"
+    "nuclear",
+    "colonel",
+    "ringing",
+    "kid",
+    "1955",
+    "colorado",
+    "shoup",
+    "soviet",
+    "bombers",
+    "prank",
+    "hangs",
+    "ho",
+    "again",
+    "newspaper",
+    "wrong",
+    "military",
+    "stare",
+    "hunting",
+    "calm",
+    "radar",
+    "surely",
+    "christmas",
+    "norad",
+    "thousand",
+    "digit",
+    "panic"
   ]
 }
