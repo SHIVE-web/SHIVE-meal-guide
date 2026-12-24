@@ -1,27 +1,33 @@
-# Smiley Face Short — YouTube copy
+# Smiley Face Short (v2) — YouTube copy
 
 ## Title
-He Drew the Smiley Face… and Got Just $45 😐💵
+They Sold 50 Million of His Smiley… He Got $45 😐💵
 
 ## Alternative titles
-- The $45 Doodle That Made Millions
-- Why the Smiley Face Exists
-- The Man Who Never Trademarked the Smiley 🙂
+- He Sold the World's Happiest Face for $45
+- The $45 Doodle That Made Millions (For Everyone Else)
+- Why Harvey Ball Never Sued Over the Smiley Face 🙂
 
 ## Description
-Fifty million smiley buttons sold, and the artist got forty-five dollars! In 1963, Harvey Ball was asked to cheer up the workers at a Massachusetts insurance company after a merger. He drew the yellow smiley face in about ten minutes and was paid $45. He never trademarked it. Others turned it into a fortune: two brothers added "Have a Happy Day" and sold millions of buttons, and a Frenchman trademarked it across Europe. Harvey's take? "I can only eat one steak at a time." 🙂
+"Harvey, they're selling fifty million of your—" 😱
+
+In 1963, a gloomy insurance office asked artist Harvey Ball to make its workers smile again. He grabbed yellow paper and a black pen: a circle, two dots, one grin. Ten minutes. Done. He took $45 and never trademarked it.
+
+Then two brothers added "Have a Happy Day" and sold 50 million buttons in two years. A Frenchman trademarked it in Europe, and his company still earns millions every year. Harvey's cut? Zero.
+
+So why didn't he sue? "I can only eat one steak at a time!" 🥩🙂
 
 Follow for more weird history in under 60 seconds!
 
-#smileyface #history #weirdhistory #funfacts #didyouknow #shorts #emoji #design #harveyball #todayilearned
+#smileyface #history #weirdhistory #funfacts #didyouknow #shorts #harveyball #emoji
 
 ## Hashtags
-#smileyface #history #weirdhistory #funfacts #didyouknow #shorts #emoji #design #harveyball #todayilearned
+#smileyface #history #weirdhistory #funfacts #didyouknow #shorts #harveyball #emoji #todayilearned #design
 
 ## TikTok caption
-Fifty million smiley buttons sold… and the artist got $45 😐💵 Harvey Ball drew it in 10 minutes in 1963 and never trademarked it. Did you know? 👇
+"Harvey, they're selling 50 million of your—" 😱 He drew the smiley face in 10 minutes, took $45, and never trademarked it. His reaction? Wait for it 🥩🙂
 
 #smileyface #historytok #weirdhistory #didyouknow #learnontiktok #emoji #fyp
 
 ## Tags
-smiley face, smiley face history, why the smiley face exists, Harvey Ball, who invented the smiley face, smiley face 45 dollars, smiley trademark, have a nice day, emoji history, weird history, history shorts, fun facts, did you know, 1963, design history
+smiley face, smiley face history, why the smiley face exists, Harvey Ball, who invented the smiley face, smiley face 45 dollars, smiley trademark, have a happy day, smiley company, emoji history, weird history, history shorts, fun facts, did you know, 1963
