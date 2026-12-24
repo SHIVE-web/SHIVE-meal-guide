@@ -1405,6 +1405,108 @@ def marker():
     return fade_edges(lp(gate, 60) * x, 0.01, 0.08)
 
 
+def radio_crackle(dur=1.0):
+    """Radio squelch: static burst with crackle, band-limited like a comms channel."""
+    t = t_axis(dur); n = len(t)
+    st = bp(noise(dur), 500, 4000) * (0.35 + 0.25 * np.abs(np.sin(2 * np.pi * 7 * t)))
+    cr = np.zeros(n)
+    for _ in range(40):
+        j = RNG.integers(0, n - 200); cr[j:j + 60] += RNG.standard_normal(60) * RNG.uniform(0.4, 1.0)
+    x = (st + bp(cr, 800, 6000)) * np.minimum(1, t / 0.01) * np.exp(-((t / dur) ** 4) * 3)
+    return fade_edges(x, 0.003, 0.15)
+
+
+def quindar():
+    """NASA Quindar tone: 2525 Hz beep, 250 ms."""
+    t = t_axis(0.26)
+    return fade_edges(np.sin(2 * np.pi * 2525 * t) * 0.6, 0.004, 0.01)
+
+
+def alarm(dur=1.6):
+    """Master-alarm style beeping: square-ish 900 Hz pulses."""
+    t = t_axis(dur)
+    tone = np.tanh(4 * np.sin(2 * np.pi * 880 * t)) * 0.35
+    gate = (np.sin(2 * np.pi * 4 * t) > 0).astype(float)
+    return fade_edges(lp(gate, 200) * tone, 0.005, 0.1)
+
+
+def jingle_hit(amp=1.0):
+    """One shake of a cluster of tiny sleigh bells."""
+    d = 0.5; t = t_axis(d); x = np.zeros(len(t))
+    for _ in range(9):
+        f = RNG.uniform(3800, 7600); off = RNG.uniform(0, 0.03)
+        x += np.sin(2 * np.pi * f * (t - off)) * np.exp(-(t - off).clip(0) * RNG.uniform(14, 24)) * (t > off) * RNG.uniform(0.3, 1)
+    x += hp(noise(d), 5000) * np.exp(-t * 30) * 0.4
+    return x * amp
+
+
+def sleigh_bells(dur=2.6, rate=6.0):
+    out = np.zeros(int((dur + 0.6) * SR)); k = 0
+    while k / rate < dur:
+        x = jingle_hit(0.6 + 0.4 * (k % 2 == 0)); j = int(k / rate * SR); out[j:j + len(x)] += x[: len(out) - j]; k += 1
+    return fade_edges(out, 0.005, 0.3)
+
+
+def harmonica_note(freq, dur, amp=1.0):
+    t = t_axis(dur)
+    vib = 1 + 0.004 * np.sin(2 * np.pi * 5.5 * t)
+    ph = 2 * np.pi * np.cumsum(freq * vib) / SR
+    x = sum(a * np.sin(k * ph) for k, a in ((1, 1.0), (2, 0.55), (3, 0.45), (4, 0.2), (5, 0.12)))
+    x = np.tanh(1.6 * x) + bp(noise(dur), freq, freq * 3) * 0.05
+    env = np.minimum(1, t / 0.03) * np.minimum(1, (dur - t) / 0.05).clip(0)
+    return x * env * amp
+
+
+def harmonica_jingle():
+    """'Jingle Bells' chorus phrase on a reedy harmonica with sleigh bells on the beat (public-domain tune)."""
+    F = lambda m: 440.0 * 2 ** ((m - 69) / 12)
+    E, G, C, D, Fh = 76, 79, 72, 74, 77
+    q = 0.24
+    mel = [(E, 1), (E, 1), (E, 2), (E, 1), (E, 1), (E, 2), (E, 1), (G, 1), (C, 1.5), (D, 0.5), (E, 4)]
+    total = sum(b for _, b in mel) * q
+    out = np.zeros(int((total + 1.2) * SR)); tt = 0.0
+    for m, b in mel:
+        x = harmonica_note(F(m), b * q * 0.92, 0.5); j = int(tt * SR); out[j:j + len(x)] += x[: len(out) - j]; tt += b * q
+    k = 0
+    while k * q < total:
+        x = jingle_hit(0.45 if k % 2 else 0.7); j = int(k * q * SR); out[j:j + len(x)] += x[: len(out) - j]; k += 1
+    return fade_edges(out, 0.005, 0.4)
+
+
+def rocket_rumble(dur=3.0):
+    t = t_axis(dur)
+    x = lp(noise(dur), 180) * 1.0 + bp(noise(dur), 300, 1200) * 0.25
+    return fade_edges(x * np.minimum(1, t / 0.4) * np.exp(-((t / dur) ** 3) * 2), 0.01, 0.5)
+
+
+def space_bed():
+    """60s space-age bed: soft detuned pad, slow pulse bass, twinkling vibraphone arpeggio, D minor, 92 bpm."""
+    bpm = 92; beat = 60 / bpm; bars = 34
+    dur = bars * 4 * beat
+    out = np.zeros(int(dur * SR) + SR)
+    F = lambda m: 440.0 * 2 ** ((m - 69) / 12)
+    prog = [(38, [62, 65, 69]), (34, [62, 65, 70]), (36, [60, 64, 67]), (33, [61, 64, 69])]
+    for b in range(bars):
+        root, ch = prog[b % 4]
+        bs = b * 4 * beat; L = 4 * beat
+        t = t_axis(L)
+        pad = sum(np.sin(2 * np.pi * F(m) * dt * t) for m in ch for dt in (0.997, 1.003)) * 0.03
+        pad *= np.minimum(1, t / 0.6) * np.minimum(1, (L - t) / 0.6)
+        j = int(bs * SR); out[j:j + len(pad)] += pad[: len(out) - j]
+        for qn in range(4):
+            tb = t_axis(beat * 0.9)
+            x = np.sin(2 * np.pi * F(root) * tb) * np.exp(-tb * 4) * 0.22
+            j = int((bs + qn * beat) * SR); out[j:j + len(x)] += x[: len(out) - j]
+        arp = ch + [ch[1] + 12, ch[2] + 12, ch[1] + 12]
+        for e in range(8):
+            if (b + e) % 3 == 2: continue
+            tb = t_axis(1.0); fq = F(arp[e % len(arp)] + 12)
+            x = (np.sin(2 * np.pi * fq * tb) + 0.25 * np.sin(2 * np.pi * fq * 4 * tb)) * np.exp(-tb * 3.5) * (1 + 0.3 * np.sin(2 * np.pi * 6 * tb)) * 0.05
+            j = int((bs + e * beat / 2) * SR); out[j:j + len(x)] += x[: len(out) - j]
+    out = out[: int(dur * SR)]
+    return fade_edges(out, 0.02, 0.02)
+
+
 def main():
     sfx = {
         "thwump": thwump(), "flame_whoosh": flame_whoosh(), "fire_crackle": fire_crackle(),
@@ -1453,6 +1555,11 @@ def main():
     for name, x in {"kaching": kaching(), "marker": marker()}.items():
         save(os.path.join(ROOT, "sfx", name + ".wav"), x)
     save(os.path.join(ROOT, "music", "sunny.wav"), sunny_bed(), peak=0.8)
+    # Gemini 6 "Jingle Bells" Short
+    for name, x in {"radio_crackle": radio_crackle(), "quindar": quindar(), "alarm": alarm(), "sleigh_bells": sleigh_bells(),
+                    "harmonica_jingle": harmonica_jingle(), "rocket_rumble": rocket_rumble()}.items():
+        save(os.path.join(ROOT, "sfx", name + ".wav"), x)
+    save(os.path.join(ROOT, "music", "space.wav"), space_bed(), peak=0.8)
     print("assets written to", os.path.abspath(ROOT))
 
 

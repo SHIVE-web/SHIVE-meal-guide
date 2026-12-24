@@ -125,6 +125,11 @@ def mix_voice_music_sfx(voice_wav, plan, out_mp3, sample_rate=44100):
     for a, b, g in plan.get("voice_boost") or []:
         # lift whole lines, ramping in over 0.1 s and out over 0.2 s
         vchain += f",volume='1+{float(g) - 1:.3f}*clip(min((t-{a:.3f})/0.1,({b:.3f}-t)/0.2),0,1)':eval=frame"
+    for a, b in plan.get("voice_radio") or []:
+        # radio-comms colour: band-limit to ~350 Hz-3.4 kHz with a mid bump, only inside the window
+        en = f"enable='between(t,{a:.3f},{b:.3f})'"
+        vchain += (f",highpass=f=350:{en},highpass=f=350:{en},lowpass=f=3400:{en},lowpass=f=3400:{en}"
+                   f",equalizer=f=1800:t=q:w=1.0:g=5:{en},volume=1.35:{en}")
     if tail > 0:
         vchain += f",apad=pad_dur={tail:.3f}"  # finite pad keeps amix duration=first working
     inputs = ["-i", voice_wav]

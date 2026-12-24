@@ -274,6 +274,13 @@ def main():
         boosts.append([round(max(0.0, ws[0]["start"] - 0.1), 3), round(end, 3), gain])
     if boosts:
         plan["voice_boost"] = boosts
+    # radio-comms EQ over whole lines: [[first_line, last_line], ...] (band-limited, slightly driven)
+    radio = []
+    for l0, l1 in PROJECT.get("radio_lines", []):
+        ws = [w for w in words if l0 <= w["line"] <= l1]
+        radio.append([round(max(0.0, ws[0]["start"] - 0.05), 3), round(ws[-1]["end"] + 0.08, 3)])
+    if radio:
+        plan["voice_radio"] = radio
     with open(args.plan, "w", encoding="utf-8") as f:
         json.dump(plan, f, indent=2)
     run_process_audio(voice, args.plan, args.out)
