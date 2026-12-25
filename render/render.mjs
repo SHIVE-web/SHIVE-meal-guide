@@ -94,6 +94,24 @@ async function video(workers) {
   await mux(silent, tl);
   console.log("wrote", `${total} frames`);
 }
+// re-render only the end: keep the first `fromSec` seconds of the existing output, render the rest
+async function videoFrom(fromSec, workers = 4) {
+  const srv = await serve(); const port = srv.address().port;
+  const tl = JSON.parse(await readFile(path.join(ROOT, "build/timeline.json"), "utf8"));
+  const total = Math.round(tl.duration * 30), F = Math.round(fromSec * 30);
+  const name = path.join(ROOT, `outputs/${PROJECT.name}${(PROJECT.width || 1080) > (PROJECT.height || 1920) ? "" : "_short"}.mp4`);
+  const dir = path.join(ROOT, "build/chunks"); await rm(dir, { recursive: true, force: true }); await mkdir(dir, { recursive: true });
+  const head = path.join(dir, "head.mp4");
+  await run("ffmpeg", ["-y", "-loglevel", "error", "-i", name, "-an", "-frames:v", String(F), "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-pix_fmt", "yuv420p", "-r", "30", head]);
+  const per = Math.ceil((total - F) / workers); const files = [head]; const jobs = [];
+  for (let w = 0; w < workers; w++) { const a = F + w * per, b = Math.min(total, F + (w + 1) * per); if (a >= b) break; const f = path.join(dir, `chunk_${w}.mp4`); files.push(f); jobs.push(renderChunk(port, a, b, f)); }
+  await Promise.all(jobs); srv.close();
+  const list = path.join(dir, "list.txt"); await writeFile(list, files.map((f) => `file '${f}'`).join("\n"));
+  const silent = path.join(dir, "video.mp4");
+  await run("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list, "-c", "copy", silent]);
+  await mux(silent, tl);
+  console.log("wrote", `${total} frames (${total - F} new)`);
+}
 // master the mix to about -14 LUFS for Shorts and put it on the picture (the picture is copied untouched);
 // "master_boost" windows from the timeline lift whole lines (e.g. the hook and the ending) after mastering
 async function mux(silent, tl) {
@@ -122,5 +140,6 @@ async function remux() {
 const [mode, arg, arg2] = process.argv.slice(2);
 if (mode === "preview") await preview(arg ? arg.split(",").map(Number) : null);
 else if (mode === "video") await video(arg === "--workers" ? Number(arg2) : 4);
+else if (mode === "video-from") await videoFrom(Number(arg), arg2 ? Number(arg2) : 4);
 else if (mode === "remux") await remux();
-else console.log("usage: render.mjs preview [times] | video [--workers N]");
+else console.log("usage: render.mjs preview [times] | video [--workers N] | video-from SECONDS [workers] | remux");

@@ -13,7 +13,7 @@
     "thwump": 0.45
   },
   "tail": 1.0,
-  "end_hold": 0.85,
+  "end_hold": 3.4,
   "voice_eq": "highpass=f=80,equalizer=f=260:t=q:w=1.1:g=-1.5,highshelf=f=4000:g=2",
   "trim_keep": 0.22,
   "crossfade_ms": 30,
@@ -689,6 +689,27 @@
       "end_sting",
       0.05,
       0.325
+    ],
+    [
+      16,
+      "tank",
+      "pop",
+      0.6,
+      0.3
+    ],
+    [
+      16,
+      "tank",
+      "bell_ding",
+      0.65,
+      0.35
+    ],
+    [
+      16,
+      "tank",
+      "sparkle",
+      0.7,
+      0.3
     ]
   ],
   "accent_words": [

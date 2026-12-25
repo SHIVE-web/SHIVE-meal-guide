@@ -188,7 +188,7 @@
     "fade_out": 0.6
   },
   "voice_gain": 1.6,
-  "tail": 0.436,
+  "tail": 2.986,
   "tail_echo_at": 52.46,
   "sfx": [
     {
@@ -822,6 +822,30 @@
       "file": "assets/sfx/end_sting.wav",
       "volume": 0.325,
       "name": "end_sting",
+      "line": 16,
+      "word": "tank"
+    },
+    {
+      "time": 53.06,
+      "file": "assets/sfx/pop.wav",
+      "volume": 0.3,
+      "name": "pop",
+      "line": 16,
+      "word": "tank"
+    },
+    {
+      "time": 53.11,
+      "file": "assets/sfx/bell_ding.wav",
+      "volume": 0.35,
+      "name": "bell_ding",
+      "line": 16,
+      "word": "tank"
+    },
+    {
+      "time": 53.16,
+      "file": "assets/sfx/sparkle.wav",
+      "volume": 0.3,
+      "name": "sparkle",
       "line": 16,
       "word": "tank"
     }

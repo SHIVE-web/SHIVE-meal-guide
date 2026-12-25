@@ -184,6 +184,12 @@ let alarmGlow, alarmLamp;
 const vise = new THREE.Group(); lab.add(vise);
 for (const s of [-1, 1]) { const j = box(0.12, 0.2, 0.28, M.std(0x3a4a8a, { roughness: 0.4, metalness: 0.4 }), s * 0.42, 1.05, -0.15, vise); withOutline(j, 0.004); }
 const tank = makeTank(lab);
+const subBtn = new THREE.Group(); subBtn.position.set(-0.62, 0.955, 0.12); lab.add(subBtn);
+{ const b = cyl(0.17, 0.19, 0.08, MAT.dark, 0, 0.04, 0, subBtn, 24); withOutline(b, 0.005); }
+const subDome = mesh(new THREE.SphereGeometry(0.13, 24, 12, 0, PI * 2, 0, PI / 2), M.std(0xe82020, { roughness: 0.25, emissive: 0xff1010, emissiveIntensity: 0.35 })); subDome.position.y = 0.08; subBtn.add(subDome);
+const subLabel = makeBoard(0.5, 0.14, (g, w, h) => { g.fillStyle = "#e82020"; g.beginPath(); g.roundRect(3, 3, w - 6, h - 6, 30); g.fill(); signText(g, "SUBSCRIBE", w / 2, h / 2 + 3, h * 0.6, "#ffffff", null); }, { frame: false, glow: 0.8, parent: subBtn, transparent: true }); subLabel.position.set(0, 0.04, 0.2); subLabel.rotation.x = -0.35;
+const subSign = makeBoard(2.2, 0.62, (g, w, h) => { g.fillStyle = "#e82020"; g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 60); g.fill(); g.lineWidth = 12; g.strokeStyle = "#ffffff"; g.stroke(); signText(g, "SUBSCRIBED! 🔔", w / 2, h / 2 + 6, h * 0.46, "#ffffff", null); }, { frame: false, glow: 0.9, parent: lab, transparent: true }); subSign.visible = false;
+const subFx = makePuffs(18, TEX.glowWhite, 0xffd23f, THREE.AdditiveBlending); adopt(subFx, lab);
 const saw = makeSaw(lab);
 const powderPile = mesh(new THREE.SphereGeometry(0.16, 20, 10, 0, PI * 2, 0, PI / 2), MAT.powder); powderPile.scale.set(1.4, 0.45, 1.0); lab.add(powderPile);
 const handPowder = mesh(new THREE.SphereGeometry(0.06, 12, 8), MAT.powder); lab.add(handPowder);
@@ -222,7 +228,7 @@ const ASST = V(-0.62, 0, -0.78);
 
 function labBase(t, o = {}) {
   asst.root.visible = false; rival.root.visible = false; crowd.forEach((c) => (c.root.visible = false)); hero.root.visible = false;
-  [sparks, puff, squirt, popcorn, glints].forEach(hide); powderPile.visible = false; handPowder.visible = false;
+  [sparks, puff, squirt, popcorn, glints, subFx].forEach(hide); powderPile.visible = false; handPowder.visible = false; subBtn.visible = false; subSign.visible = false; subDome.position.y = 0.08; alarmLamp.material.color.set(0xff2020); alarmLamp.material.emissive.set(0xff1010); alarmGlow.material.color.set(0xff2a1a);
   // tank on the bench (present) or standing on the scale (flashback)
   tankSplit(tank, o.split || 0);
   if (o.morning) { tank.position.copy(SCALE).add(V(0, 0.1 + 0.68, 0)); tank.rotation.set(0, 0, 0); vise.visible = false; redrawBoard(dial, o.dial || "0"); }
@@ -647,17 +653,32 @@ function setup16a(t) {
 const eggCopy = egg.clone(); kit.add(eggCopy); eggCopy.visible = false;
 function eggOnPlate(on, t) { eggCopy.visible = on; eggCopy.position.set(0.15, 0.948, -1.5); eggCopy.scale.setScalar(on ? 1 + 0.15 * Math.max(0, 1 - (t - tFree) / 0.2) : 1); }
 // 16b: the loop — back in the lab: he holds up the cut tank, wink; the rival on the floor behind, dusted white
-const rig16b = makeRig([{ t: C(tAll16), c: FR(heroHead().add(V(0.3, -0.25, 0)), 4.0, -18, 8, 46) }, { t: tTank16, c: FR(heroHead().add(V(0.3, -0.25, 0)), 3.4, -14, 8, 46) }, { t: DUR, c: FR(heroHead().add(V(0.3, -0.25, 0)), 3.25, -12, 8, 46) }]);
+const tSub = tTank16 + 0.6;
+const rig16b = makeRig([{ t: C(tAll16), c: FR(heroHead().add(V(0.3, -0.25, 0)), 4.0, -18, 8, 46) }, { t: tTank16, c: FR(heroHead().add(V(0.3, -0.25, 0)), 3.4, -14, 8, 46) }, { t: tSub - 0.1, c: FR(heroHead().add(V(-0.15, -0.35, 0.1)), 3.9, -6, 8, 46) }, { t: DUR, c: FR(heroHead().add(V(-0.25, -0.15, 0.2)), 4.9, -4, 8, 48) }]);
 function setup16b(t) {
   labBase(t, { split: 1, alarm: false }); spilled(t);
   poseAt(hero, HERO, -0.15, {});
-  hero.pose(P({ rh: [0.3, 1.55, 0.35], lh: [-0.3, 0.98, 0.1], lean: -0.05, rpole: [0.7, -0.4, -0.4] }));
-  face(hero, t, 0.3, t > tTank16 - 0.25 ? { eyes: "wink", mouth: "grin", brow: 0.5 } : { eyes: "smug", mouth: "smirk", brow: 0.2 });
+  subBtn.visible = true;
+  const reach = sstep(tSub - 0.3, tSub - 0.02, t), press = t > tSub ? Math.max(0, 1 - (t - tSub) / 0.25) : 0;
+  const bw = hero.root.worldToLocal(subBtn.localToWorld(V(0, 0.2 - 0.06 * press, 0)));
+  const lh = [lerp(-0.3, bw.x, reach), lerp(0.98, bw.y, reach), lerp(0.1, bw.z, reach)];
+  subDome.position.y = 0.08 - 0.05 * press;
+  hero.pose(P({ rh: [0.3, 1.55, 0.35], lh, lean: -0.05 + 0.2 * reach, rpole: [0.7, -0.4, -0.4], lpole: [-0.7, -0.3, -0.3] }));
+  face(hero, t, 0.3, t > tSub ? { eyes: "happy", mouth: "grin", brow: 0.6 } : t > tTank16 - 0.25 ? { eyes: "wink", mouth: "grin", brow: 0.5 } : { eyes: "smug", mouth: "smirk", brow: 0.2 });
+  if (t > tSub) {
+    const pulse = 0.5 + 0.5 * Math.sin(t * 9);
+    alarmLamp.material.color.set(0x30ff60); alarmLamp.material.emissive.set(0x20ff40); alarmLamp.material.emissiveIntensity = 0.8 + 1.4 * pulse;
+    alarmGlow.visible = true; alarmGlow.material.color.set(0x30ff60); alarmGlow.material.opacity = 0.5 + 0.5 * pulse; alarmGlow.scale.setScalar(1.3 + pulse * 0.8);
+    burst(subFx, t, tSub, subBtn.position.clone().add(V(0, 0.2, 0)), { life: 0.9, spread: 0.6, rise: 0.7, size: 0.08, op: 1, stagger: 0.3 });
+  }
   // he holds the top half (with the valve) up like a trophy
   const hi = tank.userData.hi; tank.position.set(0, 1.1, -0.15); tank.rotation.set(0, 0, PI / 2); tank.updateMatrixWorld(true); hi.visible = true;
   const hw = hero.handWorld("r"); const local = tank.worldToLocal(hw.clone()); hi.position.copy(local).add(V(-0.05, -0.15, 0)); hi.rotation.set(0, 0, -PI / 2 + 0.3);
-  rivalFall(t, -10); face(rival, t, 0.6, { eyes: "closed", mouth: "wavy", brow: 1.0 }); bucket.position.copy(RIV_GRAB).add(V(0.6, 0.12, 0.75)); bucket.rotation.set(PI / 2, 0, 0.4);
-  return { ...punch(rig16b(t), t, tTank16 - 0.04, 0.06, 0.12), mood: "lab", center: V(0, 0, 0), shadow: 4 };
+  rivalFall(t, -10); face(rival, t, 0.6, t > tSub + 0.3 ? { eyes: "dot", mouth: "wavy", brow: 0.8 } : { eyes: "closed", mouth: "wavy", brow: 1.0 }); bucket.position.copy(RIV_GRAB).add(V(0.6, 0.12, 0.75)); bucket.rotation.set(PI / 2, 0, 0.4);
+  if (t > tSub + 0.3) { const up = easeOut(clamp((t - tSub - 0.3) / 0.3)); rival.pose(P({ lh: [-0.45, 1.9, 0.2], rh: [lerp(0.45, 0.25, up), lerp(1.9, 1.5, up), lerp(0.2, 0.75, up)], lf: [-0.15, 0.1, 0.4], rf: [0.15, 0.15, 0.45], lpole: [-1, 0, 0], rpole: [1, 0, 0] })); }
+  const c = rig16b(t);
+  const sp = showPop(subSign, t, tSub + 0.05, 0.72); subSign.position.set(-0.25, 2.72, 0.35); subSign.lookAt(c.pos);
+  return { ...punch(punch(c, t, tTank16 - 0.04, 0.06, 0.12), t, tSub - 0.03, 0.08, 0.12), mood: "lab", center: V(0, 0, 0), shadow: 4 };
 }
 
 // ================================================================== thumbnail (?thumb)
