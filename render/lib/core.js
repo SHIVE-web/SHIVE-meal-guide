@@ -3,6 +3,14 @@
 // A scene module (render/scenes/<name>.js) imports this, builds its sets and calls installFrames().
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
+import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 export { THREE, RoundedBoxGeometry };
 
 export const FPS = 30;
@@ -46,6 +54,34 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 export const scene = new THREE.Scene();
 export const camera = new THREE.PerspectiveCamera(40, W / H, 0.05, 600);
+// "real" look (project.json "look": "real", or ?real / ?flat in the URL): image-based light and reflections,
+// ambient occlusion where things meet, camera depth of field, soft glow on bright lights, a light vignette
+export const REAL = new URLSearchParams(location.search).has("real") || (TL.look === "real" && !new URLSearchParams(location.search).has("flat"));
+let composer = null, bokeh = null; const QP = new URLSearchParams(location.search);
+if (REAL) {
+  renderer.shadowMap.type = THREE.VSMShadowMap;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.22;
+  composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 2 }));
+  composer.addPass(new RenderPass(scene, camera));
+  const ao = new GTAOPass(scene, camera, W, H);
+  ao.updateGtaoMaterial({ radius: 0.5, distanceExponent: 1.4, thickness: 1.5, scale: 1.15, samples: 8 });
+  ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 4, rings: 2, samples: 8 });
+  ao.blendIntensity = 1.0; if (!QP.has("noao")) composer.addPass(ao);
+  // glows, particles and other see-through effects are not solid: keep them out of the occlusion pass
+  const aoRender = ao.render.bind(ao); ao.render = (...a) => {
+    const hid = [sky]; scene.traverseVisible((o) => { if (o.isSprite || o.isPoints || (o.material && !Array.isArray(o.material) && (o.material.blending === THREE.AdditiveBlending || (o.material.transparent && o.material.depthWrite === false)))) hid.push(o); });
+    hid.forEach((o) => (o.visible = false)); aoRender(...a); hid.forEach((o) => (o.visible = true));
+  };
+  bokeh = new BokehPass(scene, camera, { focus: 3, aperture: 0.004, maxblur: 0.008 }); if (!QP.has("nobokeh")) composer.addPass(bokeh);
+  if (!QP.has("nobloom")) composer.addPass(new UnrealBloomPass(new THREE.Vector2(W / 4, H / 4), 0.22, 0.45, 1.6));
+  composer.addPass(new OutputPass());
+  composer.addPass(new ShaderPass({
+    uniforms: { tDiffuse: { value: null }, amt: { value: 0.32 } },
+    vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+    fragmentShader: "uniform sampler2D tDiffuse; uniform float amt; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); vec2 d = vUv - 0.5; d.x *= 0.75; float v = smoothstep(0.85, 0.25, length(d)); c.rgb *= mix(1.0 - amt, 1.0, v); c.rgb = mix(c.rgb, c.rgb * vec3(1.03, 1.0, 0.96), 0.6); gl_FragColor = c; }",
+  }));
+}
 scene.fog = new THREE.Fog(0xf2d6a8, 20, 90);
 
 // ------------------------------------------------------------------ textures
@@ -119,6 +155,7 @@ export const sun = new THREE.DirectionalLight(0xffe2b0, 2.6);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 90 });
 sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02; sun.shadow.radius = 4;
+if (REAL) { sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 7; sun.shadow.blurSamples = 16; sun.shadow.bias = -0.0002; }
 scene.add(sun, sun.target);
 export function setShadowBox(half) { const c = sun.shadow.camera; if (c.right !== half) { Object.assign(c, { left: -half, right: half, top: half, bottom: -half }); c.updateProjectionMatrix(); } }
 
@@ -494,7 +531,8 @@ export function installFrames({ segments, allSets, flash, warm = [], sat = 0.96,
     applyMood(c.mood, c.center || V(c.look.x, 0, c.look.z));
     setShadowBox(c.shadow || 14);
     sky.position.copy(camera.position);
-    renderer.render(scene, camera);
+    if (composer) { bokeh.uniforms.focus.value = c.focus ?? camera.position.distanceTo(c.look); composer.render(); }
+    else renderer.render(scene, camera);
     return c;
   }
   function renderAt(t) {

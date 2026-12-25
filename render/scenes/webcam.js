@@ -522,5 +522,5 @@ installFrames({
     { t0: CUT(16), t1: DUR + 1, show: [lab], setup: DBG(setup16), push: 0.03 },
   ],
   allSets, flash: true, post: THUMB ? thumbText : null,
-  warm: THUMB ? [] : [0.3, 1.2, 2.2, 3.5, 5.0, 6.0, 7.5, 10, 11.9, 13, 14.5, 16.5, 19, 20.8, 22, 23.6, 25, 26.6, 28.5, 30.6, 32.5, 35, 37, 40, 43, 45.5, 48],
+  warm: THUMB || new URLSearchParams(location.search).has("nowarm") ? [] : [0.3, 1.2, 2.2, 3.5, 5.0, 6.0, 7.5, 10, 11.9, 13, 14.5, 16.5, 19, 20.8, 22, 23.6, 25, 26.6, 28.5, 30.6, 32.5, 35, 37, 40, 43, 45.5, 48],
 });
