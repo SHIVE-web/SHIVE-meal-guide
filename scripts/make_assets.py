@@ -1556,6 +1556,26 @@ def xmas_bed():
     return fade_edges(out, 0.02, 0.02)
 
 
+def frost():
+    """Ice crystallising: a bright glassy shimmer of tiny cracks rising in density."""
+    d = 1.2; t = t_axis(d); out = np.zeros(len(t))
+    for k in range(70):
+        ts = (k / 70) ** 0.7 * d * 0.85; j = int(ts * SR); tb = t_axis(0.06)
+        f = RNG.uniform(3000, 9000)
+        x = np.sin(2 * np.pi * f * tb) * np.exp(-tb * 90) * RNG.uniform(0.3, 1.0)
+        out[j:j + len(x)] += x[: len(out) - j]
+    out += hp(noise(d), 6000) * np.minimum(1, t / 0.3) * np.exp(-((t / d) ** 2) * 3) * 0.15
+    return fade_edges(out, 0.005, 0.15)
+
+
+def fan_whir(dur=2.0):
+    """Small 1920s electric desk fan: motor hum plus blade chop."""
+    t = t_axis(dur)
+    hum = np.sin(2 * np.pi * 120 * t) * 0.3 + np.sin(2 * np.pi * 240 * t) * 0.15
+    chop = bp(noise(dur), 300, 2000) * (0.6 + 0.4 * np.sin(2 * np.pi * 28 * t))
+    return fade_edges((hum + chop * 0.6) * np.minimum(1, t / 0.25), 0.01, 0.3)
+
+
 def main():
     sfx = {
         "thwump": thwump(), "flame_whoosh": flame_whoosh(), "fire_crackle": fire_crackle(),
@@ -1613,6 +1633,9 @@ def main():
     for name, x in {"phone_ring": phone_ring(), "radar_ping": radar_ping()}.items():
         save(os.path.join(ROOT, "sfx", name + ".wav"), x)
     save(os.path.join(ROOT, "music", "xmas.wav"), xmas_bed(), peak=0.8)
+    # frozen-food Short
+    for name, x in {"frost": frost(), "fan_whir": fan_whir()}.items():
+        save(os.path.join(ROOT, "sfx", name + ".wav"), x)
     print("assets written to", os.path.abspath(ROOT))
 
 

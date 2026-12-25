@@ -192,6 +192,7 @@ export function drawFace(g, st, look) {
   else if (mouth === "frown") { g.moveTo(w / 2 - 38, my + 16); g.quadraticCurveTo(w / 2, my - 14, w / 2 + 38, my + 16); g.stroke(); }
   else if (mouth === "flat") { g.moveTo(w / 2 - 34, my + 4); g.lineTo(w / 2 + 34, my + 4); g.stroke(); }
   else if (mouth === "smirk") { g.moveTo(w / 2 - 36, my + 6); g.quadraticCurveTo(w / 2 + 10, my + 18, w / 2 + 42, my - 12); g.stroke(); }
+  else if (mouth === "tongue") { g.moveTo(w / 2 - 40, my - 2); g.quadraticCurveTo(w / 2, my + 14, w / 2 + 40, my - 2); g.stroke(); g.fillStyle = "#e8607a"; g.beginPath(); g.ellipse(w / 2 + 16, my + 18, 17, 24, -0.3, 0, 7); g.fill(); g.lineWidth = 7; g.stroke(); g.beginPath(); g.moveTo(w / 2 + 13, my + 6); g.lineTo(w / 2 + 18, my + 28); g.lineWidth = 4; g.stroke(); }
   else if (mouth === "wavy") { g.moveTo(w / 2 - 40, my + 4); for (let k = 1; k <= 8; k++) g.lineTo(w / 2 - 40 + k * 10, my + 4 + (k % 2 ? -8 : 8)); g.stroke(); }
   if (st.blush) { g.fillStyle = "rgba(255,140,140,0.28)"; for (const s of [-1, 1]) { g.beginPath(); g.arc(w / 2 + s * 120, 300, 26, 0, 7); g.fill(); } }
   if (st.sweat) { // blue sweat drop at the temple

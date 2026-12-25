@@ -1,8 +1,8 @@
 {
-  "name": "norad",
-  "scene": "norad",
+  "name": "frozen",
+  "scene": "frozen",
   "music": {
-    "file": "assets/music/xmas.wav",
+    "file": "assets/music/oldtime_pizz.wav",
     "volume": 0.09,
     "fade_out": 0.6
   },
@@ -10,158 +10,132 @@
   "beats": [
     [
       "up",
-      25.0,
-      1.08
-    ],
-    [
-      "quote",
-      29.2,
-      1.05
-    ],
-    [
-      "up",
       20.8,
-      1.05
-    ],
-    [
-      "up",
-      16.7,
-      1.05
-    ],
-    [
-      "base",
-      9.2,
-      1.03
+      1.06
     ],
     [
       "quote",
       25.0,
-      1.04
-    ],
-    [
-      "base",
-      9.2,
-      1.03
-    ],
-    [
-      "snap",
-      29.2,
       1.05
-    ],
-    [
-      "up",
-      20.8,
-      1.05
-    ],
-    [
-      "base",
-      10.0,
-      1.03
-    ],
-    [
-      "up",
-      16.7,
-      1.05
-    ],
-    [
-      "down",
-      -12.5,
-      0.98
-    ],
-    [
-      "quote",
-      33.3,
-      1.05
-    ],
-    [
-      "down",
-      -16.7,
-      0.98
     ],
     [
       "quote",
       -12.5,
-      0.95
-    ],
-    [
-      "up",
-      16.7,
-      1.0
-    ],
-    [
-      "base",
-      10.0,
-      1.03
-    ],
-    [
-      "up",
-      20.8,
-      1.05
-    ],
-    [
-      "snap",
-      25.0,
-      1.05
-    ],
-    [
-      "down",
-      -16.7,
       0.97
     ],
     [
+      "base",
+      9.2,
+      1.04
+    ],
+    [
+      "taunt",
+      20.8,
+      0.98
+    ],
+    [
       "up",
       16.7,
+      1.05
+    ],
+    [
+      "up",
+      20.8,
+      1.05
+    ],
+    [
+      "base",
+      10.0,
+      1.03
+    ],
+    [
+      "snap",
+      25.0,
+      1.04
+    ],
+    [
+      "down",
+      -20.8,
+      0.98
+    ],
+    [
+      "base",
+      10.0,
+      1.03
+    ],
+    [
+      "up",
+      16.7,
+      1.05
+    ],
+    [
+      "drop",
+      -25.0,
+      0.97
+    ],
+    [
+      "snap",
+      29.2,
+      1.05
+    ],
+    [
+      "base",
+      10.0,
+      1.03
+    ],
+    [
+      "base",
+      12.5,
       1.04
     ],
     [
       "snap",
       29.2,
-      1.04
+      1.05
+    ],
+    [
+      "quote",
+      -12.5,
+      0.97
     ]
   ],
   "word_fx": [
     [
-      8,
-      "ho",
-      0,
-      1.0,
-      0.12,
+      3,
+      "faster",
+      -4,
+      0.95,
+      0.18,
       0.0
     ],
     [
-      12,
-      "stare",
+      10,
+      "bank",
       0,
       0.98,
       0.2,
       0.0
     ],
     [
-      14,
-      "calm",
+      13,
+      "grey",
       0,
       0.97,
       0.2,
       0.0
     ],
     [
-      20,
-      "one",
-      0,
-      0.97,
-      0.2,
+      13,
+      "mush",
+      -4,
+      0.95,
+      0.0,
       0.0
     ]
   ],
-  "radio_lines": [
-    [
-      6,
-      6
-    ]
-  ],
+  "radio_lines": [],
   "shake": {
-    "boom": 0.3,
-    "alarm": 0.05
+    "boom": 0.25
   },
   "tail": 1.0,
   "end_hold": 0.85,
@@ -172,558 +146,583 @@
   "pitch_clamp_st": 5.0,
   "line_gain": [
     [
-      21,
-      22,
+      1,
+      1,
+      1.5
+    ],
+    [
+      17,
+      18,
       1.3
     ],
     [
-      22,
-      22,
-      1.35
+      18,
+      18,
+      1.6
     ]
   ],
   "master_boost": [
     [
       1,
+      1,
+      2.5
+    ],
+    [
       2,
-      1.45
+      2,
+      1.3
     ],
     [
-      21,
-      22,
-      1.5
+      17,
+      18,
+      1.6
     ],
     [
-      22,
-      22,
-      1.4
+      18,
+      18,
+      1.9
     ]
   ],
   "music_duck": [],
   "sfx_cues": [
     [
       1,
-      "santa",
+      "fan",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
       1,
-      "nuclear",
+      "tiny",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      1,
+      "after",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
       2,
-      "colonel",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      2,
-      "ringing",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      3,
-      "a",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      3,
-      "santa",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      4,
-      "december",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      4,
-      "inside",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      5,
-      "colonel",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      5,
-      "soviet",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      6,
-      "is",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      7,
-      "shoup",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      8,
-      "instead",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      9,
-      "then",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      9,
-      "again",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      10,
-      "a",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      11,
-      "now",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      11,
-      "military",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      12,
       "his",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
-      13,
-      "we're",
+      2,
+      "i",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
-      14,
-      "shoup",
+      2,
+      "popsicle",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
-      15,
-      "put",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      15,
-      "radar",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      16,
-      "surely",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      17,
+      3,
       "but",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
-      18,
-      "today",
+      4,
+      "next",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
-      19,
-      "over",
+      4,
+      "rival",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
-      20,
+      5,
+      "why",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      6,
+      "so",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      7,
+      "inuit",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      8,
+      "at",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      8,
+      "fish",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      9,
+      "months",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      10,
+      "but",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      11,
+      "but",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      11,
       "one",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
-      20,
-      "colonel",
+      12,
+      "then",
       "cut_whoosh",
       -0.12,
       0.16
-    ],
-    [
-      21,
-      "if",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      22,
-      "don't",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      22,
-      "santa",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      1,
-      "would",
-      "phone_ring",
-      0.0,
-      0.16,
-      1.0
-    ],
-    [
-      1,
-      "nuclear",
-      "boom",
-      0,
-      0.14
-    ],
-    [
-      1,
-      "war",
-      "alarm",
-      0,
-      0.1,
-      1.0
-    ],
-    [
-      2,
-      "ringing",
-      "phone_ring",
-      -0.05,
-      0.3,
-      1.6
-    ],
-    [
-      3,
-      "santa",
-      "pop",
-      0,
-      0.22
-    ],
-    [
-      4,
-      null,
-      "time_whoosh",
-      -0.08,
-      0.28
-    ],
-    [
-      4,
-      "1955",
-      "pop",
-      0,
-      0.2
-    ],
-    [
-      4,
-      "command",
-      "wind",
-      0,
-      0.12,
-      1.5
-    ],
-    [
-      5,
-      "harry",
-      "shing",
-      0,
-      0.2
-    ],
-    [
-      5,
-      "skies",
-      "radar_ping",
-      0,
-      0.22
-    ],
-    [
-      5,
-      "bombers",
-      "radar_ping",
-      0,
-      0.2
-    ],
-    [
-      6,
-      "santa",
-      "sparkle",
-      0,
-      0.2
-    ],
-    [
-      7,
-      "prank",
-      "thwump",
-      0,
-      0.2
-    ],
-    [
-      7,
-      "hangs",
-      "clank",
-      0,
-      0.16
-    ],
-    [
-      8,
-      "throat",
-      "gasp",
-      0,
-      0.12
-    ],
-    [
-      9,
-      "phone",
-      "phone_ring",
-      0,
-      0.26,
-      1.0
-    ],
-    [
-      10,
-      "newspaper",
-      "paper",
-      0,
-      0.24
-    ],
-    [
-      10,
-      "wrong",
-      "stamp",
-      0,
-      0.28
-    ],
-    [
-      11,
-      "kid",
-      "phone_ring",
-      0,
-      0.2,
-      1.0
-    ],
-    [
-      11,
-      "military",
-      "phone_ring",
-      0,
-      0.22,
-      1.4
     ],
     [
       12,
-      "stare",
-      "heartbeat",
-      0,
-      0.24
+      "thaws",
+      "cut_whoosh",
+      -0.12,
+      0.16
     ],
     [
       13,
-      "santa",
-      "boing",
-      0,
+      "the",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      13,
+      "grey",
+      "cut_whoosh",
+      -0.12,
       0.16
     ],
     [
       14,
-      "calm",
+      "just",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      15,
+      "slow",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      16,
+      "freeze",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      17,
+      "they",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      18,
+      "not",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      1,
+      "he",
+      "fan_whir",
+      0,
+      0.2,
+      2.0
+    ],
+    [
+      1,
+      "froze",
+      "frost",
+      0,
+      0.3
+    ],
+    [
+      1,
+      "fan",
+      "pop",
+      0,
+      0.18
+    ],
+    [
+      1,
+      "shed",
+      "wind",
+      0,
+      0.12,
+      1.2
+    ],
+    [
+      1,
+      "broke",
+      "stamp",
+      0,
+      0.32
+    ],
+    [
+      2,
+      "grabs",
+      "thwump",
+      0,
+      0.26
+    ],
+    [
+      2,
+      "collar",
+      "gasp",
+      0,
+      0.16
+    ],
+    [
+      2,
+      "popsicle",
+      "boing",
+      0,
+      0.2
+    ],
+    [
+      3,
+      "faster",
+      "fan_whir",
+      0,
+      0.3,
+      1.2
+    ],
+    [
+      3,
+      "faster",
+      "frost",
+      0.1,
+      0.22
+    ],
+    [
+      4,
+      "sells",
+      "kaching",
+      0,
+      0.18
+    ],
+    [
+      4,
+      "ton",
+      "thwump",
+      0,
+      0.22
+    ],
+    [
+      5,
+      "fight",
+      "munch",
+      0,
+      0.22
+    ],
+    [
+      5,
+      "mush",
+      "squish",
+      0,
+      0.3
+    ],
+    [
+      6,
+      "sure",
+      "heartbeat",
+      0,
+      0.26
+    ],
+    [
+      7,
+      "years",
+      "time_whoosh",
+      -0.08,
+      0.3
+    ],
+    [
+      7,
+      "labrador",
+      "wind",
+      0,
+      0.2,
+      2.2
+    ],
+    [
+      7,
+      "inuit",
+      "water",
+      0,
+      0.1,
+      1.2
+    ],
+    [
+      8,
+      "below",
+      "wind",
+      0,
+      0.18,
+      1.4
+    ],
+    [
+      8,
+      "froze",
+      "frost",
+      0,
+      0.36
+    ],
+    [
+      8,
+      "solid",
+      "rock_crack",
+      0,
+      0.2
+    ],
+    [
+      9,
+      "thawed",
+      "sizzle",
+      0,
+      0.16,
+      1.0
+    ],
+    [
+      9,
+      "freshcaught",
+      "sparkle",
+      0,
+      0.3
+    ],
+    [
+      10,
+      "bank",
+      "stamp",
+      0,
+      0.32
+    ],
+    [
+      10,
+      "loans",
+      "drop_whoosh",
+      0,
+      0.22
+    ],
+    [
+      10,
+      "loans",
+      "wind",
+      0,
+      0.15,
+      1.0
+    ],
+    [
+      11,
+      "freezing",
+      "frost",
+      0,
+      0.26
+    ],
+    [
+      11,
+      "time",
+      "frost",
+      0,
+      0.2
+    ],
+    [
+      11,
+      "faster",
+      "fan_whir",
+      0,
+      0.3,
+      1.2
+    ],
+    [
+      12,
+      "thaws",
+      "shing",
+      0,
+      0.22
+    ],
+    [
+      12,
+      "side",
       "soft_whoosh",
       0,
       0.2
     ],
     [
-      15,
-      "radar",
-      "radar_ping",
+      13,
+      "collapses",
+      "squish",
       0,
-      0.32
+      0.34
     ],
     [
-      15,
-      "radar",
-      "sparkle",
-      0.1,
-      0.2
-    ],
-    [
-      16,
-      "year",
-      "tick",
-      0,
-      0.2
-    ],
-    [
-      17,
-      "calling",
-      "phone_ring",
-      0,
-      0.2,
-      1.0
-    ],
-    [
-      17,
-      "christmas",
-      "sleigh_bells",
-      0,
-      0.2,
-      1.4
-    ],
-    [
-      18,
-      "norad",
-      "shing",
-      0,
-      0.24
-    ],
-    [
-      18,
-      "santa",
-      "radar_ping",
-      0,
-      0.24
-    ],
-    [
-      19,
-      "thousand",
-      "kaching",
-      0,
-      0.24
-    ],
-    [
-      19,
-      "night",
-      "crowd_murmur",
-      0,
-      0.12,
-      1.2
-    ],
-    [
-      20,
-      "digit",
-      "stamp",
+      13,
+      "mush",
+      "drop_whoosh",
       0,
       0.22
     ],
     [
-      20,
-      "hang",
+      14,
+      "tastes",
+      "munch",
+      0,
+      0.22
+    ],
+    [
+      14,
+      "caught",
+      "sparkle",
+      0,
+      0.3
+    ],
+    [
+      14,
+      "morning",
+      "gasp",
+      0,
+      0.14
+    ],
+    [
+      15,
+      "crystals",
+      "frost",
+      0,
+      0.28
+    ],
+    [
+      15,
+      "shred",
+      "scratch",
+      0,
+      0.26
+    ],
+    [
+      16,
+      "tiny",
+      "sparkle",
+      0,
+      0.22
+    ],
+    [
+      16,
+      "survives",
       "bell_ding",
       0,
-      0.2
+      0.24
     ],
     [
-      21,
-      "rings",
-      "phone_ring",
+      17,
+      "million",
+      "kaching",
       0,
-      0.26,
-      1.3
+      0.32
     ],
     [
-      22,
-      "santa",
-      "sleigh_bells",
+      17,
+      "dollars",
+      "coins",
       0,
-      0.28,
-      1.2
+      0.26
     ],
     [
-      22,
-      "santa",
+      18,
+      "popsicle",
+      "boing",
+      0,
+      0.18
+    ],
+    [
+      18,
+      "popsicle",
       "end_sting",
       0.35,
       0.4
     ]
   ],
   "accent_words": [
-    "santa",
-    "nuclear",
-    "colonel",
-    "ringing",
-    "kid",
-    "1955",
-    "colorado",
-    "shoup",
-    "soviet",
-    "bombers",
-    "prank",
-    "hangs",
-    "ho",
-    "again",
-    "newspaper",
-    "wrong",
-    "military",
-    "stare",
-    "hunting",
-    "calm",
-    "radar",
-    "surely",
-    "christmas",
-    "norad",
-    "thousand",
-    "digit",
-    "panic"
+    "froze",
+    "sevendollar",
+    "fan",
+    "shed",
+    "broke",
+    "collar",
+    "popsicle",
+    "faster",
+    "rival",
+    "ton",
+    "mush",
+    "sure",
+    "labrador",
+    "inuit",
+    "forty",
+    "solid",
+    "seconds",
+    "freshcaught",
+    "bank",
+    "loans",
+    "freezing",
+    "giant",
+    "collapses",
+    "grey",
+    "caught",
+    "morning",
+    "crystals",
+    "shred",
+    "tiny",
+    "survives",
+    "million"
   ]
 }
