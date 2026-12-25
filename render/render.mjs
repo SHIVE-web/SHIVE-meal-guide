@@ -99,7 +99,7 @@ async function video(workers) {
 async function mux(silent, tl) {
   await mkdir(path.join(ROOT, "outputs"), { recursive: true });
   const outMp4 = path.join(ROOT, `outputs/${PROJECT.name}${(PROJECT.width || 1080) > (PROJECT.height || 1920) ? "" : "_short"}.mp4`);
-  let af = "dynaudnorm=f=150:g=15:p=0.9:m=8,acompressor=threshold=-24dB:ratio=4:attack=5:release=200:makeup=3,loudnorm=I=-14.6:TP=-1.5:LRA=3";
+  let af = `dynaudnorm=f=150:g=15:p=0.9:m=8,acompressor=threshold=-24dB:ratio=4:attack=5:release=200:makeup=3,loudnorm=I=${tl.master_lufs ?? -14.6}:TP=-1.5:LRA=${tl.master_lufs ? 2 : 3}`;
   const mb = tl.master_boost || [];
   if (mb.length) {
     const terms = mb.map(([a, b, g]) => `${(g - 1).toFixed(3)}*clip(min((t-${a})/0.3\\,(${b}-t)/0.3)\\,0\\,1)`).join("+");

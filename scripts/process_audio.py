@@ -184,7 +184,7 @@ def mix_voice_music_sfx(voice_wav, plan, out_mp3, sample_rate=44100):
         return
 
     filter_lines.append(
-        f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:dropout_transition=2,dynaudnorm[final]"
+        f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.89:level=false[final]"
     )
     cmd = ["ffmpeg", "-y"] + inputs + [
         "-filter_complex", ";".join(filter_lines),
@@ -193,6 +193,31 @@ def mix_voice_music_sfx(voice_wav, plan, out_mp3, sample_rate=44100):
         out_mp3
     ]
     run_cmd(cmd)
+
+
+def level_line_gains(wav, windows, lo=0.5, hi=2.2):
+    """Gains that bring every line's speech loudness to the same level (the median line).
+    Loudness is the RMS of the 50 ms frames that hold speech (louder than 30 dB under the line's peak)."""
+    import numpy as np, wave as _w
+    w = _w.open(wav); sr = w.getframerate(); ch = w.getnchannels()
+    a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768.0
+    if ch > 1: a = a.reshape(-1, ch).mean(axis=1)
+    hop = int(sr * 0.05); levels = []
+    for st, en in windows:
+        x = a[int(st * sr):int(en * sr)]
+        n = len(x) // hop
+        if n == 0: levels.append(None); continue
+        fr = np.sqrt((x[: n * hop].reshape(n, hop) ** 2).mean(axis=1) + 1e-12)
+        db = 20 * np.log10(fr); keep = fr[db > db.max() - 30]
+        levels.append(20 * np.log10(np.sqrt((keep ** 2).mean())))
+    ref = float(np.median([l for l in levels if l is not None]))
+    out = []
+    for (st, en), l in zip(windows, levels):
+        if l is None: continue
+        g = float(np.clip(10 ** ((ref - l) / 20), lo, hi))
+        out.append([round(st, 3), round(en, 3), round(g, 3)])
+        print(f"level {st:6.2f}-{en:6.2f}  {l:6.1f} dB -> x{g:.2f}")
+    return out
 
 
 def main():
@@ -247,6 +272,9 @@ def main():
         crossfade_ms = float(plan.get("crossfade_ms", 20.0))
         processed_voice_wav = os.path.join(tmpdir, "voice_processed.wav")
         concat_segments_crossfade(seg_files, processed_voice_wav, crossfade_sec=crossfade_ms / 1000.0)
+        if plan.get("level_windows"):
+            plan.setdefault("voice_boost", [])
+            plan["voice_boost"] = level_line_gains(processed_voice_wav, plan["level_windows"]) + plan["voice_boost"]
         mix_voice_music_sfx(processed_voice_wav, plan, args.out)
 
     print(f"Saved processed mix to: {args.out}")

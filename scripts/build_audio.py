@@ -274,6 +274,14 @@ def main():
         boosts.append([round(max(0.0, ws[0]["start"] - 0.1), 3), round(end, 3), gain])
     if boosts:
         plan["voice_boost"] = boosts
+    # even voice: measure each line and gain it to the same loudness as the median line
+    if PROJECT.get("level_lines"):
+        last = max(w["line"] for w in words); lv = []
+        for ln in range(1, last + 1):
+            ws = [w for w in words if w["line"] == ln]
+            if ws:
+                lv.append([round(max(0.0, ws[0]["start"] - 0.05), 3), round(ws[-1]["end"] + 0.08, 3)])
+        plan["level_windows"] = lv
     # radio-comms EQ over whole lines: [[first_line, last_line], ...] (band-limited, slightly driven)
     radio = []
     for l0, l1 in PROJECT.get("radio_lines", []):
@@ -309,6 +317,8 @@ def main():
         mb.append([round(max(0.0, ws[0]["start"] - 0.15), 3) if l0 > 1 else -1.0, round(end, 3), gain])
     if mb:
         timeline["master_boost"] = mb
+    if PROJECT.get("master_lufs"):
+        timeline["master_lufs"] = PROJECT["master_lufs"]
     with open(args.timeline, "w", encoding="utf-8") as f:
         json.dump(timeline, f, indent=1)
     print(f"wrote {args.plan}, {args.out}, {args.timeline} ({vdur:.2f}s)")
