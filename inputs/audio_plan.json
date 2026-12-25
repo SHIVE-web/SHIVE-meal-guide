@@ -793,6 +793,13 @@
       "word": "popsicle"
     }
   ],
+  "voice_boost": [
+    [
+      51.06,
+      54.63,
+      1.2
+    ]
+  ],
   "level_windows": [
     [
       0.0,
