@@ -672,7 +672,7 @@ function thumbText() {
   const line = (txt, y, size, fill, stroke = "#14110f", sw = 0.2, rot = 0) => { g.save(); g.translate(W / 2, y); g.rotate(rot); g.font = `700 ${size}px Fredoka, sans-serif`; g.lineWidth = size * sw; g.strokeStyle = stroke; g.strokeText(txt, 0, 0); g.fillStyle = fill; g.fillText(txt, 0, 0); g.restore(); };
   line("HE SAWED OPEN", H * 0.09, 116, "#ffffff");
   line("AN \"EMPTY\" TANK…", H * 0.16, 108, "#ffd23f");
-  line("AND FOUND TEFLON 🍳", H * 0.245, 104, "#ff8a5a", "#14110f", 0.2, -0.04);
+  line("AND FOUND TEFLON 🍳", H * 0.235, 86, "#ff8a5a", "#14110f", 0.2, -0.04);
   g.restore();
 }
 
