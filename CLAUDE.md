@@ -82,3 +82,27 @@ Write every script and build every voice track in this style unless the user ove
 **Visual pacing for the hook**
 - Micro-cuts every 0.3–0.6 s for the first 4–6 s: the quote close-up, the action close-up (pouring), the threat wide (enemy ship), then the reaction two-shot. After that, one shot per line with push-ins.
 - Close-ups of the protagonist's deadpan face during their cryptic lines. Wide shots for escalating danger.
+
+## 6. Attention Structure (reference: "holes in the bridge" Short + roller-coaster ending)
+**Opening (first ~6 s)**
+- Line 1 is ONE breathless sentence stacking three pictures: the hero's absurd act, then the dangerous place, then the threat already coming. Example: "He cut holes in a brand new road, 200 feet above the sea, with the first cars already rolling toward him."
+- No question, no date, no name.
+- Each phrase gets its own picture, with a cut or camera move every 0.5–1 s: action close-up with sparks, a dive down to show the height, a whip to the approaching threat, then back to the hero.
+- Line 2 is a physical confrontation plus a funny insult quote. The doubter grabs his collar: "I paid for a bridge, not a cheese grater!"
+- The hero doesn't look up. He points at the coming danger and answers with 2–4 cryptic words ("Bring on the storm." "Trust the holes.").
+
+**Middle**
+- A visible RIVAL gloats with props (lounge chair, popcorn, a sign mocking the hero). The narrator voices the rival's smug thought.
+- Every line escalates the danger, and the world changes with it: weather, light, wind, props breaking.
+- Connectors: "But then," "So," "Deeper in," "But he's still… one at a time."
+- Show everyone else panicking (close-ups of gripping hands, wide eyes) while the hero keeps working.
+
+**Ending**
+- Simultaneous payoff: the hero's weird idea saves him "just as" the rival's normal way fails spectacularly (explosion or collapse).
+- Then a close-up of the rival's face.
+- Give the mechanism in one sentence over the visual, then a final twist or a loop back to line 1.
+
+**Acting & sound**
+- Exaggerated faces: tongue out while working, gritted teeth, squints.
+- Hands grabbing collars or hair. Wind whipping hats and hair. Tools throwing sparks.
+- A sound on every action (tool, sparks, wind, thunder, horn, crash).
