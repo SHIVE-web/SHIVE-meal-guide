@@ -692,5 +692,6 @@
     "walk"
   ],
   "level_lines": true,
-  "master_lufs": -12
+  "master_lufs": -12,
+  "look": "real"
 }

@@ -33,7 +33,7 @@ async function openPage(browser, port) {
   page.on("pageerror", (e) => { console.error("PAGE ERROR", e.message); process.exit(2); });
   page.on("console", (m) => { if (m.type() === "error") console.error("console:", m.text()); });
   await page.goto(`http://127.0.0.1:${port}/render/index.html?scene=${SCENE}`);
-  await page.waitForFunction(() => window.READY === true, null, { timeout: 300000 });
+  await page.waitForFunction(() => window.READY === true, null, { timeout: 1200000 });
   return page;
 }
 const launch = () => chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });

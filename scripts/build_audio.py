@@ -317,6 +317,8 @@ def main():
         mb.append([round(max(0.0, ws[0]["start"] - 0.15), 3) if l0 > 1 else -1.0, round(end, 3), gain])
     if mb:
         timeline["master_boost"] = mb
+    if PROJECT.get("look"):
+        timeline["look"] = PROJECT["look"]
     if PROJECT.get("master_lufs"):
         timeline["master_lufs"] = PROJECT["master_lufs"]
     with open(args.timeline, "w", encoding="utf-8") as f:

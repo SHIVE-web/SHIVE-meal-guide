@@ -554,6 +554,6 @@ export function installFrames({ segments, allSets, flash, warm = [], sat = 0.96,
   window.renderFrame = (f, fmt = "jpeg") => { renderAt(f / FPS); return out.toDataURL(fmt === "png" ? "image/png" : "image/jpeg", 0.94); };
   window.renderTime = (t) => { renderAt(t); return out.toDataURL("image/png"); };
   window.SHOT_TIMES = TL.lines.map((l) => [l.start, l.end]);
-  for (const t of warm) renderAt(t);
+  for (const t of (REAL ? warm.filter((_, i) => i % 6 === 0) : warm)) renderAt(t);
   window.READY = true;
 }
