@@ -1576,6 +1576,54 @@ def fan_whir(dur=2.0):
     return fade_edges((hum + chop * 0.6) * np.minimum(1, t / 0.25), 0.01, 0.3)
 
 
+def footsteps_run(dur=1.6, rate=7.0):
+    """Fast sneaker footsteps slapping a corridor floor."""
+    out = np.zeros(int(SR * dur)); n = int(dur * rate)
+    for k in range(n):
+        j = int((k / rate + RNG.uniform(-0.01, 0.01)) * SR); m = int(0.09 * SR); tb = t_axis(0.09)
+        x = (lp(noisen(m), 1200) * 0.8 + np.sin(2 * np.pi * 90 * tb) * 0.6) * np.exp(-tb * 55) * RNG.uniform(0.7, 1.0)
+        j = max(0, j); L = min(m, len(out) - j)
+        if L > 0: out[j:j + L] += x[:L]
+    return fade_edges(out, 0.005, 0.1)
+
+
+def coffee_pour(dur=1.4):
+    """Hot coffee glugging into a glass pot / mug."""
+    t = t_axis(dur)
+    stream = bp(noise(dur), 400, 2600) * (0.6 + 0.4 * np.sin(2 * np.pi * 9 * t + 2 * np.sin(2 * np.pi * 1.3 * t)))
+    glug = np.zeros(len(t))
+    for k in range(int(dur * 6)):
+        j = int(RNG.uniform(0, dur - 0.1) * SR); tb = t_axis(0.08); f = RNG.uniform(300, 700)
+        x = np.sin(2 * np.pi * (f + 900 * tb) * tb) * np.exp(-tb * 40); glug[j:j + len(x)] += x[: len(glug) - j] * 0.5
+    return fade_edges((stream * 0.6 + glug) * np.minimum(1, t / 0.08), 0.01, 0.3)
+
+
+def keyboard(dur=1.2, rate=11.0):
+    """Clacky early-90s keyboard typing."""
+    out = np.zeros(int(SR * dur)); n = int(dur * rate)
+    for k in range(n):
+        j = int((k / rate + RNG.uniform(-0.03, 0.03)) * SR); m = int(0.04 * SR); tb = t_axis(0.04)
+        x = hp(noisen(m), 1800) * np.exp(-tb * 160) + np.sin(2 * np.pi * RNG.uniform(1800, 2600) * tb) * np.exp(-tb * 200) * 0.4
+        j = max(0, j); L = min(m, len(out) - j)
+        if L > 0: out[j:j + L] += x[:L] * RNG.uniform(0.5, 1.0)
+    return fade_edges(out, 0.005, 0.05)
+
+
+def crt_on():
+    """Old CRT monitor powering on: a thunk, a high whine and a static fizz settling."""
+    d = 1.1; t = t_axis(d)
+    thunk = np.sin(2 * np.pi * 70 * t) * np.exp(-t * 18)
+    whine = np.sin(2 * np.pi * 15700 * t) * 0.08 * np.minimum(1, t / 0.05) + np.sin(2 * np.pi * (2000 - 1200 * np.minimum(1, t / 0.4)) * t) * 0.15 * np.exp(-t * 4)
+    fizz = bp(noise(d), 2000, 8000) * np.exp(-t * 5) * 0.5
+    return fade_edges(thunk + whine + fizz, 0.002, 0.2)
+
+
+def computer_beep():
+    """Two-tone 90s computer beep."""
+    tb = t_axis(0.22); a = np.sin(2 * np.pi * 1320 * tb) * (tb < 0.1) + np.sin(2 * np.pi * 1760 * tb) * (tb >= 0.11)
+    return fade_edges(np.sign(a) * 0.3 + a * 0.3, 0.003, 0.02)
+
+
 def main():
     sfx = {
         "thwump": thwump(), "flame_whoosh": flame_whoosh(), "fire_crackle": fire_crackle(),
@@ -1635,6 +1683,9 @@ def main():
     save(os.path.join(ROOT, "music", "xmas.wav"), xmas_bed(), peak=0.8)
     # frozen-food Short
     for name, x in {"frost": frost(), "fan_whir": fan_whir()}.items():
+        save(os.path.join(ROOT, "sfx", name + ".wav"), x)
+    # webcam / coffee-pot Short
+    for name, x in {"footsteps_run": footsteps_run(), "coffee_pour": coffee_pour(), "keyboard": keyboard(), "crt_on": crt_on(), "computer_beep": computer_beep()}.items():
         save(os.path.join(ROOT, "sfx", name + ".wav"), x)
     print("assets written to", os.path.abspath(ROOT))
 

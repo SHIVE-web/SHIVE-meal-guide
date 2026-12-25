@@ -1,8 +1,8 @@
 {
-  "name": "frozen",
-  "scene": "frozen",
+  "name": "webcam",
+  "scene": "webcam",
   "music": {
-    "file": "assets/music/oldtime_pizz.wav",
+    "file": "assets/music/curious_marimba.wav",
     "volume": 0.09,
     "fade_out": 0.6
   },
@@ -10,125 +10,99 @@
   "beats": [
     [
       "up",
-      20.8,
-      1.06
+      16.7,
+      1.07
     ],
     [
       "quote",
-      25.0,
+      20.8,
       1.05
     ],
     [
       "quote",
       -12.5,
-      0.97
+      0.98
     ],
     [
       "base",
-      9.2,
-      1.04
+      8.3,
+      1.05
     ],
     [
       "taunt",
       20.8,
-      0.98
-    ],
-    [
-      "up",
-      16.7,
-      1.05
-    ],
-    [
-      "up",
-      20.8,
-      1.05
-    ],
-    [
-      "base",
-      10.0,
-      1.03
-    ],
-    [
-      "snap",
-      25.0,
-      1.04
+      1.0
     ],
     [
       "down",
-      -20.8,
-      0.98
+      -8.3,
+      1.03
     ],
     [
       "base",
-      10.0,
-      1.03
+      8.3,
+      1.04
     ],
     [
       "up",
-      16.7,
-      1.05
-    ],
-    [
-      "drop",
-      -25.0,
-      0.97
-    ],
-    [
-      "snap",
-      29.2,
-      1.05
-    ],
-    [
-      "base",
-      10.0,
-      1.03
-    ],
-    [
-      "base",
       12.5,
       1.04
     ],
     [
       "snap",
-      29.2,
+      25.0,
+      1.04
+    ],
+    [
+      "up",
+      16.7,
+      1.07
+    ],
+    [
+      "base",
+      8.3,
+      1.05
+    ],
+    [
+      "base",
+      8.3,
+      1.04
+    ],
+    [
+      "up",
+      12.5,
+      1.05
+    ],
+    [
+      "snap",
+      25.0,
+      1.04
+    ],
+    [
+      "up",
+      16.7,
       1.05
     ],
     [
       "quote",
       -12.5,
-      0.97
+      0.98
     ]
   ],
   "word_fx": [
     [
-      3,
-      "faster",
-      -4,
-      0.95,
-      0.18,
-      0.0
-    ],
-    [
-      10,
-      "bank",
-      0,
-      0.98,
-      0.2,
-      0.0
-    ],
-    [
-      13,
-      "grey",
-      0,
+      6,
+      "empty",
+      -3,
       0.97,
       0.2,
       0.0
     ],
     [
-      13,
-      "mush",
-      -4,
-      0.95,
+      9,
+      "live",
+      4,
+      1.0,
       0.0,
       0.0
     ]
@@ -144,33 +118,34 @@
   "crossfade_ms": 30,
   "caption_y": 0.6,
   "pitch_clamp_st": 5.0,
-  "line_gain": [
-    [
-      18,
-      18,
-      1.2
-    ]
-  ],
+  "line_gain": [],
   "master_boost": [],
   "music_duck": [],
   "sfx_cues": [
     [
       1,
-      "fan",
+      "coffee",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
       1,
-      "tiny",
+      "three",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
       1,
-      "after",
+      "with",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      1,
+      "last",
       "cut_whoosh",
       -0.12,
       0.16
@@ -190,13 +165,6 @@
       0.16
     ],
     [
-      2,
-      "popsicle",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
       3,
       "but",
       "cut_whoosh",
@@ -204,8 +172,15 @@
       0.16
     ],
     [
+      3,
+      "watch",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
       4,
-      "next",
+      "down",
       "cut_whoosh",
       -0.12,
       0.16
@@ -226,118 +201,97 @@
     ],
     [
       6,
-      "so",
+      "but",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      6,
+      "empty",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
       7,
-      "inuit",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      8,
-      "at",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      8,
-      "fish",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      9,
-      "months",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      10,
       "but",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
-      11,
-      "but",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      11,
-      "one",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      12,
+      8,
       "then",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
-      12,
-      "thaws",
+      8,
+      "every",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
-      13,
+      9,
       "the",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
-      13,
-      "grey",
+      10,
+      "the",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
-      14,
+      10,
       "just",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
+      11,
+      "the",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      12,
+      "nobody",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      13,
+      "then",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      14,
+      "it",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
       15,
-      "slow",
+      "the",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
       16,
-      "freeze",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      17,
-      "they",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      18,
       "not",
       "cut_whoosh",
       -0.12,
@@ -346,353 +300,396 @@
     [
       1,
       "he",
-      "fan_whir",
+      "keyboard",
       0,
-      0.2,
-      2.0
+      0.14,
+      0.9
     ],
     [
       1,
-      "froze",
-      "frost",
+      "wired",
+      "scratch",
+      0,
+      0.2
+    ],
+    [
+      1,
+      "camera",
+      "shutter",
+      0,
+      0.25
+    ],
+    [
+      1,
+      "pot",
+      "clink",
+      0,
+      0.2
+    ],
+    [
+      1,
+      "three",
+      "drop_whoosh",
       0,
       0.3
     ],
     [
       1,
-      "fan",
-      "pop",
-      0,
-      0.18
-    ],
-    [
-      1,
-      "shed",
+      "floors",
       "wind",
       0,
       0.12,
-      1.2
+      1.0
     ],
     [
       1,
-      "broke",
-      "stamp",
+      "racing",
+      "footsteps_run",
       0,
-      0.32
+      0.35,
+      1.6
+    ],
+    [
+      1,
+      "cup",
+      "crowd_murmur",
+      -0.6,
+      0.14,
+      1.2
     ],
     [
       2,
       "grabs",
       "thwump",
       0,
-      0.26
+      0.28
     ],
     [
       2,
       "collar",
       "gasp",
       0,
-      0.16
+      0.15
     ],
     [
       2,
-      "popsicle",
+      "spying",
       "boing",
+      0,
+      0.18
+    ],
+    [
+      3,
+      "look",
+      "keyboard",
+      0,
+      0.22,
+      1.1
+    ],
+    [
+      3,
+      "pot",
+      "computer_beep",
       0,
       0.2
     ],
     [
-      3,
-      "faster",
-      "fan_whir",
-      0,
-      0.3,
-      1.2
-    ],
-    [
-      3,
-      "faster",
-      "frost",
-      0.1,
-      0.22
-    ],
-    [
       4,
-      "sells",
-      "kaching",
+      "rival",
+      "pop",
       0,
       0.18
     ],
     [
       4,
-      "ton",
-      "thwump",
+      "shoes",
+      "spring",
       0,
-      0.22
+      0.18
+    ],
+    [
+      4,
+      "desk",
+      "tick",
+      0,
+      0.18
     ],
     [
       5,
-      "fight",
-      "munch",
+      "why",
+      "tick",
       0,
-      0.22
+      0.16
     ],
     [
       5,
-      "mush",
-      "squish",
+      "faster",
+      "footsteps_run",
       0,
-      0.3
+      0.22,
+      0.8
+    ],
+    [
+      5,
+      "faster",
+      "wah",
+      0.35,
+      0.16
     ],
     [
       6,
-      "sure",
-      "heartbeat",
+      "sprint",
+      "footsteps_run",
       0,
-      0.26
+      0.34,
+      1.1
     ],
     [
-      7,
-      "years",
-      "time_whoosh",
-      -0.08,
-      0.3
-    ],
-    [
-      7,
-      "labrador",
-      "wind",
-      0,
-      0.2,
-      2.2
-    ],
-    [
-      7,
-      "inuit",
-      "water",
-      0,
-      0.1,
-      1.2
-    ],
-    [
-      8,
-      "below",
-      "wind",
-      0,
-      0.18,
-      1.4
-    ],
-    [
-      8,
-      "froze",
-      "frost",
-      0,
-      0.36
-    ],
-    [
-      8,
-      "solid",
-      "rock_crack",
-      0,
-      0.2
-    ],
-    [
-      9,
-      "thawed",
-      "sizzle",
-      0,
-      0.16,
-      1.0
-    ],
-    [
-      9,
-      "freshcaught",
-      "sparkle",
-      0,
-      0.3
-    ],
-    [
-      10,
-      "bank",
-      "stamp",
+      6,
+      "empty",
+      "drip",
       0,
       0.32
     ],
     [
-      10,
-      "loans",
-      "drop_whoosh",
+      6,
+      "pot",
+      "wah",
+      0.1,
+      0.24
+    ],
+    [
+      7,
+      "wiring",
+      "cable_hum",
+      0,
+      0.16,
+      1.4
+    ],
+    [
+      7,
+      "cable",
+      "clank",
       0,
       0.22
     ],
     [
-      10,
-      "loans",
-      "wind",
-      0,
-      0.15,
-      1.0
-    ],
-    [
-      11,
-      "freezing",
-      "frost",
-      0,
-      0.26
-    ],
-    [
-      11,
+      7,
       "time",
-      "frost",
-      0,
-      0.2
-    ],
-    [
-      11,
-      "faster",
-      "fan_whir",
-      0,
-      0.3,
-      1.2
-    ],
-    [
-      12,
-      "thaws",
-      "shing",
+      "clank",
       0,
       0.22
     ],
     [
-      12,
-      "side",
-      "soft_whoosh",
+      8,
+      "tiny",
+      "crt_on",
       0,
-      0.2
+      0.32
     ],
     [
-      13,
-      "collapses",
-      "squish",
+      8,
+      "flickers",
+      "radio_crackle",
       0,
-      0.34
+      0.16,
+      0.8
     ],
     [
-      13,
-      "mush",
-      "drop_whoosh",
-      0,
-      0.22
-    ],
-    [
-      14,
-      "tastes",
-      "munch",
+      8,
+      "screen",
+      "computer_beep",
       0,
       0.22
     ],
     [
-      14,
-      "caught",
+      9,
+      "live",
       "sparkle",
       0,
       0.3
     ],
     [
-      14,
-      "morning",
-      "gasp",
-      0,
-      0.14
+      9,
+      "full",
+      "coffee_pour",
+      -0.3,
+      0.3,
+      1.2
     ],
     [
-      15,
-      "crystals",
-      "frost",
+      9,
+      "full",
+      "bell_ding",
+      0.1,
+      0.2
+    ],
+    [
+      10,
+      "sprints",
+      "footsteps_run",
+      0,
+      0.38,
+      1.4
+    ],
+    [
+      10,
+      "just",
+      "drop_whoosh",
+      0,
+      0.18
+    ],
+    [
+      10,
+      "strolls",
+      "slurp",
+      0,
+      0.26
+    ],
+    [
+      10,
+      "mugs",
+      "crowd_murmur",
+      0,
+      0.12,
+      1.0
+    ],
+    [
+      11,
+      "snapped",
+      "shutter",
       0,
       0.28
     ],
     [
-      15,
-      "shred",
-      "scratch",
+      11,
+      "three",
+      "shutter",
       0,
-      0.26
+      0.24
     ],
     [
-      16,
-      "tiny",
+      11,
+      "minute",
+      "shutter",
+      0,
+      0.24
+    ],
+    [
+      12,
+      "nobody",
+      "slurp",
+      0,
+      0.24
+    ],
+    [
+      12,
+      "again",
+      "bell_ding",
+      0,
+      0.18
+    ],
+    [
+      13,
+      "online",
+      "computer_beep",
+      0,
+      0.22
+    ],
+    [
+      13,
+      "millions",
+      "crowd_murmur",
+      0,
+      0.18,
+      1.6
+    ],
+    [
+      13,
+      "watched",
       "sparkle",
       0,
       0.22
     ],
     [
-      16,
-      "survives",
-      "bell_ding",
-      0,
-      0.24
+      14,
+      "first",
+      "build_rise",
+      -0.6,
+      0.2
     ],
     [
-      17,
-      "million",
+      14,
+      "webcam",
+      "cheer",
+      0,
+      0.22,
+      1.2
+    ],
+    [
+      15,
+      "sold",
+      "gavel",
+      0,
+      0.32
+    ],
+    [
+      15,
+      "dollars",
       "kaching",
       0,
       0.32
     ],
     [
-      17,
-      "dollars",
-      "coins",
+      16,
+      "walk",
+      "slurp",
       0,
-      0.26
+      0.22
     ],
     [
-      18,
-      "popsicle",
-      "boing",
-      0,
-      0.18
-    ],
-    [
-      18,
-      "popsicle",
+      16,
+      "walk",
       "end_sting",
       0.35,
       0.4
     ]
   ],
   "accent_words": [
-    "froze",
-    "sevendollar",
-    "fan",
-    "shed",
-    "broke",
+    "wired",
+    "camera",
+    "coffee",
+    "pot",
+    "floors",
+    "racing",
     "collar",
-    "popsicle",
-    "faster",
+    "computers",
+    "spying",
+    "watch",
     "rival",
-    "ton",
-    "mush",
-    "sure",
-    "labrador",
-    "inuit",
-    "forty",
-    "solid",
-    "seconds",
-    "freshcaught",
-    "bank",
-    "loans",
-    "freezing",
-    "giant",
-    "collapses",
+    "shoes",
+    "gadget",
+    "faster",
+    "sprint",
+    "empty",
+    "wiring",
+    "cable",
     "grey",
-    "caught",
-    "morning",
-    "crystals",
-    "shred",
-    "tiny",
-    "survives",
-    "million"
+    "flickers",
+    "screen",
+    "live",
+    "full",
+    "sprints",
+    "mugs",
+    "snapped",
+    "minute",
+    "nobody",
+    "online",
+    "millions",
+    "webcam",
+    "sold",
+    "dollars",
+    "walk"
   ],
   "level_lines": true,
   "master_lufs": -12
