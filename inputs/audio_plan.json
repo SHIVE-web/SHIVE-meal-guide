@@ -6,193 +6,209 @@
   "segments": [
     {
       "start": 0.0,
-      "end": 5.66,
-      "pitch_pct": 16.7,
-      "speed": 1.07,
+      "end": 5.18,
+      "pitch_pct": 20.8,
+      "speed": 1.06,
       "beat": "up",
       "line": 1
     },
     {
-      "start": 5.66,
-      "end": 10.09,
-      "pitch_pct": 20.8,
-      "speed": 1.05,
+      "start": 5.18,
+      "end": 8.97,
+      "pitch_pct": 29.2,
+      "speed": 1.04,
       "beat": "quote",
       "line": 2
     },
     {
-      "start": 10.09,
-      "end": 13.12,
+      "start": 8.97,
+      "end": 11.12,
       "pitch_pct": -12.5,
       "speed": 0.98,
       "beat": "quote",
       "line": 3
     },
     {
-      "start": 13.12,
-      "end": 16.3,
+      "start": 11.12,
+      "end": 13.9,
       "pitch_pct": 8.3,
       "speed": 1.05,
       "beat": "base",
       "line": 4
     },
     {
-      "start": 16.3,
-      "end": 19.08,
-      "pitch_pct": 20.8,
+      "start": 13.9,
+      "end": 15.56,
+      "pitch_pct": -8.3,
       "speed": 1.0,
-      "beat": "taunt",
+      "beat": "down",
       "line": 5
     },
     {
-      "start": 19.08,
-      "end": 21.22,
-      "pitch_pct": -8.3,
-      "speed": 1.03,
-      "beat": "down",
-      "line": 6
-    },
-    {
-      "start": 21.22,
-      "end": 21.68,
+      "start": 15.56,
+      "end": 16.0,
       "pitch_pct": -11.3,
-      "speed": 0.9991,
+      "speed": 0.97,
       "beat": "down+empty",
-      "line": 6
+      "line": 5
     },
     {
-      "start": 21.68,
-      "end": 22.13,
+      "start": 16.0,
+      "end": 16.2,
       "pitch_pct": -8.3,
-      "speed": 1.03,
+      "speed": 1.0,
       "beat": "down",
-      "line": 6
+      "line": 5
     },
     {
-      "start": 22.13,
-      "end": 25.07,
+      "start": 16.2,
+      "end": 19.13,
       "pitch_pct": 8.3,
       "speed": 1.04,
       "beat": "base",
+      "line": 6
+    },
+    {
+      "start": 19.13,
+      "end": 24.45,
+      "pitch_pct": 20.8,
+      "speed": 1.02,
+      "beat": "taunt",
       "line": 7
     },
     {
-      "start": 25.07,
-      "end": 28.5,
-      "pitch_pct": 12.5,
-      "speed": 1.04,
-      "beat": "up",
+      "start": 24.45,
+      "end": 26.96,
+      "pitch_pct": 20.8,
+      "speed": 0.98,
+      "beat": "taunt",
       "line": 8
     },
     {
-      "start": 28.5,
-      "end": 29.78,
-      "pitch_pct": 25.0,
-      "speed": 1.04,
-      "beat": "snap",
+      "start": 26.96,
+      "end": 30.5,
+      "pitch_pct": 12.5,
+      "speed": 1.05,
+      "beat": "up",
       "line": 9
     },
     {
-      "start": 29.78,
-      "end": 30.04,
-      "pitch_pct": 29.0,
-      "speed": 1.04,
-      "beat": "snap+live",
-      "line": 9
-    },
-    {
-      "start": 30.04,
-      "end": 31.45,
-      "pitch_pct": 25.0,
-      "speed": 1.04,
-      "beat": "snap",
-      "line": 9
-    },
-    {
-      "start": 31.45,
-      "end": 35.75,
+      "start": 30.5,
+      "end": 33.89,
       "pitch_pct": 16.7,
-      "speed": 1.07,
+      "speed": 1.06,
       "beat": "up",
       "line": 10
     },
     {
-      "start": 35.75,
-      "end": 38.16,
-      "pitch_pct": 8.3,
-      "speed": 1.05,
-      "beat": "base",
+      "start": 33.89,
+      "end": 35.48,
+      "pitch_pct": 16.7,
+      "speed": 1.0,
+      "beat": "snap",
       "line": 11
     },
     {
-      "start": 38.16,
-      "end": 40.71,
-      "pitch_pct": 8.3,
-      "speed": 1.04,
-      "beat": "base",
+      "start": 35.48,
+      "end": 36.08,
+      "pitch_pct": 19.7,
+      "speed": 1.0,
+      "beat": "snap+powder",
+      "line": 11
+    },
+    {
+      "start": 36.08,
+      "end": 36.31,
+      "pitch_pct": 16.7,
+      "speed": 1.0,
+      "beat": "snap",
+      "line": 11
+    },
+    {
+      "start": 36.31,
+      "end": 41.51,
+      "pitch_pct": 16.7,
+      "speed": 1.07,
+      "beat": "up",
       "line": 12
     },
     {
-      "start": 40.71,
-      "end": 44.24,
-      "pitch_pct": 12.5,
-      "speed": 1.05,
-      "beat": "up",
+      "start": 41.51,
+      "end": 45.45,
+      "pitch_pct": 8.3,
+      "speed": 1.04,
+      "beat": "base",
       "line": 13
     },
     {
-      "start": 44.24,
-      "end": 46.37,
-      "pitch_pct": 25.0,
-      "speed": 1.04,
-      "beat": "snap",
+      "start": 45.45,
+      "end": 46.06,
+      "pitch_pct": 12.5,
+      "speed": 1.0,
+      "beat": "up",
       "line": 14
     },
     {
-      "start": 46.37,
-      "end": 49.54,
-      "pitch_pct": 16.7,
-      "speed": 1.05,
+      "start": 46.06,
+      "end": 46.68,
+      "pitch_pct": 15.5,
+      "speed": 1.0,
+      "beat": "up+teflon",
+      "line": 14
+    },
+    {
+      "start": 46.68,
+      "end": 46.9,
+      "pitch_pct": 12.5,
+      "speed": 1.0,
       "beat": "up",
+      "line": 14
+    },
+    {
+      "start": 46.9,
+      "end": 50.86,
+      "pitch_pct": 25.0,
+      "speed": 1.04,
+      "beat": "quote",
       "line": 15
     },
     {
-      "start": 49.54,
-      "end": 51.7316,
-      "pitch_pct": -12.5,
-      "speed": 0.98,
-      "beat": "quote",
+      "start": 50.86,
+      "end": 56.0081,
+      "pitch_pct": 8.3,
+      "speed": 1.0,
+      "beat": "base",
       "line": 16
     }
   ],
   "voice_eq": "highpass=f=80,equalizer=f=260:t=q:w=1.1:g=-1.5,highshelf=f=4000:g=2",
   "music": {
-    "file": "assets/music/curious_marimba.wav",
+    "file": "assets/music/oldtime_pizz.wav",
     "volume": 0.09,
     "fade_out": 0.6
   },
   "voice_gain": 1.25,
-  "tail": 0.424,
-  "tail_echo_at": 48.38,
+  "tail": 0.436,
+  "tail_echo_at": 52.46,
   "sfx": [
     {
-      "time": 0.86,
+      "time": 1.02,
       "file": "assets/sfx/cut_whoosh.wav",
       "volume": 0.16,
       "name": "cut_whoosh",
       "line": 1,
-      "word": "coffee"
+      "word": "explosive"
     },
     {
-      "time": 1.54,
+      "time": 1.9,
       "file": "assets/sfx/cut_whoosh.wav",
       "volume": 0.16,
       "name": "cut_whoosh",
       "line": 1,
-      "word": "three"
+      "word": "in"
     },
     {
-      "time": 2.84,
+      "time": 3.0,
       "file": "assets/sfx/cut_whoosh.wav",
       "volume": 0.16,
       "name": "cut_whoosh",
@@ -200,15 +216,15 @@
       "word": "with"
     },
     {
-      "time": 4.56,
+      "time": 4.04,
       "file": "assets/sfx/cut_whoosh.wav",
       "volume": 0.16,
       "name": "cut_whoosh",
       "line": 1,
-      "word": "last"
+      "word": "stop"
     },
     {
-      "time": 5.3,
+      "time": 4.92,
       "file": "assets/sfx/cut_whoosh.wav",
       "volume": 0.16,
       "name": "cut_whoosh",
@@ -216,636 +232,664 @@
       "word": "his"
     },
     {
-      "time": 6.94,
+      "time": 6.52,
       "file": "assets/sfx/cut_whoosh.wav",
       "volume": 0.16,
       "name": "cut_whoosh",
       "line": 2,
-      "word": "i"
+      "word": "you're"
     },
     {
-      "time": 9.54,
+      "time": 8.52,
       "file": "assets/sfx/cut_whoosh.wav",
       "volume": 0.16,
       "name": "cut_whoosh",
       "line": 3,
-      "word": "but"
+      "word": "he"
     },
     {
-      "time": 11.56,
+      "time": 9.24,
       "file": "assets/sfx/cut_whoosh.wav",
       "volume": 0.16,
       "name": "cut_whoosh",
       "line": 3,
-      "word": "watch"
+      "word": "then"
     },
     {
-      "time": 12.56,
+      "time": 12.5,
       "file": "assets/sfx/cut_whoosh.wav",
       "volume": 0.16,
       "name": "cut_whoosh",
       "line": 4,
+      "word": "nothing"
+    },
+    {
+      "time": 13.12,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.16,
+      "name": "cut_whoosh",
+      "line": 5,
+      "word": "no"
+    },
+    {
+      "time": 14.26,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.16,
+      "name": "cut_whoosh",
+      "line": 5,
+      "word": "smell"
+    },
+    {
+      "time": 14.94,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.16,
+      "name": "cut_whoosh",
+      "line": 5,
+      "word": "empty"
+    },
+    {
+      "time": 15.54,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.16,
+      "name": "cut_whoosh",
+      "line": 6,
+      "word": "but"
+    },
+    {
+      "time": 16.12,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.16,
+      "name": "cut_whoosh",
+      "line": 6,
+      "word": "swore"
+    },
+    {
+      "time": 19.38,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.16,
+      "name": "cut_whoosh",
+      "line": 7,
+      "word": "rival"
+    },
+    {
+      "time": 21.06,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.16,
+      "name": "cut_whoosh",
+      "line": 7,
+      "word": "sign"
+    },
+    {
+      "time": 23.58,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.16,
+      "name": "cut_whoosh",
+      "line": 8,
+      "word": "why"
+    },
+    {
+      "time": 26.28,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.16,
+      "name": "cut_whoosh",
+      "line": 9,
+      "word": "so"
+    },
+    {
+      "time": 27.86,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.16,
+      "name": "cut_whoosh",
+      "line": 9,
+      "word": "sparks"
+    },
+    {
+      "time": 28.92,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.16,
+      "name": "cut_whoosh",
+      "line": 10,
+      "word": "but"
+    },
+    {
+      "time": 32.46,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.16,
+      "name": "cut_whoosh",
+      "line": 11,
+      "word": "and"
+    },
+    {
+      "time": 33.54,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.16,
+      "name": "cut_whoosh",
+      "line": 11,
+      "word": "white"
+    },
+    {
+      "time": 34.8,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.16,
+      "name": "cut_whoosh",
+      "line": 12,
+      "word": "just"
+    },
+    {
+      "time": 36.92,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.16,
+      "name": "cut_whoosh",
+      "line": 12,
+      "word": "shoots"
+    },
+    {
+      "time": 38.18,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.16,
+      "name": "cut_whoosh",
+      "line": 12,
       "word": "down"
     },
     {
-      "time": 13.54,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.16,
-      "name": "cut_whoosh",
-      "line": 4,
-      "word": "rival"
-    },
-    {
-      "time": 15.38,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.16,
-      "name": "cut_whoosh",
-      "line": 5,
-      "word": "why"
-    },
-    {
-      "time": 18.3,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.16,
-      "name": "cut_whoosh",
-      "line": 6,
-      "word": "but"
-    },
-    {
-      "time": 20.34,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.16,
-      "name": "cut_whoosh",
-      "line": 6,
-      "word": "empty"
-    },
-    {
-      "time": 21.12,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.16,
-      "name": "cut_whoosh",
-      "line": 7,
-      "word": "but"
-    },
-    {
-      "time": 23.96,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.16,
-      "name": "cut_whoosh",
-      "line": 8,
-      "word": "then"
-    },
-    {
-      "time": 26.22,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.16,
-      "name": "cut_whoosh",
-      "line": 8,
-      "word": "every"
-    },
-    {
-      "time": 27.04,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.16,
-      "name": "cut_whoosh",
-      "line": 9,
-      "word": "the"
-    },
-    {
-      "time": 29.98,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.16,
-      "name": "cut_whoosh",
-      "line": 10,
-      "word": "the"
-    },
-    {
-      "time": 31.46,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.16,
-      "name": "cut_whoosh",
-      "line": 10,
-      "word": "just"
-    },
-    {
-      "time": 33.9,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.16,
-      "name": "cut_whoosh",
-      "line": 11,
-      "word": "the"
-    },
-    {
-      "time": 36.12,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.16,
-      "name": "cut_whoosh",
-      "line": 12,
-      "word": "nobody"
-    },
-    {
-      "time": 38.62,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.16,
-      "name": "cut_whoosh",
-      "line": 13,
-      "word": "then"
-    },
-    {
-      "time": 41.94,
+      "time": 43.3,
       "file": "assets/sfx/cut_whoosh.wav",
       "volume": 0.16,
       "name": "cut_whoosh",
       "line": 14,
-      "word": "it"
+      "word": "they"
     },
     {
-      "time": 44.02,
+      "time": 46.04,
       "file": "assets/sfx/cut_whoosh.wav",
       "volume": 0.16,
       "name": "cut_whoosh",
       "line": 15,
-      "word": "the"
+      "word": "wife"
     },
     {
-      "time": 46.74,
+      "time": 46.78,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.16,
+      "name": "cut_whoosh",
+      "line": 15,
+      "word": "put"
+    },
+    {
+      "time": 48.5,
       "file": "assets/sfx/cut_whoosh.wav",
       "volume": 0.16,
       "name": "cut_whoosh",
       "line": 16,
-      "word": "not"
+      "word": "now"
+    },
+    {
+      "time": 50.34,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.16,
+      "name": "cut_whoosh",
+      "line": 16,
+      "word": "all"
     },
     {
       "time": 0.0,
-      "file": "assets/sfx/keyboard.wav",
-      "volume": 0.14,
-      "name": "keyboard",
+      "file": "assets/sfx/hacksaw.wav",
+      "volume": 0.5,
+      "name": "hacksaw",
       "line": 1,
-      "word": "he",
-      "dur": 0.9
+      "word": "sawed",
+      "dur": 1.3
     },
     {
-      "time": 0.1,
-      "file": "assets/sfx/scratch.wav",
-      "volume": 0.2,
-      "name": "scratch",
+      "time": 1.09,
+      "file": "assets/sfx/alarm.wav",
+      "volume": 0.16,
+      "name": "alarm",
       "line": 1,
-      "word": "wired"
+      "word": "explosive",
+      "dur": 3.2
     },
     {
-      "time": 0.48,
-      "file": "assets/sfx/shutter.wav",
-      "volume": 0.25,
-      "name": "shutter",
-      "line": 1,
-      "word": "camera"
-    },
-    {
-      "time": 1.14,
-      "file": "assets/sfx/clink.wav",
-      "volume": 0.2,
-      "name": "clink",
-      "line": 1,
-      "word": "pot"
-    },
-    {
-      "time": 1.66,
-      "file": "assets/sfx/drop_whoosh.wav",
-      "volume": 0.3,
-      "name": "drop_whoosh",
-      "line": 1,
-      "word": "three"
-    },
-    {
-      "time": 1.88,
-      "file": "assets/sfx/wind.wav",
-      "volume": 0.12,
-      "name": "wind",
-      "line": 1,
-      "word": "floors",
-      "dur": 1.0
-    },
-    {
-      "time": 4.0,
-      "file": "assets/sfx/footsteps_run.wav",
-      "volume": 0.35,
-      "name": "footsteps_run",
-      "line": 1,
-      "word": "racing",
-      "dur": 1.6
-    },
-    {
-      "time": 4.24,
+      "time": 2.4,
       "file": "assets/sfx/crowd_murmur.wav",
-      "volume": 0.14,
+      "volume": 0.3,
       "name": "crowd_murmur",
       "line": 1,
-      "word": "cup",
-      "dur": 1.2
+      "word": "packed",
+      "dur": 1.5
     },
     {
-      "time": 5.8,
-      "file": "assets/sfx/thwump.wav",
-      "volume": 0.28,
-      "name": "thwump",
-      "line": 2,
-      "word": "grabs"
-    },
-    {
-      "time": 6.4,
+      "time": 3.77,
       "file": "assets/sfx/gasp.wav",
-      "volume": 0.15,
+      "volume": 0.3,
       "name": "gasp",
-      "line": 2,
-      "word": "collar"
+      "line": 1,
+      "word": "screaming"
     },
     {
-      "time": 8.88,
-      "file": "assets/sfx/boing.wav",
-      "volume": 0.18,
-      "name": "boing",
-      "line": 2,
-      "word": "spying"
-    },
-    {
-      "time": 10.18,
-      "file": "assets/sfx/keyboard.wav",
-      "volume": 0.22,
-      "name": "keyboard",
-      "line": 3,
-      "word": "look",
-      "dur": 1.1
-    },
-    {
-      "time": 12.08,
-      "file": "assets/sfx/computer_beep.wav",
-      "volume": 0.2,
-      "name": "computer_beep",
-      "line": 3,
-      "word": "pot"
-    },
-    {
-      "time": 13.66,
-      "file": "assets/sfx/pop.wav",
-      "volume": 0.18,
-      "name": "pop",
-      "line": 4,
-      "word": "rival"
-    },
-    {
-      "time": 14.62,
-      "file": "assets/sfx/spring.wav",
-      "volume": 0.18,
-      "name": "spring",
-      "line": 4,
-      "word": "shoes"
-    },
-    {
-      "time": 15.28,
-      "file": "assets/sfx/tick.wav",
-      "volume": 0.18,
-      "name": "tick",
-      "line": 4,
-      "word": "desk"
-    },
-    {
-      "time": 15.5,
-      "file": "assets/sfx/tick.wav",
-      "volume": 0.16,
-      "name": "tick",
-      "line": 5,
-      "word": "why"
-    },
-    {
-      "time": 17.66,
-      "file": "assets/sfx/footsteps_run.wav",
-      "volume": 0.22,
-      "name": "footsteps_run",
-      "line": 5,
-      "word": "faster",
+      "time": 4.11,
+      "file": "assets/sfx/hacksaw.wav",
+      "volume": 0.45,
+      "name": "hacksaw",
+      "line": 1,
+      "word": "stop",
       "dur": 0.8
     },
     {
-      "time": 18.01,
-      "file": "assets/sfx/wah.wav",
-      "volume": 0.16,
-      "name": "wah",
+      "time": 5.48,
+      "file": "assets/sfx/scrape.wav",
+      "volume": 0.35,
+      "name": "scrape",
+      "line": 2,
+      "word": "grabbed"
+    },
+    {
+      "time": 6.04,
+      "file": "assets/sfx/alarm.wav",
+      "volume": 0.08,
+      "name": "alarm",
+      "line": 2,
+      "word": "collar",
+      "dur": 2.0
+    },
+    {
+      "time": 10.11,
+      "file": "assets/sfx/clank.wav",
+      "volume": 0.35,
+      "name": "clank",
+      "line": 3,
+      "word": "heavy"
+    },
+    {
+      "time": 10.5,
+      "file": "assets/sfx/time_whoosh.wav",
+      "volume": 0.35,
+      "name": "time_whoosh",
+      "line": 4,
+      "word": "that"
+    },
+    {
+      "time": 11.87,
+      "file": "assets/sfx/ratchet.wav",
+      "volume": 0.35,
+      "name": "ratchet",
+      "line": 4,
+      "word": "valve"
+    },
+    {
+      "time": 12.98,
+      "file": "assets/sfx/tick.wav",
+      "volume": 0.25,
+      "name": "tick",
+      "line": 4,
+      "word": "out"
+    },
+    {
+      "time": 13.658,
+      "file": "assets/sfx/tick.wav",
+      "volume": 0.25,
+      "name": "tick",
       "line": 5,
-      "word": "faster"
+      "word": "hiss"
     },
     {
-      "time": 18.64,
-      "file": "assets/sfx/footsteps_run.wav",
-      "volume": 0.34,
-      "name": "footsteps_run",
-      "line": 6,
-      "word": "sprint",
-      "dur": 1.1
+      "time": 14.43,
+      "file": "assets/sfx/tick.wav",
+      "volume": 0.2,
+      "name": "tick",
+      "line": 5,
+      "word": "smell"
     },
     {
-      "time": 20.46,
-      "file": "assets/sfx/drip.wav",
-      "volume": 0.32,
-      "name": "drip",
-      "line": 6,
+      "time": 15.01,
+      "file": "assets/sfx/clank.wav",
+      "volume": 0.3,
+      "name": "clank",
+      "line": 5,
       "word": "empty"
     },
     {
-      "time": 20.82,
-      "file": "assets/sfx/wah.wav",
-      "volume": 0.24,
-      "name": "wah",
+      "time": 15.8,
+      "file": "assets/sfx/spring.wav",
+      "volume": 0.35,
+      "name": "spring",
       "line": 6,
-      "word": "pot"
+      "word": "scale"
     },
     {
-      "time": 21.92,
-      "file": "assets/sfx/cable_hum.wav",
-      "volume": 0.16,
-      "name": "cable_hum",
+      "time": 17.44,
+      "file": "assets/sfx/hiss_rise.wav",
+      "volume": 0.22,
+      "name": "hiss_rise",
+      "line": 6,
+      "word": "inside"
+    },
+    {
+      "time": 18.35,
+      "file": "assets/sfx/soft_whoosh.wav",
+      "volume": 0.3,
+      "name": "soft_whoosh",
       "line": 7,
-      "word": "wiring",
+      "word": "across"
+    },
+    {
+      "time": 20.23,
+      "file": "assets/sfx/munch.wav",
+      "volume": 0.45,
+      "name": "munch",
+      "line": 7,
+      "word": "popcorn"
+    },
+    {
+      "time": 21.18,
+      "file": "assets/sfx/pop.wav",
+      "volume": 0.35,
+      "name": "pop",
+      "line": 7,
+      "word": "sign"
+    },
+    {
+      "time": 24.17,
+      "file": "assets/sfx/munch.wav",
+      "volume": 0.4,
+      "name": "munch",
+      "line": 8,
+      "word": "waste"
+    },
+    {
+      "time": 25.32,
+      "file": "assets/sfx/munch.wav",
+      "volume": 0.3,
+      "name": "munch",
+      "line": 8,
+      "word": "broken"
+    },
+    {
+      "time": 27.15,
+      "file": "assets/sfx/shing.wav",
+      "volume": 0.4,
+      "name": "shing",
+      "line": 9,
+      "word": "hacksaw"
+    },
+    {
+      "time": 27.88,
+      "file": "assets/sfx/hacksaw.wav",
+      "volume": 0.55,
+      "name": "hacksaw",
+      "line": 9,
+      "word": "sparks",
       "dur": 1.4
     },
     {
-      "time": 22.88,
-      "file": "assets/sfx/clank.wav",
-      "volume": 0.22,
-      "name": "clank",
-      "line": 7,
-      "word": "cable"
-    },
-    {
-      "time": 23.5,
-      "file": "assets/sfx/clank.wav",
-      "volume": 0.22,
-      "name": "clank",
-      "line": 7,
-      "word": "time"
-    },
-    {
-      "time": 24.44,
-      "file": "assets/sfx/crt_on.wav",
-      "volume": 0.32,
-      "name": "crt_on",
-      "line": 8,
-      "word": "tiny"
-    },
-    {
-      "time": 25.54,
-      "file": "assets/sfx/radio_crackle.wav",
-      "volume": 0.16,
-      "name": "radio_crackle",
-      "line": 8,
-      "word": "flickers",
-      "dur": 0.8
-    },
-    {
-      "time": 26.76,
-      "file": "assets/sfx/computer_beep.wav",
-      "volume": 0.22,
-      "name": "computer_beep",
-      "line": 8,
-      "word": "screen"
-    },
-    {
-      "time": 28.38,
-      "file": "assets/sfx/sparkle.wav",
-      "volume": 0.3,
-      "name": "sparkle",
+      "time": 28.72,
+      "file": "assets/sfx/ember_pop.wav",
+      "volume": 0.4,
+      "name": "ember_pop",
       "line": 9,
-      "word": "live"
+      "word": "flying"
     },
     {
-      "time": 29.02,
-      "file": "assets/sfx/coffee_pour.wav",
-      "volume": 0.3,
-      "name": "coffee_pour",
-      "line": 9,
-      "word": "full",
-      "dur": 1.2
-    },
-    {
-      "time": 29.42,
-      "file": "assets/sfx/bell_ding.wav",
-      "volume": 0.2,
-      "name": "bell_ding",
-      "line": 9,
-      "word": "full"
-    },
-    {
-      "time": 30.34,
-      "file": "assets/sfx/footsteps_run.wav",
-      "volume": 0.38,
-      "name": "footsteps_run",
+      "time": 28.94,
+      "file": "assets/sfx/hacksaw.wav",
+      "volume": 0.5,
+      "name": "hacksaw",
       "line": 10,
-      "word": "sprints",
+      "word": "but",
       "dur": 1.4
     },
     {
-      "time": 31.58,
-      "file": "assets/sfx/drop_whoosh.wav",
-      "volume": 0.18,
-      "name": "drop_whoosh",
-      "line": 10,
-      "word": "just"
-    },
-    {
-      "time": 32.22,
-      "file": "assets/sfx/slurp.wav",
-      "volume": 0.26,
-      "name": "slurp",
-      "line": 10,
-      "word": "strolls"
-    },
-    {
-      "time": 33.28,
-      "file": "assets/sfx/crowd_murmur.wav",
-      "volume": 0.12,
-      "name": "crowd_murmur",
-      "line": 10,
-      "word": "mugs",
-      "dur": 1.0
-    },
-    {
-      "time": 34.34,
-      "file": "assets/sfx/shutter.wav",
-      "volume": 0.28,
-      "name": "shutter",
-      "line": 11,
-      "word": "snapped"
-    },
-    {
-      "time": 34.96,
-      "file": "assets/sfx/shutter.wav",
-      "volume": 0.24,
-      "name": "shutter",
-      "line": 11,
-      "word": "three"
-    },
-    {
-      "time": 35.8,
-      "file": "assets/sfx/shutter.wav",
-      "volume": 0.24,
-      "name": "shutter",
-      "line": 11,
-      "word": "minute"
-    },
-    {
-      "time": 36.24,
-      "file": "assets/sfx/slurp.wav",
-      "volume": 0.24,
-      "name": "slurp",
-      "line": 12,
-      "word": "nobody"
-    },
-    {
-      "time": 37.98,
-      "file": "assets/sfx/bell_ding.wav",
-      "volume": 0.18,
-      "name": "bell_ding",
-      "line": 12,
-      "word": "again"
-    },
-    {
-      "time": 39.3,
-      "file": "assets/sfx/computer_beep.wav",
-      "volume": 0.22,
-      "name": "computer_beep",
-      "line": 13,
-      "word": "online"
-    },
-    {
-      "time": 40.14,
-      "file": "assets/sfx/crowd_murmur.wav",
-      "volume": 0.18,
-      "name": "crowd_murmur",
-      "line": 13,
-      "word": "millions",
-      "dur": 1.6
-    },
-    {
-      "time": 41.08,
-      "file": "assets/sfx/sparkle.wav",
-      "volume": 0.22,
-      "name": "sparkle",
-      "line": 13,
-      "word": "watched"
-    },
-    {
-      "time": 42.34,
+      "time": 29.94,
       "file": "assets/sfx/build_rise.wav",
-      "volume": 0.2,
+      "volume": 0.25,
       "name": "build_rise",
-      "line": 14,
-      "word": "first"
+      "line": 10,
+      "word": "blade"
     },
     {
-      "time": 43.36,
-      "file": "assets/sfx/cheer.wav",
-      "volume": 0.22,
-      "name": "cheer",
+      "time": 31.47,
+      "file": "assets/sfx/metal_split.wav",
+      "volume": 0.6,
+      "name": "metal_split",
+      "line": 10,
+      "word": "split"
+    },
+    {
+      "time": 33.61,
+      "file": "assets/sfx/sparkle.wav",
+      "volume": 0.4,
+      "name": "sparkle",
+      "line": 11,
+      "word": "white"
+    },
+    {
+      "time": 35.64,
+      "file": "assets/sfx/squish.wav",
+      "volume": 0.25,
+      "name": "squish",
+      "line": 12,
+      "word": "grabs"
+    },
+    {
+      "time": 36.99,
+      "file": "assets/sfx/squish.wav",
+      "volume": 0.5,
+      "name": "squish",
+      "line": 12,
+      "word": "shoots"
+    },
+    {
+      "time": 38.3,
+      "file": "assets/sfx/thwump.wav",
+      "volume": 0.6,
+      "name": "thwump",
+      "line": 12,
+      "word": "down"
+    },
+    {
+      "time": 38.35,
+      "file": "assets/sfx/rustle.wav",
+      "volume": 0.35,
+      "name": "rustle",
+      "line": 12,
+      "word": "down"
+    },
+    {
+      "time": 39.12,
+      "file": "assets/sfx/boing.wav",
+      "volume": 0.3,
+      "name": "boing",
+      "line": 12,
+      "word": "goes"
+    },
+    {
+      "time": 39.58,
+      "file": "assets/sfx/time_whoosh.wav",
+      "volume": 0.35,
+      "name": "time_whoosh",
+      "line": 13,
+      "word": "the"
+    },
+    {
+      "time": 40.73,
+      "file": "assets/sfx/pop.wav",
+      "volume": 0.35,
+      "name": "pop",
+      "line": 13,
+      "word": "chains"
+    },
+    {
+      "time": 41.87,
+      "file": "assets/sfx/shing.wav",
+      "volume": 0.35,
+      "name": "shing",
+      "line": 13,
+      "word": "armor"
+    },
+    {
+      "time": 42.89,
+      "file": "assets/sfx/boing.wav",
+      "volume": 0.45,
+      "name": "boing",
+      "line": 13,
+      "word": "grip"
+    },
+    {
+      "time": 43.81,
+      "file": "assets/sfx/sparkle.wav",
+      "volume": 0.5,
+      "name": "sparkle",
       "line": 14,
-      "word": "webcam",
-      "dur": 1.2
+      "word": "teflon"
+    },
+    {
+      "time": 43.86,
+      "file": "assets/sfx/bell_ding.wav",
+      "volume": 0.3,
+      "name": "bell_ding",
+      "line": 14,
+      "word": "teflon"
     },
     {
       "time": 44.58,
-      "file": "assets/sfx/gavel.wav",
-      "volume": 0.32,
-      "name": "gavel",
+      "file": "assets/sfx/time_whoosh.wav",
+      "volume": 0.35,
+      "name": "time_whoosh",
       "line": 15,
-      "word": "sold"
+      "word": "years"
     },
     {
-      "time": 46.293,
-      "file": "assets/sfx/kaching.wav",
-      "volume": 0.32,
-      "name": "kaching",
-      "line": 15,
-      "word": "dollars"
-    },
-    {
-      "time": 48.38,
-      "file": "assets/sfx/slurp.wav",
+      "time": 44.78,
+      "file": "assets/sfx/sizzle.wav",
       "volume": 0.22,
-      "name": "slurp",
-      "line": 16,
-      "word": "walk"
+      "name": "sizzle",
+      "line": 15,
+      "word": "years",
+      "dur": 2.4
     },
     {
-      "time": 48.73,
-      "file": "assets/sfx/end_sting.wav",
+      "time": 46.16,
+      "file": "assets/sfx/scrape.wav",
+      "volume": 0.35,
+      "name": "scrape",
+      "line": 15,
+      "word": "wife"
+    },
+    {
+      "time": 47.78,
+      "file": "assets/sfx/clank.wav",
+      "volume": 0.3,
+      "name": "clank",
+      "line": 15,
+      "word": "pan"
+    },
+    {
+      "time": 48.62,
+      "file": "assets/sfx/sizzle.wav",
+      "volume": 0.22,
+      "name": "sizzle",
+      "line": 16,
+      "word": "now",
+      "dur": 1.6
+    },
+    {
+      "time": 49.39,
+      "file": "assets/sfx/soft_whoosh.wav",
       "volume": 0.4,
+      "name": "soft_whoosh",
+      "line": 16,
+      "word": "slides"
+    },
+    {
+      "time": 49.72,
+      "file": "assets/sfx/pop.wav",
+      "volume": 0.35,
+      "name": "pop",
+      "line": 16,
+      "word": "free"
+    },
+    {
+      "time": 51.25,
+      "file": "assets/sfx/hacksaw.wav",
+      "volume": 0.3,
+      "name": "hacksaw",
+      "line": 16,
+      "word": "sawed",
+      "dur": 0.6
+    },
+    {
+      "time": 52.51,
+      "file": "assets/sfx/end_sting.wav",
+      "volume": 0.5,
       "name": "end_sting",
       "line": 16,
-      "word": "walk"
+      "word": "tank"
     }
   ],
   "level_windows": [
     [
       0.0,
-      5.18
+      4.72
     ],
     [
-      5.37,
-      9.28
+      4.99,
+      8.34
     ],
     [
-      9.61,
-      12.42
+      8.59,
+      10.52
     ],
     [
-      12.63,
-      15.58
+      10.65,
+      13.32
     ],
     [
-      15.45,
-      18.06
+      13.19,
+      15.3
     ],
     [
-      18.37,
-      21.08
+      15.61,
+      18.04
     ],
     [
-      21.19,
-      23.84
+      18.45,
+      23.2
     ],
     [
-      24.03,
-      27.24
+      23.65,
+      26.0
     ],
     [
-      27.11,
-      29.74
+      26.35,
+      29.12
     ],
     [
-      30.05,
-      33.76
+      28.99,
+      32.36
     ],
     [
-      33.97,
-      36.1
+      32.53,
+      34.64
     ],
     [
-      36.19,
-      38.38
+      34.87,
+      39.42
     ],
     [
-      38.69,
-      41.7
+      39.73,
+      43.22
     ],
     [
-      42.01,
-      43.62
+      43.37,
+      44.54
     ],
     [
-      44.09,
-      46.94
+      44.73,
+      48.26
     ],
     [
-      46.81,
-      48.7
+      48.57,
+      53.18
     ]
   ]
 }

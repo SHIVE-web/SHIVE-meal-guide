@@ -1,115 +1,16 @@
 {
-  "name": "webcam",
-  "scene": "webcam",
+  "name": "teflon",
+  "scene": "teflon",
   "music": {
-    "file": "assets/music/curious_marimba.wav",
+    "file": "assets/music/oldtime_pizz.wav",
     "volume": 0.09,
     "fade_out": 0.6
   },
   "voice_gain": 1.25,
-  "beats": [
-    [
-      "up",
-      16.7,
-      1.07
-    ],
-    [
-      "quote",
-      20.8,
-      1.05
-    ],
-    [
-      "quote",
-      -12.5,
-      0.98
-    ],
-    [
-      "base",
-      8.3,
-      1.05
-    ],
-    [
-      "taunt",
-      20.8,
-      1.0
-    ],
-    [
-      "down",
-      -8.3,
-      1.03
-    ],
-    [
-      "base",
-      8.3,
-      1.04
-    ],
-    [
-      "up",
-      12.5,
-      1.04
-    ],
-    [
-      "snap",
-      25.0,
-      1.04
-    ],
-    [
-      "up",
-      16.7,
-      1.07
-    ],
-    [
-      "base",
-      8.3,
-      1.05
-    ],
-    [
-      "base",
-      8.3,
-      1.04
-    ],
-    [
-      "up",
-      12.5,
-      1.05
-    ],
-    [
-      "snap",
-      25.0,
-      1.04
-    ],
-    [
-      "up",
-      16.7,
-      1.05
-    ],
-    [
-      "quote",
-      -12.5,
-      0.98
-    ]
-  ],
-  "word_fx": [
-    [
-      6,
-      "empty",
-      -3,
-      0.97,
-      0.2,
-      0.0
-    ],
-    [
-      9,
-      "live",
-      4,
-      1.0,
-      0.0,
-      0.0
-    ]
-  ],
   "radio_lines": [],
   "shake": {
-    "boom": 0.25
+    "metal_split": 0.55,
+    "thwump": 0.45
   },
   "tail": 1.0,
   "end_hold": 0.85,
@@ -121,17 +22,128 @@
   "line_gain": [],
   "master_boost": [],
   "music_duck": [],
+  "level_lines": true,
+  "master_lufs": -12,
+  "look": "real",
+  "beats": [
+    [
+      "up",
+      20.8,
+      1.06
+    ],
+    [
+      "quote",
+      29.2,
+      1.04
+    ],
+    [
+      "quote",
+      -12.5,
+      0.98
+    ],
+    [
+      "base",
+      8.3,
+      1.05
+    ],
+    [
+      "down",
+      -8.3,
+      1.0
+    ],
+    [
+      "base",
+      8.3,
+      1.04
+    ],
+    [
+      "taunt",
+      20.8,
+      1.02
+    ],
+    [
+      "taunt",
+      20.8,
+      0.98
+    ],
+    [
+      "up",
+      12.5,
+      1.05
+    ],
+    [
+      "up",
+      16.7,
+      1.06
+    ],
+    [
+      "snap",
+      16.7,
+      1.0
+    ],
+    [
+      "up",
+      16.7,
+      1.07
+    ],
+    [
+      "base",
+      8.3,
+      1.04
+    ],
+    [
+      "up",
+      12.5,
+      1.0
+    ],
+    [
+      "quote",
+      25.0,
+      1.04
+    ],
+    [
+      "base",
+      8.3,
+      1.0
+    ]
+  ],
+  "word_fx": [
+    [
+      5,
+      "empty",
+      -3,
+      0.97,
+      0.2,
+      0
+    ],
+    [
+      11,
+      "powder",
+      3,
+      1.0,
+      0.2,
+      0
+    ],
+    [
+      14,
+      "teflon",
+      3,
+      1.0,
+      0,
+      0
+    ]
+  ],
   "sfx_cues": [
     [
       1,
-      "coffee",
+      "explosive",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
       1,
-      "three",
+      "in",
       "cut_whoosh",
       -0.12,
       0.16
@@ -145,7 +157,7 @@
     ],
     [
       1,
-      "last",
+      "stop",
       "cut_whoosh",
       -0.12,
       0.16
@@ -159,539 +171,564 @@
     ],
     [
       2,
-      "i",
+      "you're",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
       3,
-      "but",
+      "he",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
       3,
-      "watch",
+      "then",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
       4,
+      "nothing",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      5,
+      "no",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      5,
+      "smell",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      5,
+      "empty",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      6,
+      "but",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      6,
+      "swore",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      7,
+      "rival",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      7,
+      "sign",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      8,
+      "why",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      9,
+      "so",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      9,
+      "sparks",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      10,
+      "but",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      11,
+      "and",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      11,
+      "white",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      12,
+      "just",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      12,
+      "shoots",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      12,
       "down",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
-      4,
-      "rival",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      5,
-      "why",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      6,
-      "but",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      6,
-      "empty",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      7,
-      "but",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      8,
-      "then",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      8,
-      "every",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      9,
-      "the",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      10,
-      "the",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      10,
-      "just",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      11,
-      "the",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      12,
-      "nobody",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
-      13,
-      "then",
-      "cut_whoosh",
-      -0.12,
-      0.16
-    ],
-    [
       14,
-      "it",
+      "they",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
       15,
-      "the",
+      "wife",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      15,
+      "put",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
       16,
-      "not",
+      "now",
+      "cut_whoosh",
+      -0.12,
+      0.16
+    ],
+    [
+      16,
+      "all",
       "cut_whoosh",
       -0.12,
       0.16
     ],
     [
       1,
-      "he",
-      "keyboard",
-      0,
-      0.14,
-      0.9
+      "sawed",
+      "hacksaw",
+      -0.15,
+      0.5,
+      1.3
     ],
     [
       1,
-      "wired",
-      "scratch",
-      0,
-      0.2
+      "explosive",
+      "alarm",
+      -0.05,
+      0.16,
+      3.2
     ],
     [
       1,
-      "camera",
-      "shutter",
-      0,
-      0.25
+      "packed",
+      "crowd_murmur",
+      -0.1,
+      0.3,
+      1.5
     ],
     [
       1,
-      "pot",
-      "clink",
-      0,
-      0.2
-    ],
-    [
-      1,
-      "three",
-      "drop_whoosh",
-      0,
+      "screaming",
+      "gasp",
+      -0.05,
       0.3
     ],
     [
       1,
-      "floors",
-      "wind",
-      0,
-      0.12,
-      1.0
-    ],
-    [
-      1,
-      "racing",
-      "footsteps_run",
-      0,
-      0.35,
-      1.6
-    ],
-    [
-      1,
-      "cup",
-      "crowd_murmur",
-      -0.6,
-      0.14,
-      1.2
+      "stop",
+      "hacksaw",
+      -0.05,
+      0.45,
+      0.8
     ],
     [
       2,
-      "grabs",
-      "thwump",
+      "grabbed",
+      "scrape",
       0,
-      0.28
+      0.35
     ],
     [
       2,
       "collar",
-      "gasp",
+      "alarm",
       0,
-      0.15
-    ],
-    [
-      2,
-      "spying",
-      "boing",
-      0,
-      0.18
+      0.08,
+      2.0
     ],
     [
       3,
-      "look",
-      "keyboard",
-      0,
-      0.22,
-      1.1
+      "heavy",
+      "clank",
+      0.05,
+      0.35
     ],
     [
-      3,
-      "pot",
-      "computer_beep",
-      0,
+      4,
+      "that",
+      "time_whoosh",
+      -0.2,
+      0.35
+    ],
+    [
+      4,
+      "valve",
+      "ratchet",
+      -0.15,
+      0.35
+    ],
+    [
+      4,
+      "out",
+      "tick",
+      0.0,
+      0.25
+    ],
+    [
+      5,
+      "hiss",
+      "tick",
+      0.05,
+      0.25
+    ],
+    [
+      5,
+      "smell",
+      "tick",
+      0.05,
       0.2
     ],
     [
-      4,
-      "rival",
-      "pop",
-      0,
-      0.18
-    ],
-    [
-      4,
-      "shoes",
-      "spring",
-      0,
-      0.18
-    ],
-    [
-      4,
-      "desk",
-      "tick",
-      0,
-      0.18
-    ],
-    [
       5,
-      "why",
-      "tick",
-      0,
-      0.16
-    ],
-    [
-      5,
-      "faster",
-      "footsteps_run",
-      0,
-      0.22,
-      0.8
-    ],
-    [
-      5,
-      "faster",
-      "wah",
-      0.35,
-      0.16
-    ],
-    [
-      6,
-      "sprint",
-      "footsteps_run",
-      0,
-      0.34,
-      1.1
-    ],
-    [
-      6,
       "empty",
-      "drip",
-      0,
-      0.32
+      "clank",
+      -0.05,
+      0.3
     ],
     [
       6,
-      "pot",
-      "wah",
-      0.1,
-      0.24
+      "scale",
+      "spring",
+      0.0,
+      0.35
     ],
     [
-      7,
-      "wiring",
-      "cable_hum",
-      0,
-      0.16,
-      1.4
-    ],
-    [
-      7,
-      "cable",
-      "clank",
-      0,
+      6,
+      "inside",
+      "hiss_rise",
+      -0.3,
       0.22
     ],
     [
       7,
-      "time",
-      "clank",
-      0,
-      0.22
+      "across",
+      "soft_whoosh",
+      -0.15,
+      0.3
+    ],
+    [
+      7,
+      "popcorn",
+      "munch",
+      -0.05,
+      0.45
+    ],
+    [
+      7,
+      "sign",
+      "pop",
+      0.0,
+      0.35
     ],
     [
       8,
-      "tiny",
-      "crt_on",
-      0,
-      0.32
+      "waste",
+      "munch",
+      -0.05,
+      0.4
     ],
     [
       8,
-      "flickers",
-      "radio_crackle",
-      0,
-      0.16,
-      0.8
-    ],
-    [
-      8,
-      "screen",
-      "computer_beep",
-      0,
-      0.22
-    ],
-    [
-      9,
-      "live",
-      "sparkle",
-      0,
+      "broken",
+      "munch",
+      0.0,
       0.3
     ],
     [
       9,
-      "full",
-      "coffee_pour",
-      -0.3,
-      0.3,
-      1.2
+      "hacksaw",
+      "shing",
+      -0.05,
+      0.4
     ],
     [
       9,
-      "full",
-      "bell_ding",
-      0.1,
-      0.2
+      "sparks",
+      "hacksaw",
+      -0.1,
+      0.55,
+      1.4
+    ],
+    [
+      9,
+      "flying",
+      "ember_pop",
+      0.0,
+      0.4
     ],
     [
       10,
-      "sprints",
-      "footsteps_run",
-      0,
-      0.38,
+      "but",
+      "hacksaw",
+      -0.1,
+      0.5,
       1.4
     ],
     [
       10,
-      "just",
-      "drop_whoosh",
-      0,
-      0.18
+      "blade",
+      "build_rise",
+      0.0,
+      0.25
     ],
     [
       10,
-      "strolls",
-      "slurp",
-      0,
-      0.26
-    ],
-    [
-      10,
-      "mugs",
-      "crowd_murmur",
-      0,
-      0.12,
-      1.0
+      "split",
+      "metal_split",
+      -0.05,
+      0.6
     ],
     [
       11,
-      "snapped",
-      "shutter",
-      0,
-      0.28
-    ],
-    [
-      11,
-      "three",
-      "shutter",
-      0,
-      0.24
-    ],
-    [
-      11,
-      "minute",
-      "shutter",
-      0,
-      0.24
+      "white",
+      "sparkle",
+      -0.05,
+      0.4
     ],
     [
       12,
-      "nobody",
-      "slurp",
-      0,
-      0.24
+      "grabs",
+      "squish",
+      0.0,
+      0.25
     ],
     [
       12,
-      "again",
+      "shoots",
+      "squish",
+      -0.05,
+      0.5
+    ],
+    [
+      12,
+      "down",
+      "thwump",
+      0.0,
+      0.6
+    ],
+    [
+      12,
+      "down",
+      "rustle",
+      0.05,
+      0.35
+    ],
+    [
+      12,
+      "goes",
+      "boing",
+      0.0,
+      0.3
+    ],
+    [
+      13,
+      "the",
+      "time_whoosh",
+      -0.2,
+      0.35
+    ],
+    [
+      13,
+      "chains",
+      "pop",
+      -0.05,
+      0.35
+    ],
+    [
+      13,
+      "armor",
+      "shing",
+      -0.05,
+      0.35
+    ],
+    [
+      13,
+      "grip",
+      "boing",
+      -0.05,
+      0.45
+    ],
+    [
+      14,
+      "teflon",
+      "sparkle",
+      -0.05,
+      0.5
+    ],
+    [
+      14,
+      "teflon",
       "bell_ding",
-      0,
-      0.18
+      0.0,
+      0.3
     ],
     [
-      13,
-      "online",
-      "computer_beep",
-      0,
-      0.22
+      15,
+      "years",
+      "time_whoosh",
+      -0.2,
+      0.35
     ],
     [
-      13,
-      "millions",
-      "crowd_murmur",
-      0,
-      0.18,
+      15,
+      "years",
+      "sizzle",
+      0.0,
+      0.22,
+      2.4
+    ],
+    [
+      15,
+      "wife",
+      "scrape",
+      0.0,
+      0.35
+    ],
+    [
+      15,
+      "pan",
+      "clank",
+      0.0,
+      0.3
+    ],
+    [
+      16,
+      "now",
+      "sizzle",
+      0.0,
+      0.22,
       1.6
     ],
     [
-      13,
-      "watched",
-      "sparkle",
-      0,
-      0.22
-    ],
-    [
-      14,
-      "first",
-      "build_rise",
-      -0.6,
-      0.2
-    ],
-    [
-      14,
-      "webcam",
-      "cheer",
-      0,
-      0.22,
-      1.2
-    ],
-    [
-      15,
-      "sold",
-      "gavel",
-      0,
-      0.32
-    ],
-    [
-      15,
-      "dollars",
-      "kaching",
-      0,
-      0.32
-    ],
-    [
       16,
-      "walk",
-      "slurp",
-      0,
-      0.22
-    ],
-    [
-      16,
-      "walk",
-      "end_sting",
-      0.35,
+      "slides",
+      "soft_whoosh",
+      -0.05,
       0.4
+    ],
+    [
+      16,
+      "free",
+      "pop",
+      0.0,
+      0.35
+    ],
+    [
+      16,
+      "sawed",
+      "hacksaw",
+      -0.05,
+      0.3,
+      0.6
+    ],
+    [
+      16,
+      "tank",
+      "end_sting",
+      0.05,
+      0.5
     ]
   ],
   "accent_words": [
-    "wired",
-    "camera",
-    "coffee",
-    "pot",
-    "floors",
-    "racing",
+    "sawed",
+    "explosive",
+    "packed",
+    "stop",
     "collar",
-    "computers",
-    "spying",
-    "watch",
-    "rival",
-    "shoes",
-    "gadget",
-    "faster",
-    "sprint",
     "empty",
-    "wiring",
-    "cable",
-    "grey",
-    "flickers",
-    "screen",
-    "live",
-    "full",
-    "sprints",
-    "mugs",
-    "snapped",
-    "minute",
-    "nobody",
-    "online",
-    "millions",
-    "webcam",
-    "sold",
-    "dollars",
-    "walk"
-  ],
-  "level_lines": true,
-  "master_lufs": -12,
-  "look": "real"
+    "heavy",
+    "valve",
+    "nothing",
+    "hiss",
+    "smell",
+    "scale",
+    "inside",
+    "rival",
+    "popcorn",
+    "hide",
+    "broken",
+    "hacksaw",
+    "sparks",
+    "blade",
+    "split",
+    "white",
+    "powder",
+    "rival",
+    "laugh",
+    "fingers",
+    "down",
+    "chains",
+    "armor",
+    "grip",
+    "teflon",
+    "frenchman",
+    "frying",
+    "pan",
+    "egg",
+    "slides",
+    "empty",
+    "tank"
+  ]
 }

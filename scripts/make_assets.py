@@ -1624,6 +1624,24 @@ def computer_beep():
     return fade_edges(np.sign(a) * 0.3 + a * 0.3, 0.003, 0.02)
 
 
+def hacksaw(dur=1.6, rate=4.0):
+    """Hacksaw strokes rasping through a steel cylinder."""
+    t = t_axis(dur); ph = (t * rate) % 1.0
+    stroke = np.sin(np.pi * ph) ** 0.6
+    teeth = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * (180 + 60 * np.sin(np.pi * ph)) * t))
+    x = bp(noise(dur), 1800, 7000) * stroke * (0.55 + 0.45 * teeth)
+    ring = np.sin(2 * np.pi * 3100 * t) * 0.08 * stroke
+    return fade_edges(x + ring, 0.01, 0.15)
+
+
+def metal_split(dur=0.9):
+    """Steel tank tearing open: a sharp crack, a hollow clang and a dull ring."""
+    t = t_axis(dur)
+    crack = hp(noise(dur), 1500) * np.exp(-t * 60)
+    clang = sum(np.sin(2 * np.pi * f * t) * a for f, a in ((420, 0.5), (1130, 0.3), (2270, 0.15))) * np.exp(-t * 5)
+    return fade_edges(crack * 0.8 + clang * 0.7, 0.002, 0.2)
+
+
 def main():
     sfx = {
         "thwump": thwump(), "flame_whoosh": flame_whoosh(), "fire_crackle": fire_crackle(),
@@ -1686,6 +1704,9 @@ def main():
         save(os.path.join(ROOT, "sfx", name + ".wav"), x)
     # webcam / coffee-pot Short
     for name, x in {"footsteps_run": footsteps_run(), "coffee_pour": coffee_pour(), "keyboard": keyboard(), "crt_on": crt_on(), "computer_beep": computer_beep()}.items():
+        save(os.path.join(ROOT, "sfx", name + ".wav"), x)
+    # teflon / nonstick-pan Short
+    for name, x in {"hacksaw": hacksaw(), "metal_split": metal_split()}.items():
         save(os.path.join(ROOT, "sfx", name + ".wav"), x)
     print("assets written to", os.path.abspath(ROOT))
 
