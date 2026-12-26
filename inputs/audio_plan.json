@@ -168,258 +168,130 @@
   "tail_echo_at": 55.0,
   "sfx": [
     {
-      "time": 1.58,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
-      "line": 1,
-      "word": "rock"
-    },
-    {
       "time": 2.34,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
+      "file": "assets/sfx/soft_whoosh.wav",
+      "volume": 0.09,
+      "name": "soft_whoosh",
       "line": 1,
       "word": "packed"
     },
     {
       "time": 3.4,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
+      "file": "assets/sfx/soft_whoosh.wav",
+      "volume": 0.09,
+      "name": "soft_whoosh",
       "line": 1,
       "word": "bank"
     },
     {
-      "time": 4.28,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
-      "line": 1,
-      "word": "car"
-    },
-    {
       "time": 5.0,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
+      "file": "assets/sfx/soft_whoosh.wav",
+      "volume": 0.09,
+      "name": "soft_whoosh",
       "line": 2,
       "word": "his"
     },
     {
-      "time": 6.62,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
-      "line": 2,
-      "word": "it's"
-    },
-    {
-      "time": 8.52,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
-      "line": 3,
-      "word": "he"
-    },
-    {
-      "time": 9.56,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
-      "line": 3,
-      "word": "read"
-    },
-    {
       "time": 10.64,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
+      "file": "assets/sfx/soft_whoosh.wav",
+      "volume": 0.09,
+      "name": "soft_whoosh",
       "line": 4,
       "word": "inside"
     },
     {
       "time": 14.76,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
+      "file": "assets/sfx/soft_whoosh.wav",
+      "volume": 0.09,
+      "name": "soft_whoosh",
       "line": 5,
       "word": "across"
     },
     {
-      "time": 15.94,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
-      "line": 5,
-      "word": "pet"
-    },
-    {
       "time": 18.24,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
+      "file": "assets/sfx/soft_whoosh.wav",
+      "volume": 0.09,
+      "name": "soft_whoosh",
       "line": 6,
       "word": "his"
     },
     {
       "time": 21.36,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
+      "file": "assets/sfx/soft_whoosh.wav",
+      "volume": 0.09,
+      "name": "soft_whoosh",
       "line": 7,
       "word": "why"
     },
     {
       "time": 25.1,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
+      "file": "assets/sfx/soft_whoosh.wav",
+      "volume": 0.09,
+      "name": "soft_whoosh",
       "line": 8,
       "word": "and"
     },
     {
-      "time": 26.88,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
-      "line": 8,
-      "word": "silence"
-    },
-    {
       "time": 28.12,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
+      "file": "assets/sfx/soft_whoosh.wav",
+      "volume": 0.09,
+      "name": "soft_whoosh",
       "line": 9,
       "word": "but"
     },
     {
-      "time": 30.04,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
-      "line": 9,
-      "word": "reads"
-    },
-    {
       "time": 31.26,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
+      "file": "assets/sfx/soft_whoosh.wav",
+      "volume": 0.09,
+      "name": "soft_whoosh",
       "line": 10,
       "word": "the"
-    },
-    {
-      "time": 32.64,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
-      "line": 10,
-      "word": "perfectly"
     },
     {
       "time": 33.52,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
+      "file": "assets/sfx/soft_whoosh.wav",
+      "volume": 0.09,
+      "name": "soft_whoosh",
       "line": 11,
       "word": "the"
     },
     {
-      "time": 36.5,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
-      "line": 11,
-      "word": "reaches"
-    },
-    {
       "time": 38.08,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
+      "file": "assets/sfx/soft_whoosh.wav",
+      "volume": 0.09,
+      "name": "soft_whoosh",
       "line": 12,
       "word": "so"
     },
     {
-      "time": 39.14,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
-      "line": 12,
-      "word": "tv"
-    },
-    {
-      "time": 40.74,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
-      "line": 12,
-      "word": "boxes"
-    },
-    {
       "time": 41.96,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
+      "file": "assets/sfx/soft_whoosh.wav",
+      "volume": 0.09,
+      "name": "soft_whoosh",
       "line": 13,
       "word": "just"
     },
     {
-      "time": 43.54,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
-      "line": 13,
-      "word": "chew"
-    },
-    {
-      "time": 45.04,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
-      "line": 13,
-      "word": "sign"
-    },
-    {
       "time": 45.88,
       "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
+      "volume": 0.09,
       "name": "cut_whoosh",
       "line": 14,
       "word": "each"
     },
     {
-      "time": 47.52,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
-      "line": 14,
-      "word": "sold"
-    },
-    {
       "time": 50.64,
       "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
+      "volume": 0.09,
       "name": "cut_whoosh",
       "line": 15,
       "word": "the"
     },
     {
-      "time": 52.6,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
-      "line": 16,
-      "word": "turns"
-    },
-    {
       "time": 54.38,
-      "file": "assets/sfx/cut_whoosh.wav",
-      "volume": 0.1,
-      "name": "cut_whoosh",
+      "file": "assets/sfx/soft_whoosh.wav",
+      "volume": 0.09,
+      "name": "soft_whoosh",
       "line": 16,
       "word": "never"
     },

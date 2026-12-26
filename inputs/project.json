@@ -127,227 +127,115 @@
   "sfx_cues": [
     [
       1,
-      "rock",
-      "cut_whoosh",
-      -0.12,
-      0.1
-    ],
-    [
-      1,
       "packed",
-      "cut_whoosh",
+      "soft_whoosh",
       -0.12,
-      0.1
+      0.09
     ],
     [
       1,
       "bank",
-      "cut_whoosh",
+      "soft_whoosh",
       -0.12,
-      0.1
-    ],
-    [
-      1,
-      "car",
-      "cut_whoosh",
-      -0.12,
-      0.1
+      0.09
     ],
     [
       2,
       "his",
-      "cut_whoosh",
+      "soft_whoosh",
       -0.12,
-      0.1
-    ],
-    [
-      2,
-      "it's",
-      "cut_whoosh",
-      -0.12,
-      0.1
-    ],
-    [
-      3,
-      "he",
-      "cut_whoosh",
-      -0.12,
-      0.1
-    ],
-    [
-      3,
-      "read",
-      "cut_whoosh",
-      -0.12,
-      0.1
+      0.09
     ],
     [
       4,
       "inside",
-      "cut_whoosh",
+      "soft_whoosh",
       -0.12,
-      0.1
+      0.09
     ],
     [
       5,
       "across",
-      "cut_whoosh",
+      "soft_whoosh",
       -0.12,
-      0.1
-    ],
-    [
-      5,
-      "pet",
-      "cut_whoosh",
-      -0.12,
-      0.1
+      0.09
     ],
     [
       6,
       "his",
-      "cut_whoosh",
+      "soft_whoosh",
       -0.12,
-      0.1
+      0.09
     ],
     [
       7,
       "why",
-      "cut_whoosh",
+      "soft_whoosh",
       -0.12,
-      0.1
+      0.09
     ],
     [
       8,
       "and",
-      "cut_whoosh",
+      "soft_whoosh",
       -0.12,
-      0.1
-    ],
-    [
-      8,
-      "silence",
-      "cut_whoosh",
-      -0.12,
-      0.1
+      0.09
     ],
     [
       9,
       "but",
-      "cut_whoosh",
+      "soft_whoosh",
       -0.12,
-      0.1
-    ],
-    [
-      9,
-      "reads",
-      "cut_whoosh",
-      -0.12,
-      0.1
+      0.09
     ],
     [
       10,
       "the",
-      "cut_whoosh",
+      "soft_whoosh",
       -0.12,
-      0.1
-    ],
-    [
-      10,
-      "perfectly",
-      "cut_whoosh",
-      -0.12,
-      0.1
+      0.09
     ],
     [
       11,
       "the",
-      "cut_whoosh",
+      "soft_whoosh",
       -0.12,
-      0.1
-    ],
-    [
-      11,
-      "reaches",
-      "cut_whoosh",
-      -0.12,
-      0.1
+      0.09
     ],
     [
       12,
       "so",
-      "cut_whoosh",
+      "soft_whoosh",
       -0.12,
-      0.1
-    ],
-    [
-      12,
-      "tv",
-      "cut_whoosh",
-      -0.12,
-      0.1
-    ],
-    [
-      12,
-      "boxes",
-      "cut_whoosh",
-      -0.12,
-      0.1
+      0.09
     ],
     [
       13,
       "just",
-      "cut_whoosh",
+      "soft_whoosh",
       -0.12,
-      0.1
-    ],
-    [
-      13,
-      "chew",
-      "cut_whoosh",
-      -0.12,
-      0.1
-    ],
-    [
-      13,
-      "sign",
-      "cut_whoosh",
-      -0.12,
-      0.1
+      0.09
     ],
     [
       14,
       "each",
       "cut_whoosh",
       -0.12,
-      0.1
-    ],
-    [
-      14,
-      "sold",
-      "cut_whoosh",
-      -0.12,
-      0.1
+      0.09
     ],
     [
       15,
       "the",
       "cut_whoosh",
       -0.12,
-      0.1
-    ],
-    [
-      16,
-      "turns",
-      "cut_whoosh",
-      -0.12,
-      0.1
+      0.09
     ],
     [
       16,
       "never",
-      "cut_whoosh",
+      "soft_whoosh",
       -0.12,
-      0.1
+      0.09
     ],
     [
       1,

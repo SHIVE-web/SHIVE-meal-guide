@@ -424,7 +424,7 @@ const LINE = (i) => V(1.6 + i * 0.75, 0, 0.75 + 0.12 * Math.sin(i * 2));
 function crowdLine(t) { crowd.forEach((c, i) => { const p = LINE(i); poseAt(c, p, -PI / 2 + 0.2 * Math.sin(i), { rh: [0.25, 1.35, 0.3], lh: [-0.3, 0.98, 0.1] }); face(c, t, 0.2 + i * 0.3, { eyes: "happy", mouth: "smile" }); }); }
 const rig12a = makeRig([{ t: CUT(12) - 0.1, c: cam(V(-2.5, 5.0, 6.0), V(3.0, 0.8, 0.6), 50) }, { t: C(tTv), c: cam(V(-2.0, 4.4, 5.0), V(3.2, 0.9, 0.6), 50) }]);
 function setup12a(t) { streetBase(t, { tow: 2, banker: false }); crowdLine(t); poseAt(gary, HERO, 0, { lh: [-0.3, 1.1, 0.3], rh: [0.35, 1.2, 0.4] }); face(gary, t, 0.3, { eyes: "happy", mouth: "grin" }); return { ...rig12a(t), mood: "street", center: V(2, 0, 1), shadow: 8 }; }
-const TV = V(-1.6, 0, 1.6), TV_RY = facing(V(-1.6, 0, 1.6), HERO);
+const TV = V(1.95, 0, 2.3), TV_RY = facing(V(1.95, 0, 2.3), V(-0.6, 0, 1.2));
 const rig12b = makeRig([{ t: C(tTv), c: FR(TV.clone().add(V(0, 1.6, 0)), 3.0, (TV_RY * 180 / PI) + 50, 6, 44) }, { t: C(tBoxes), c: FR(TV.clone().add(V(0, 1.6, 0)), 2.6, (TV_RY * 180 / PI) + 44, 6, 44) }]);
 function setup12b(t) {
   streetBase(t, { tow: 2, banker: false }); crowdLine(t);
@@ -521,46 +521,162 @@ function thumbText() {
   g.restore();
 }
 
+// ================================================================== ONE continuous street take (lines 1-13)
+// The user wants very few cuts: the whole street story is a single moving camera that cranes, pans and pushes
+// from beat to beat. Character state runs on one timeline so nothing pops between beats.
+const K = (t, tgt, d, az, el, fov = 46) => ({ t, c: FR(tgt, d, az, el, fov) });
+function pulse(c, t, tp, a, dur = 0.45) { const u = (t - tp) / dur; if (u > 0 && u < 1) { const k = u < 0.2 ? easeOut(u / 0.2) : 1 - easeIO((u - 0.2) / 0.8); c.fov *= 1 - a * k; } return c; }
+const tvAz = TV_RY * 180 / PI;
+const takeA = makeRig([
+  K(-0.2, tg(0, 1.2, -0.35), 2.0, 18, 26, 44),
+  K(tRock1, tg(0, 1.3, -0.3), 2.6, 24, 22, 44),
+  K(tPacked + 0.25, tg(0.4, 1.1, 0.6), 5.8, 14, 30, 50),
+  K(tBank1 + 0.15, tg(3.3, 1.1, 2.6), 6.2, 18, 18, 48),
+  K(tCar + 0.2, tg(3.5, 1.2, 2.6), 5.5, 14, 15, 48),
+  K(LS(2) + 0.35, tg(-0.3, 1.6, -0.7), 4.3, -22, 10, 44),
+  K(tIts, tg(-0.35, 1.72, -0.7), 3.3, -28, 7, 42),
+  K(LS(3) - 0.05, tg(-0.3, 1.75, -0.7), 2.9, -24, 6, 42),
+  K(tRead, tg(-0.12, 1.72, -0.55), 3.2, 4, 8, 44),
+  K(LS(4) + 0.4, tg(-0.32, 0.95, 0.14), 1.95, 8, 55, 42),
+  K(LS(5) - 0.1, tg(-0.32, 0.95, 0.14), 1.55, 2, 60, 42),
+  K(LS(5) + 0.55, tg(-0.4, 1.8, 4.5), 4.0, 120, 26, 50),
+  K(tPet5 + 0.1, rivHead(), 3.5, rivAz - 16, 8, 44),
+  K(LS(6) - 0.1, rivHead(), 3.0, rivAz - 10, 6, 44),
+  K(LS(6) + 0.45, signW().add(V(0, -0.45, 0)), 3.8, 194, 6, 44),
+  K(LS(7) - 0.15, signW().add(V(0, -0.42, 0)), 3.4, 190, 6, 44),
+  K(LS(7) + 0.4, rivHead().add(V(0, -0.1, 0)), 2.8, rivAz + 24, 8, 44),
+  K(LS(8) - 0.1, rivHead().add(V(0, -0.1, 0)), 2.4, rivAz + 30, 8, 44),
+  K(tDay + 0.2, tg(0, 0.9, 0.3), 6.6, 10, 35, 48),
+  K(LS(9) - 0.05, tg(0, 1.2, -0.2), 4.4, 6, 22, 46),
+  K(tKid + 0.4, tg(-0.6, 1.05, 0.3), 3.0, 40, 14, 44),
+  K(tReads, kidHead(), 2.0, 100, 6, 42),
+  K(tSit, kidHead(), 1.65, 108, 4, 42),
+  K(LS(10) + 0.3, rockW().add(V(0, 0.12, 0)), 1.3, 40, 36, 40),
+  K(tPerfectly, rockW().add(V(0, 0.15, 0)), 0.95, 22, 46, 38),
+  K(LS(11) - 0.05, rockW().add(V(0, 0.15, 0)), 0.85, 16, 48, 38),
+  K(LS(11) + 1.3, tg(-0.2, 1.0, 0.4), 5.0, 30, 34, 50),
+  K(tReaches, tg(0.2, 1.2, 0.6), 4.3, 20, 26, 48),
+  K(LS(12) + 0.7, tg(0.3, 1.0, 0.5), 7.0, 24, 34, 50),
+  K(tTv + 0.45, tg(1.0, 1.35, 1.7), 4.6, 22, 20, 46),
+  K(tBoxes + 0.25, tg(0.2, 1.4, 0.2), 5.7, 16, 28, 48),
+  K(LS(13) + 0.35, tg(0.5, 1.6, 6.0), 5.0, 120, 30, 50),
+  K(tPuppies + 0.25, tg(0.85, 0.2, SHOP_Z - 1.5), 4.9, 198, 10, 46),
+  K(tChew + 0.35, signW().add(V(0, -0.55, 0)), 3.1, 200, 22, 44),
+  K(tSign13 + 0.2, rivHead(), 2.1, rivAz, 4, 42),
+  K(CUT(14) + 0.2, rivHead(), 1.9, rivAz, 4, 42),
+]);
+const WALKZ = (i) => -1.75 - (i % 3) * 0.28;
+function walkers(t, f) {
+  crowd.forEach((c, i) => {
+    const dir = i % 2 ? 1 : -1, speed = 0.9 + (i % 3) * 0.15, x = ((i * 3.3 + t * speed * dir + 40) % 18) - 9;
+    poseAt(c, V(x, 0, WALKZ(i)), dir > 0 ? PI / 2 : -PI / 2, {}); c.pose(walkPose(t * 6.2 + i, 1)); face(c, t, 0.2 + i * 0.3, f(i));
+  });
+}
+function garyIdle(t, f, hands = 0.86) { poseAt(gary, HERO, 0, { lh: [-0.25, hands, 0.35], rh: [0.25, hands, 0.35] }); face(gary, t, 0.3, f); }
+function streetTake(t) {
+  const L = (n) => LS(n);
+  streetBase(t, { tow: t < L(4) ? sstep(tBank1, tCar + 0.3, t) : 2, banker: false, open: easeOut(clamp((t - (tBox4 - 0.3)) / 0.4)), bites: 0 });
+  // the demo box's contents pop in on line 4 and stay
+  if (t < L(5)) { const sp = showPopGroup(demo.userData.straw, t, tStraw - 0.1), r = popIn(t, tRock4 - 0.1, 0.3), m = popIn(t, tTraining - 0.1, 0.3); demo.userData.rock.visible = r > 0.01 && t > tBox4 - 0.2; demo.userData.rock.scale.setScalar(Math.max(0.01, r)); demo.userData.manual.visible = m > 0.01 && t > tBox4 - 0.2; demo.userData.manual.scale.setScalar(Math.max(0.01, m)); if (t < tBox4 - 0.2) demo.userData.straw.visible = false; }
+  if (t > tOpens + 0.3) demo.userData.manual.visible = false;
+  // the bank man and his tow truck (gone once the camera dives into the box)
+  if (t < L(4)) bankerAtCar(t, t > tBank1 ? { eyes: "smug", mouth: "grin", brow: -0.4 } : undefined);
+  if (t > tBank1 && t < tCar + 1) burst(dust, t, tBank1 + 0.1, V(3.3, 0.2, 2.9), { life: 0.9, spread: 0.6, rise: 0.25, size: 0.4, op: 0.5, stagger: 0.4 });
+  // Gary
+  if (t < tRead - 0.25) garyPoke(t, t < L(2) ? { eyes: "squint", mouth: "tongue", brow: -0.8, look: { x: 0.2, y: -0.7 } } : { eyes: "dot", mouth: "flat", look: { x: 0, y: -0.7 } }, { holes: Math.floor(clamp((t + 0.1) / 1.4) * 10) });
+  else if (t < L(4) + 0.3) {
+    poseAt(gary, HERO, 0, {}); const up = easeOut(clamp((t - (tRead - 0.25)) / 0.3));
+    gary.pose(P({ lh: [lerp(-0.2, -0.32, up), lerp(1.1, 1.75, up), 0.3], rh: [0.15, 1.12, 0.35], lean: 0.15, nod: 0.3, lpole: [-0.7, -0.4, -0.4] }));
+    face(gary, t, 0.3, { eyes: "dot", mouth: "flat", brow: -0.3, look: { x: 0, y: -0.8 } });
+    work.visible = true; work.position.set(0.0, 1.05, -0.32); carrierOpen(work, 0);
+    manualBig.visible = true; manualBig.scale.setScalar(1.5); manualBig.position.copy(gary.handWorld("l")).add(V(0, 0.25, 0.06)); manualBig.rotation.set(0, 0.35, 0.05);
+  } else if (t < L(5)) garyIdle(t, { eyes: "dot", mouth: "smile", brow: 0.2 });
+  else if (t < L(8)) garyPoke(t, { eyes: "squint", mouth: "tongue", brow: -0.6 });
+  else if (t < L(11)) garyIdle(t, { eyes: "dot", mouth: "flat", brow: 0.3, look: t > L(9) ? { x: -0.7, y: -0.2 } : { x: Math.sin(t * 2) * 0.5, y: 0 } });
+  else if (t < L(12)) { poseAt(gary, HERO, 0, { lh: [-0.3, 1.1, 0.3], rh: [0.3, 1.1, 0.3] }); face(gary, t, 0.3, { eyes: "happy", mouth: "smirk", brow: 0.3 }); }
+  else { const ph = Math.sin(t * 10); poseAt(gary, HERO, 0, { lh: [-0.35, 1.5 + 0.1 * ph, 0.35], rh: [0.35, 1.5 - 0.1 * ph, 0.35], lean: 0.05 }); face(gary, t, 0.3, { eyes: "happy", mouth: "grin", brow: 0.5 }); }
+  // the friend: walks in, grabs the collar, then stays as a bystander
+  const PRE = FRIEND.clone().add(V(-0.35, 0, 0.25)), BY = FRIEND.clone().add(V(-0.2, 0, 0.12));
+  if (t > L(2) - 0.9 && t < tGrabbed - 0.1) { const u = clamp((t - (L(2) - 0.9)) / 0.8); poseAt(friend, PRE.clone().add(V(-1.6 * (1 - u), 0, 0.3 * (1 - u))), 0.3, {}); friend.pose(u < 1 ? walkPose(t * 8, 1) : P({ lh: [-0.25, 1.5, 0.35], rh: [0.25, 1.5, 0.35] })); face(friend, t, 0.5, { eyes: "wide", mouth: "teeth", brow: 1.0, sweat: true }); }
+  else if (t >= tGrabbed - 0.1 && t < tRead - 0.1) friendGrab(t, t > tIts - 0.05 && t < L(3));
+  else if (t >= tRead - 0.1) { poseAt(friend, BY, 0.4, t > L(11) ? { lh: [-0.2, 1.05, 0.25], rh: [0.2, 1.05, 0.25], lean: 0.12 } : { lh: [-0.25, 1.4, 0.3], rh: [0.25, 1.4, 0.3] }); face(friend, t, 0.5, t > L(11) ? { eyes: "happy", mouth: "grin", brow: 0.5 } : t > L(8) ? { eyes: "squint", mouth: "smirk", brow: -0.4 } : { eyes: "big", mouth: "o", brow: 0.8 }); }
+  // the street crowd: walking past until the laugh, then gathered around the table
+  if (t < L(11)) walkers(t, (i) => t > L(8) && t < L(9) + 0.5 ? { eyes: "closed", mouth: "flat" } : { eyes: "dot", mouth: "smile" });
+  else if (t < tReaches) crowdRing(t, (i) => ({ eyes: "happy", mouth: Math.floor(t * 8 + i) % 2 ? "grin" : "talkA", brow: 0.5 }), { laugh: true, toCam: 0.85 });
+  else crowdRing(t, (i) => ({ eyes: "big", mouth: "grin", brow: 0.6 }), { wallet: true, toCam: 0.7 });
+  if (t > tWallets - 0.1 && t < tWallets + 1.4) burst(cashFx, t, tWallets - 0.1, V(0, 1.6, 1.0), { life: 0.9, spread: 1.0, rise: 0.6, size: 0.1, op: 1, stagger: 0.5 });
+  // the kid
+  if (t > L(9) - 0.1) {
+    const arrive = clamp((t - L(9)) / 0.7);
+    if (arrive < 1) { kidAt(t, { eyes: "big", mouth: "smile" }); kid.root.position.copy(KID.clone().add(V(-1.4 * (1 - arrive), 0, 0.5 * (1 - arrive)))); kid.root.updateMatrixWorld(true); }
+    else if (t < tOpens + 0.3) kidAt(t, { eyes: "big", mouth: "o" }, { open: true });
+    else if (t < tSit) kidAt(t, { eyes: "squint", mouth: "talkA", brow: -0.3, look: { x: 0, y: -0.6 } }, { read: true });
+    else if (t < L(11)) kidAt(t, t < L(10) ? { eyes: "squint", mouth: "shout", brow: -0.9 } : { eyes: "big", mouth: "flat" }, { point: true });
+    else kidAt(t, { eyes: "happy", mouth: "grin" }, { point: true });
+  }
+  if (t > tPerfectly && t < tPerfectly + 0.8) { const b = Math.max(0, 1 - (t - tPerfectly) / 0.2); demo.userData.rock.position.y = 0.2 - 0.012 * b; burst(sparkle, t, tPerfectly, V(-0.32, 1.05, 0.14), { life: 0.6, spread: 0.12, rise: 0.12, size: 0.05, op: 1, stagger: 0.3 }); }
+  // TV crew walks in, boxes fly
+  if (t > L(12) - 0.3) { const u = clamp((t - (L(12) - 0.3)) / 0.9); const p = TV.clone().add(V(-2.4 * (1 - u), 0, 0.6 * (1 - u))); poseAt(tvman, p, TV_RY, { rh: [0.34, 1.62, 0.12], lh: [0.12, 1.55, 0.35] }); if (u < 1) { const w = walkPose(t * 7, 0.8); tvman.pose(Object.assign(w, { rh: [0.34, 1.62, 0.12], lh: [0.12, 1.55, 0.35] })); } face(tvman, t, 0.4, { eyes: "squint", mouth: "flat", brow: -0.2 }); tvcam.visible = true; tvcam.position.copy(tvman.root.localToWorld(V(0.48, 1.78, 0.1))); tvcam.rotation.set(0, TV_RY, 0); }
+  if (t > tBoxes - 0.3) { flyBoxes.forEach((b, i) => { const u = ((t - tBoxes + i * 0.22) % 1.3) / 1.3; if (t < tBoxes - 0.2 - i * 0.05) { b.visible = false; return; } b.visible = true; const tx = RING[i % 6]; b.position.set(lerp(0, tx.x, u), 1.4 + 1.2 * Math.sin(PI * u), lerp(-0.2, tx.z, u)); b.rotation.set(u * 4, u * 3 + i, 0); }); burst(cashFx, t, tBoxes, V(0, 1.6, 0.6), { life: 1.0, spread: 1.4, rise: 0.8, size: 0.1, op: 1, stagger: 0.6 }); }
+  // the rival across the road
+  if (t > L(5) && t < L(6) && t > tLaughed - 0.1) { rivalChair(t, { eyes: "happy", mouth: Math.floor(t * 9) % 2 ? "grin" : "talkA", brow: 0.6 }, false); rival.torso.rotation.x = -0.28 - 0.08 * Math.abs(Math.sin(t * 12)); }
+  else if (t > L(6) && t < L(7)) rivalChair(t, { eyes: "smug", mouth: "grin", brow: 0.6 });
+  else if (t > L(7) && t < L(8)) { rivalChair(t, { eyes: t > tBankrupt - 0.1 ? "happy" : "smug", mouth: t > tBankrupt - 0.1 ? "grin" : "smirk", brow: 0.6 }); burst(popcorn, t, L(7) + 0.2, rival.handWorld("r").add(V(0, 0.08, 0)), { life: 0.9, spread: 0.12, rise: 0.5, size: 0.05, op: 1, stagger: 1.2, gravity: 0.6 }); }
+  else if (t > L(12) && t < L(13)) rivalChair(t, { eyes: "dot", mouth: "frown", brow: 0.4, look: { x: 0.5, y: 0 } }, false);
+  else if (t > L(13)) {
+    if (t < tSign13) rivalChair(t, { eyes: t > tChew ? "wide" : "dot", mouth: t > tChew ? "o" : "flat", brow: t > tChew ? 1 : 0.4, look: { x: -0.6, y: 0 } }, false);
+    else { rivalChair(t, { eyes: "wide", mouth: Math.floor(t * 9) % 2 ? "shout" : "wavy", brow: 1.0, sweat: true }, false); rival.pose(P({ hipY: 0.48, lean: -0.1, lf: [-0.14, 0.05, 0.5], rf: [0.14, 0.05, 0.55], kpoleL: [0, 1, 0.4], kpoleR: [0, 1, 0.4], lh: [-0.2, 2.05, 0.05], rh: [0.2, 2.05, 0.05], lpole: [-1, 0, 0], rpole: [1, 0, 0] })); }
+  }
+  bucketAtRival(); if (t > tSign13) { bucket.position.copy(RIV).add(V(0.35, 0.02, 0.25)); bucket.rotation.set(PI / 2, 0, 0.5); burst(popcorn, t, tSign13, RIV.clone().add(V(0.3, 0.3, 0.3)), { life: 0.8, spread: 0.5, rise: 0.2, size: 0.05, op: 1, stagger: 0.2 }); }
+  // the puppies run to the sign and eat it
+  if (t > L(13)) {
+    if (t < tChew) dogs.forEach((d, i) => { const u = clamp((t - (L(13) + i * 0.15)) / 0.8); d.position.set(lerp(-0.2 + i * 0.55, aFrame.position.x - 0.35 + i * 0.35, u), lerp(0.55, 0, Math.min(1, u * 1.5)), lerp(SHOP_Z - 0.25, aFrame.position.z - 0.32, u)); d.rotation.y = -PI / 2 - 0.4; dogAnim(d, t, i); });
+    else { puppiesChew(t, Math.min(5, Math.floor(clamp((t - tChew) / 1.1) * 5))); burst(chips, t, tChew, signW().add(V(0, -0.3, -0.2)), { life: 0.6, spread: 0.5, rise: 0.35, size: 0.06, op: 1, stagger: 0.8, gravity: 0.8 }); }
+  }
+  const c = takeA(t);
+  let out = c;
+  [[tRock1, 0.06], [tBank1, 0.05], [tGrabbed, 0.08], [tPuppy, 0.08], [tManual, 0.07], [tLaughed, 0.06], [tMoney6, 0.06], [tBankrupt, 0.07], [tSit, 0.08], [tPerfectly, 0.07], [tWallets, 0.06], [tFly, 0.06], [tChew, 0.07], [tSign13, 0.1]].forEach(([tp, a]) => (out = pulse(out, t, tp - 0.04, a)));
+  return { ...out, mood: "street", center: V(c.look.x, 0, c.look.z), shadow: 8 };
+}
+
+const takeB = makeRig([K(CUT(14) - 0.1, SW(0, 1.5, 0), 5.4, -10, 6, 46), K(tSold, SW(0, 1.6, 0), 5.2, 0, 7, 47), K(CUT(15) + 0.1, SW(0, 1.7, 0), 5.5, 10, 8, 48)]);
+function stageTake(t) { const r = t < C(tSold) ? setup14a(t) : setup14b(t); const c = takeB(t); counterB.lookAt(c.pos); priceTag.lookAt(c.pos); let out = pulse(pulse(pulse(c, t, tPenny - 0.04, 0.08), t, tMillion - 0.04, 0.1), t, tFour - 0.04, 0.08); return { ...r, ...out }; }
+// ================================================================== ONE continuous ending take (lines 15-16 + subscribe)
+const takeC = makeRig([
+  K(CUT(15) - 0.1, tg(0.75, 1.45, 0.3), 4.6, 32, 8, 46),
+  K(LS(16) - 0.1, tg(0.75, 1.5, 0.3), 4.0, 26, 8, 46),
+  K(LS(16) + 0.5, tg(0.05, 1.0, 0.24), 2.3, 6, 22, 42),
+  K(tNever - 0.1, tg(0.0, 1.0, 0.22), 2.0, 0, 22, 42),
+  K(tNever + 0.5, garyHead().add(V(0.1, -0.3, 0.1)), 3.8, -8, 8, 46),
+  K(tSub - 0.1, garyHead().add(V(-0.1, -0.35, 0.15)), 3.7, -6, 8, 46),
+  K(DUR, garyHead().add(V(-0.2, -0.15, 0.25)), 4.8, -4, 8, 48),
+]);
+function endTake(t) {
+  const c0 = setup16b(t); // characters + subscribe beat
+  const B = V(0.95, 0, 0.75), n = t > tThree - 0.3 ? 3 : t > tMan15 ? 2 : 1;
+  poseAt(banker, B, facing(B, V(3, 0, 3.6)), { lh: [0.3, 1.0, 0.32], rh: [0.62, 1.0, 0.22], lean: -0.05, side: -0.08 });
+  face(banker, t, 0.8, t > tThree - 0.2 ? { eyes: "happy", mouth: "grin", brow: 0.4, blush: true } : { eyes: "dot", mouth: "smile", brow: 0.2 });
+  bankBoxes.forEach((b, i) => { b.visible = i < n; const hm = banker.handWorld("r").add(banker.handWorld("l")).multiplyScalar(0.5); b.position.copy(hm).add(V(0, i * 0.235, 0)); b.rotation.set(0, facing(B, V(3, 0, 3.6)), 0.04 * (i - 1)); });
+  if (t < LS(16)) { poseAt(gary, HERO, 0, { lh: [-0.3, 1.1, 0.3], rh: [0.3, 1.4, 0.4] }); face(gary, t, 0.3, { eyes: "smug", mouth: "smirk", brow: 0.3, look: { x: 0.6, y: 0 } }); }
+  // the beggar puppy at the bowl next to the rock that needs nothing
+  bowl.visible = true; bowl.position.set(0.0, 0.86, 0.3);
+  const d = dogs[0]; d.visible = true; d.position.set(0.32, 0.825, 0.3); d.rotation.y = PI - 0.15; dogAnim(d, t, 0); d.userData.head.rotation.z = 0.25;
+  carrierOpen(demo, 1); demo.userData.manual.visible = false;
+  const c = takeC(t);
+  let out = pulse(pulse(pulse(c, t, tThree - 0.04, 0.1), t, tFeeding - 0.04, 0.06), t, tSub - 0.03, 0.08);
+  subSign.position.set(c.look.x, 2.5, 0.35); subSign.lookAt(c.pos);
+  return { ...out, mood: "street", center: V(0, 0, 0.5), shadow: 5 };
+}
+
 // ================================================================== segments + frame loop
 const allSets = [street, stage];
 const DBG = (f) => (t) => { const c = f(t); if (window.DBGCAM) Object.assign(c, window.DBGCAM()); return c; };
 const S = (t0, t1, f, o = {}) => ({ t0, t1, show: [o.set || street], setup: DBG((t) => { resetDemo(); return f(t); }), push: o.push ?? 0.03, flash: o.flash });
 installFrames({
   segments: THUMB ? [thumbSeg] : [
-    S(-1, C(tRock1), setup1a, { push: 0.04 }),
-    S(C(tRock1), C(tPacked), setup1b),
-    S(C(tPacked), C(tBank1), setup1c, { push: 0 }),
-    S(C(tBank1), C(tCar), setup1d, { push: 0.02 }),
-    S(C(tCar), CUT(2), setup1e),
-    S(CUT(2), C(tIts), setup2a),
-    S(C(tIts), CUT(3), setup2b),
-    S(CUT(3), C(tRead), setup3a),
-    S(C(tRead), CUT(4), setup3b),
-    S(CUT(4), CUT(5), setup4),
-    S(CUT(5), C(tPet5), setup5a, { push: 0 }),
-    S(C(tPet5), CUT(6), setup5b),
-    S(CUT(6), CUT(7), setup6, { push: 0 }),
-    S(CUT(7), CUT(8), setup7),
-    S(CUT(8), C(tSilence), setup8a, { push: 0.02 }),
-    S(C(tSilence), CUT(9), setup8b),
-    S(CUT(9), C(tOpens) + 0.3, setup9a),
-    S(C(tOpens) + 0.3, C(tSit), setup9b),
-    S(C(tSit), CUT10, setup9c),
-    S(CUT10, C(tPerfectly), setup10a, { push: 0.05 }),
-    S(C(tPerfectly), CUT(11), setup10b),
-    S(CUT(11), C(tReaches), setup11a, { push: 0.02 }),
-    S(C(tReaches), CUT(12), setup11b),
-    S(CUT(12), C(tTv), setup12a, { push: 0.02 }),
-    S(C(tTv), C(tBoxes), setup12b),
-    S(C(tBoxes), CUT(13), setup12c),
-    S(CUT(13), C(tChew), setup13a),
-    S(C(tChew), C(tSign13), setup13b),
-    S(C(tSign13), CUT(14), setup13c),
-    S(CUT(14), C(tSold), setup14a, { set: stage, flash: 0.35 }),
-    S(C(tSold), CUT(15), setup14b, { set: stage }),
-    S(CUT(15), CUT(16), setup15, { flash: 0.3 }),
-    S(CUT(16), C(tNever), setup16a),
-    S(C(tNever), DUR + 1, setup16b),
+    S(-1, CUT(14), streetTake, { push: 0 }),
+    S(CUT(14), CUT(15), stageTake, { set: stage, flash: 0.25, push: 0 }),
+    S(CUT(15), DUR + 1, endTake, { flash: 0.25, push: 0 }),
   ],
   allSets, flash: true, post: THUMB ? thumbText : null,
   warm: THUMB || new URLSearchParams(location.search).has("nowarm") ? [] : [0.3, 1.8, 2.8, 3.6, 4.4, 5.5, 7, 8.5, 9.5, 11, 14.3, 16, 18, 21, 24, 25.8, 27, 28.4, 29, 30, 31, 33, 35, 36.3, 37.5, 39, 40, 41.5, 42.6, 44, 46, 48, 50, 53],
