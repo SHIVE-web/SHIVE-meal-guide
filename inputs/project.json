@@ -1,19 +1,14 @@
 {
-  "name": "teflon",
-  "scene": "teflon",
+  "name": "petrock",
+  "scene": "petrock",
   "music": {
-    "file": "assets/music/oldtime_pizz.wav",
+    "file": "assets/music/sunny.wav",
     "volume": 0.055,
     "fade_out": 0.6
   },
   "voice_gain": 1.6,
   "radio_lines": [],
-  "shake": {
-    "metal_split": 0.55,
-    "thwump": 0.45
-  },
   "tail": 1.0,
-  "end_hold": 3.4,
   "voice_eq": "highpass=f=80,equalizer=f=260:t=q:w=1.1:g=-1.5,highshelf=f=4000:g=2",
   "trim_keep": 0.22,
   "crossfade_ms": 30,
@@ -25,6 +20,7 @@
   "level_lines": true,
   "master_lufs": -10,
   "look": "real",
+  "end_hold": 3.4,
   "beats": [
     [
       "up",
@@ -44,17 +40,12 @@
     [
       "base",
       8.3,
-      1.05
-    ],
-    [
-      "down",
-      -8.3,
-      1.0
-    ],
-    [
-      "base",
-      8.3,
       1.04
+    ],
+    [
+      "taunt",
+      16.7,
+      1.03
     ],
     [
       "taunt",
@@ -67,19 +58,24 @@
       0.98
     ],
     [
+      "down",
+      -8.3,
+      1.0
+    ],
+    [
       "up",
-      12.5,
+      16.7,
       1.05
     ],
     [
-      "up",
-      16.7,
-      1.06
+      "base",
+      -8.3,
+      1.0
     ],
     [
-      "snap",
-      16.7,
-      1.0
+      "up",
+      20.8,
+      1.05
     ],
     [
       "up",
@@ -87,19 +83,19 @@
       1.07
     ],
     [
+      "up",
+      16.7,
+      1.06
+    ],
+    [
       "base",
       8.3,
       1.04
     ],
     [
-      "up",
-      12.5,
+      "taunt",
+      16.7,
       1.0
-    ],
-    [
-      "quote",
-      25.0,
-      1.04
     ],
     [
       "base",
@@ -109,647 +105,582 @@
   ],
   "word_fx": [
     [
-      5,
-      "empty",
+      8,
+      "silence",
       -3,
       0.97,
       0.2,
       0
     ],
     [
-      11,
-      "powder",
+      10,
+      "perfectly",
       3,
       1.0,
-      0.2,
-      0
-    ],
-    [
-      14,
-      "teflon",
-      3,
-      1.0,
-      0,
+      0.15,
       0
     ]
   ],
+  "shake": {
+    "crash": 0.4
+  },
   "sfx_cues": [
     [
       1,
-      "explosive",
+      "rock",
       "cut_whoosh",
       -0.12,
-      0.104
+      0.1
     ],
     [
       1,
-      "in",
+      "packed",
       "cut_whoosh",
       -0.12,
-      0.104
+      0.1
     ],
     [
       1,
-      "with",
+      "bank",
       "cut_whoosh",
       -0.12,
-      0.104
+      0.1
     ],
     [
       1,
-      "stop",
+      "car",
       "cut_whoosh",
       -0.12,
-      0.104
+      0.1
     ],
     [
       2,
       "his",
       "cut_whoosh",
       -0.12,
-      0.104
+      0.1
     ],
     [
       2,
-      "you're",
+      "it's",
       "cut_whoosh",
       -0.12,
-      0.104
+      0.1
     ],
     [
       3,
       "he",
       "cut_whoosh",
       -0.12,
-      0.104
+      0.1
     ],
     [
       3,
-      "then",
+      "read",
       "cut_whoosh",
       -0.12,
-      0.104
+      0.1
     ],
     [
       4,
-      "nothing",
+      "inside",
       "cut_whoosh",
       -0.12,
-      0.104
+      0.1
     ],
     [
       5,
-      "no",
+      "across",
       "cut_whoosh",
       -0.12,
-      0.104
+      0.1
     ],
     [
       5,
-      "smell",
+      "pet",
       "cut_whoosh",
       -0.12,
-      0.104
-    ],
-    [
-      5,
-      "empty",
-      "cut_whoosh",
-      -0.12,
-      0.104
+      0.1
     ],
     [
       6,
-      "but",
+      "his",
       "cut_whoosh",
       -0.12,
-      0.104
-    ],
-    [
-      6,
-      "swore",
-      "cut_whoosh",
-      -0.12,
-      0.104
+      0.1
     ],
     [
       7,
-      "rival",
-      "cut_whoosh",
-      -0.12,
-      0.104
-    ],
-    [
-      7,
-      "sign",
-      "cut_whoosh",
-      -0.12,
-      0.104
-    ],
-    [
-      8,
       "why",
       "cut_whoosh",
       -0.12,
-      0.104
+      0.1
     ],
     [
-      9,
-      "so",
-      "cut_whoosh",
-      -0.12,
-      0.104
-    ],
-    [
-      9,
-      "sparks",
-      "cut_whoosh",
-      -0.12,
-      0.104
-    ],
-    [
-      10,
-      "but",
-      "cut_whoosh",
-      -0.12,
-      0.104
-    ],
-    [
-      11,
+      8,
       "and",
       "cut_whoosh",
       -0.12,
-      0.104
+      0.1
+    ],
+    [
+      8,
+      "silence",
+      "cut_whoosh",
+      -0.12,
+      0.1
+    ],
+    [
+      9,
+      "but",
+      "cut_whoosh",
+      -0.12,
+      0.1
+    ],
+    [
+      9,
+      "reads",
+      "cut_whoosh",
+      -0.12,
+      0.1
+    ],
+    [
+      10,
+      "the",
+      "cut_whoosh",
+      -0.12,
+      0.1
+    ],
+    [
+      10,
+      "perfectly",
+      "cut_whoosh",
+      -0.12,
+      0.1
     ],
     [
       11,
-      "white",
+      "the",
       "cut_whoosh",
       -0.12,
-      0.104
+      0.1
+    ],
+    [
+      11,
+      "reaches",
+      "cut_whoosh",
+      -0.12,
+      0.1
     ],
     [
       12,
+      "so",
+      "cut_whoosh",
+      -0.12,
+      0.1
+    ],
+    [
+      12,
+      "tv",
+      "cut_whoosh",
+      -0.12,
+      0.1
+    ],
+    [
+      12,
+      "boxes",
+      "cut_whoosh",
+      -0.12,
+      0.1
+    ],
+    [
+      13,
       "just",
       "cut_whoosh",
       -0.12,
-      0.104
+      0.1
     ],
     [
-      12,
-      "shoots",
+      13,
+      "chew",
       "cut_whoosh",
       -0.12,
-      0.104
+      0.1
     ],
     [
-      12,
-      "down",
+      13,
+      "sign",
       "cut_whoosh",
       -0.12,
-      0.104
+      0.1
     ],
     [
       14,
-      "they",
+      "each",
       "cut_whoosh",
       -0.12,
-      0.104
+      0.1
+    ],
+    [
+      14,
+      "sold",
+      "cut_whoosh",
+      -0.12,
+      0.1
     ],
     [
       15,
-      "wife",
+      "the",
       "cut_whoosh",
       -0.12,
-      0.104
-    ],
-    [
-      15,
-      "put",
-      "cut_whoosh",
-      -0.12,
-      0.104
+      0.1
     ],
     [
       16,
-      "now",
+      "turns",
       "cut_whoosh",
       -0.12,
-      0.104
+      0.1
     ],
     [
       16,
-      "all",
+      "never",
       "cut_whoosh",
       -0.12,
-      0.104
+      0.1
     ],
     [
       1,
-      "sawed",
-      "hacksaw",
-      -0.15,
-      0.325,
-      1.3
+      "poked",
+      "tin_punch",
+      0,
+      0.22
     ],
     [
       1,
-      "explosive",
-      "alarm",
-      -0.05,
-      0.104,
-      3.2
+      "holes",
+      "tin_punch",
+      0,
+      0.22
+    ],
+    [
+      1,
+      "rock",
+      "thwump",
+      0.02,
+      0.3
     ],
     [
       1,
       "packed",
-      "crowd_murmur",
-      -0.1,
-      0.195,
-      1.5
+      "street",
+      0,
+      0.18,
+      2.6
     ],
     [
       1,
-      "screaming",
-      "gasp",
-      -0.05,
-      0.195
+      "towing",
+      "ratchet",
+      0,
+      0.25
     ],
     [
       1,
-      "stop",
-      "hacksaw",
-      -0.05,
-      0.293,
-      0.8
+      "car",
+      "clank",
+      0.1,
+      0.3
     ],
     [
       2,
       "grabbed",
-      "scrape",
+      "rustle",
       0,
-      0.227
+      0.3
     ],
     [
       2,
-      "collar",
-      "alarm",
-      0,
-      0.052,
-      2.0
+      "puppy",
+      "bark",
+      0.05,
+      0.35
     ],
     [
       3,
-      "heavy",
-      "clank",
-      0.05,
-      0.227
+      "read",
+      "paper",
+      0,
+      0.3
     ],
     [
-      4,
-      "that",
-      "time_whoosh",
-      -0.2,
-      0.227
-    ],
-    [
-      4,
-      "valve",
-      "ratchet",
-      -0.15,
-      0.227
-    ],
-    [
-      4,
-      "out",
-      "tick",
-      0.0,
-      0.163
-    ],
-    [
-      5,
-      "hiss",
-      "tick",
-      0.05,
-      0.163
-    ],
-    [
-      5,
-      "smell",
-      "tick",
-      0.05,
-      0.13
-    ],
-    [
-      5,
-      "empty",
-      "clank",
-      -0.05,
-      0.195
-    ],
-    [
-      6,
-      "scale",
-      "spring",
-      0.0,
-      0.227
-    ],
-    [
-      6,
-      "inside",
-      "hiss_rise",
-      -0.3,
-      0.143
-    ],
-    [
-      7,
-      "across",
-      "soft_whoosh",
-      -0.15,
-      0.195
-    ],
-    [
-      7,
-      "popcorn",
-      "munch",
-      -0.05,
-      0.293
-    ],
-    [
-      7,
-      "sign",
+      3,
+      "manual",
       "pop",
-      0.0,
-      0.227
+      0,
+      0.22
     ],
     [
-      8,
-      "waste",
-      "munch",
-      -0.05,
-      0.26
-    ],
-    [
-      8,
-      "broken",
-      "munch",
-      0.0,
-      0.195
-    ],
-    [
-      9,
-      "hacksaw",
-      "shing",
-      -0.05,
-      0.26
-    ],
-    [
-      9,
-      "sparks",
-      "hacksaw",
-      -0.1,
-      0.358,
-      1.4
-    ],
-    [
-      9,
-      "flying",
-      "ember_pop",
-      0.0,
-      0.26
-    ],
-    [
-      10,
-      "but",
-      "hacksaw",
-      -0.1,
-      0.325,
-      1.4
-    ],
-    [
-      10,
-      "blade",
-      "build_rise",
-      0.0,
-      0.163
-    ],
-    [
-      10,
-      "split",
-      "metal_split",
-      -0.05,
-      0.39
-    ],
-    [
-      11,
-      "white",
-      "sparkle",
-      -0.05,
-      0.26
-    ],
-    [
-      12,
-      "grabs",
-      "squish",
-      0.0,
-      0.163
-    ],
-    [
-      12,
-      "shoots",
-      "squish",
-      -0.05,
-      0.325
-    ],
-    [
-      12,
-      "down",
-      "thwump",
-      0.0,
-      0.39
-    ],
-    [
-      12,
-      "down",
+      4,
+      "box",
       "rustle",
-      0.05,
-      0.227
+      0,
+      0.25
     ],
     [
-      12,
-      "goes",
-      "boing",
-      0.0,
-      0.195
+      4,
+      "straw",
+      "rustle",
+      0,
+      0.25
     ],
     [
-      13,
-      "the",
-      "time_whoosh",
-      -0.2,
-      0.227
-    ],
-    [
-      13,
-      "chains",
+      4,
+      "rock",
       "pop",
-      -0.05,
-      0.227
+      0,
+      0.22
     ],
     [
-      13,
-      "armor",
-      "shing",
-      -0.05,
-      0.227
+      4,
+      "guide",
+      "paper",
+      0,
+      0.25
     ],
     [
-      13,
-      "grip",
-      "boing",
-      -0.05,
-      0.293
+      5,
+      "laughed",
+      "munch",
+      0,
+      0.25
     ],
     [
-      14,
-      "teflon",
-      "sparkle",
-      -0.05,
-      0.325
+      6,
+      "real",
+      "stamp",
+      0,
+      0.25
     ],
     [
-      14,
-      "teflon",
-      "bell_ding",
-      0.0,
-      0.195
+      6,
+      "money",
+      "kaching",
+      0,
+      0.25
     ],
     [
-      15,
-      "years",
-      "time_whoosh",
-      -0.2,
-      0.227
+      7,
+      "bankrupt",
+      "munch",
+      0,
+      0.25
     ],
     [
-      15,
-      "years",
-      "sizzle",
-      0.0,
-      0.143,
+      8,
+      "day",
+      "crickets",
+      0,
+      0.35,
       2.4
     ],
     [
-      15,
-      "wife",
-      "scrape",
-      0.0,
-      0.227
-    ],
-    [
-      15,
-      "pan",
-      "clank",
-      0.0,
-      0.195
-    ],
-    [
-      16,
-      "now",
-      "sizzle",
-      0.0,
-      0.143,
-      1.6
-    ],
-    [
-      16,
-      "slides",
-      "soft_whoosh",
-      -0.05,
-      0.26
-    ],
-    [
-      16,
-      "free",
-      "pop",
-      0.0,
-      0.227
-    ],
-    [
-      16,
-      "sawed",
-      "hacksaw",
-      -0.05,
-      0.195,
-      0.6
-    ],
-    [
-      16,
-      "tank",
-      "end_sting",
+      8,
+      "silence",
+      "tick",
       0.05,
-      0.325
+      0.2
+    ],
+    [
+      9,
+      "opens",
+      "rustle",
+      0,
+      0.25
+    ],
+    [
+      9,
+      "sit",
+      "boing",
+      -0.05,
+      0.15
+    ],
+    [
+      10,
+      "perfectly",
+      "sparkle",
+      0,
+      0.3
+    ],
+    [
+      11,
+      "laughing",
+      "cheer",
+      -0.2,
+      0.25
+    ],
+    [
+      11,
+      "wallets",
+      "coins",
+      0,
+      0.3
+    ],
+    [
+      12,
+      "lines",
+      "crowd_murmur",
+      0,
+      0.2,
+      2.2
+    ],
+    [
+      12,
+      "tv",
+      "shutter",
+      0,
+      0.3
+    ],
+    [
+      12,
+      "boxes",
+      "kaching",
+      0,
+      0.3
+    ],
+    [
+      12,
+      "fly",
+      "drop_whoosh",
+      0,
+      0.25
+    ],
+    [
+      13,
+      "puppies",
+      "bark",
+      0,
+      0.35
+    ],
+    [
+      13,
+      "chew",
+      "munch",
+      0,
+      0.35
+    ],
+    [
+      13,
+      "sign",
+      "crash",
+      0,
+      0.3
+    ],
+    [
+      14,
+      "penny",
+      "coins",
+      0,
+      0.25
+    ],
+    [
+      14,
+      "million",
+      "kaching",
+      0,
+      0.3
+    ],
+    [
+      14,
+      "four",
+      "pop",
+      0,
+      0.25
+    ],
+    [
+      15,
+      "bought",
+      "kaching",
+      0,
+      0.25
+    ],
+    [
+      15,
+      "three",
+      "pop",
+      0,
+      0.25
     ],
     [
       16,
-      "tank",
+      "never",
+      "coins",
+      0,
+      0.2
+    ],
+    [
+      16,
+      "feeding",
       "pop",
-      0.6,
+      0.9,
       0.3
     ],
     [
       16,
-      "tank",
+      "feeding",
       "bell_ding",
-      0.65,
+      0.95,
       0.35
     ],
     [
       16,
-      "tank",
+      "feeding",
       "sparkle",
-      0.7,
+      1.0,
       0.3
     ]
   ],
   "accent_words": [
-    "sawed",
-    "explosive",
+    "air",
+    "holes",
+    "rock",
     "packed",
-    "stop",
+    "bank",
+    "towing",
+    "car",
     "collar",
-    "empty",
-    "heavy",
-    "valve",
-    "nothing",
-    "hiss",
-    "smell",
-    "scale",
-    "inside",
-    "rival",
-    "popcorn",
-    "hide",
-    "broken",
-    "hacksaw",
-    "sparks",
-    "blade",
-    "split",
-    "white",
-    "powder",
-    "rival",
-    "laugh",
-    "fingers",
-    "down",
-    "chains",
-    "armor",
-    "grip",
-    "teflon",
-    "frenchman",
-    "frying",
-    "pan",
-    "egg",
-    "slides",
-    "empty",
-    "tank"
+    "puppy",
+    "manual",
+    "straw",
+    "training",
+    "guide",
+    "laughed",
+    "window",
+    "real",
+    "pets",
+    "money",
+    "bankrupt",
+    "free",
+    "silence",
+    "kid",
+    "sit",
+    "perfectly",
+    "laughing",
+    "wallets",
+    "lines",
+    "tv",
+    "cameras",
+    "boxes",
+    "puppies",
+    "chew",
+    "sign",
+    "penny",
+    "million",
+    "four",
+    "bucks",
+    "bank",
+    "three",
+    "pet",
+    "feeding"
   ]
 }

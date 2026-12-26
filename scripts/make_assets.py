@@ -1642,6 +1642,27 @@ def metal_split(dur=0.9):
     return fade_edges(crack * 0.8 + clang * 0.7, 0.002, 0.2)
 
 
+def bark(dur=0.5):
+    """Two quick small-dog barks."""
+    out = np.zeros(int(SR * dur))
+    for k, t0 in enumerate((0.0, 0.22)):
+        tb = t_axis(0.16); f0 = 520 + 80 * k
+        v = np.sin(2 * np.pi * (f0 * tb - 900 * tb * tb)) + 0.5 * np.sin(4 * np.pi * (f0 * tb - 900 * tb * tb))
+        x = (v * 0.7 + bp(noise(0.16), 700, 3000) * 0.5) * np.exp(-tb * 18) * np.minimum(1, tb / 0.008)
+        j = int(t0 * SR); out[j:j + len(x)] += x[: len(out) - j]
+    return fade_edges(out, 0.002, 0.05)
+
+
+def crickets(dur=2.0):
+    """Night-quiet crickets: the sound of nobody buying."""
+    t = t_axis(dur); out = np.zeros(len(t))
+    for k in range(int(dur * 2.2)):
+        j = int((k / 2.2 + RNG.uniform(0, 0.05)) * SR); tb = t_axis(0.18)
+        x = np.sin(2 * np.pi * 4300 * tb) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 30 * tb))) * np.exp(-((tb - 0.09) / 0.06) ** 2)
+        out[j:j + len(x)] += x[: len(out) - j]
+    return fade_edges(out * 0.6, 0.05, 0.3)
+
+
 def main():
     sfx = {
         "thwump": thwump(), "flame_whoosh": flame_whoosh(), "fire_crackle": fire_crackle(),
@@ -1707,6 +1728,9 @@ def main():
         save(os.path.join(ROOT, "sfx", name + ".wav"), x)
     # teflon / nonstick-pan Short
     for name, x in {"hacksaw": hacksaw(), "metal_split": metal_split()}.items():
+        save(os.path.join(ROOT, "sfx", name + ".wav"), x)
+    # pet-rock Short
+    for name, x in {"bark": bark(), "crickets": crickets()}.items():
         save(os.path.join(ROOT, "sfx", name + ".wav"), x)
     print("assets written to", os.path.abspath(ROOT))
 
