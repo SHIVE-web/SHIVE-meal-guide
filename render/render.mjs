@@ -112,6 +112,28 @@ async function videoFrom(fromSec, workers = 4) {
   await mux(silent, tl);
   console.log("wrote", `${total} frames (${total - F} new)`);
 }
+// resumable render: 120-frame pieces saved under build/segs/ (finished pieces survive a restart and are skipped)
+async function videoResume(workers = 4) {
+  const { existsSync, renameSync, readdirSync, unlinkSync } = await import("node:fs");
+  const srv = await serve(); const port = srv.address().port;
+  const tl = JSON.parse(await readFile(path.join(ROOT, "build/timeline.json"), "utf8"));
+  const total = Math.round(tl.duration * 30), N = 120;
+  const dir = path.join(ROOT, "build/segs"); await mkdir(dir, { recursive: true });
+  const stamp = path.join(dir, "stamp.txt"), key = `${PROJECT.name}:${total}:${tl.duration}`;
+  if (!existsSync(stamp) || (await readFile(stamp, "utf8")) !== key) { for (const x of readdirSync(dir)) unlinkSync(path.join(dir, x)); await writeFile(stamp, key); }
+  for (const x of readdirSync(dir)) if (x.endsWith(".part.mp4")) unlinkSync(path.join(dir, x));
+  const all = []; for (let a = 0; a < total; a += N) all.push([a, Math.min(total, a + N)]);
+  const segFile = ([a]) => path.join(dir, `seg_${String(a).padStart(5, "0")}.mp4`);
+  const todo = all.filter((s) => !existsSync(segFile(s)));
+  console.log(`${all.length - todo.length}/${all.length} pieces already done`);
+  const worker = async () => { while (todo.length) { const s = todo.shift(); const part = segFile(s).replace(".mp4", ".part.mp4"); await renderChunk(port, s[0], s[1], part); renameSync(part, segFile(s)); console.log("piece done", s[0]); } };
+  await Promise.all(Array.from({ length: workers }, worker)); srv.close();
+  const list = path.join(dir, "list.txt"); await writeFile(list, all.map((s) => `file '${segFile(s)}'`).join("\n"));
+  const silent = path.join(dir, "video.mp4");
+  await run("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list, "-c", "copy", silent]);
+  await mux(silent, tl);
+  console.log("wrote", `${total} frames`);
+}
 // master the mix to about -14 LUFS for Shorts and put it on the picture (the picture is copied untouched);
 // "master_boost" windows from the timeline lift whole lines (e.g. the hook and the ending) after mastering
 async function mux(silent, tl) {
@@ -142,4 +164,5 @@ if (mode === "preview") await preview(arg ? arg.split(",").map(Number) : null);
 else if (mode === "video") await video(arg === "--workers" ? Number(arg2) : 4);
 else if (mode === "video-from") await videoFrom(Number(arg), arg2 ? Number(arg2) : 4);
 else if (mode === "remux") await remux();
+else if (mode === "video-resume") await videoResume(arg ? Number(arg) : 4);
 else console.log("usage: render.mjs preview [times] | video [--workers N] | video-from SECONDS [workers] | remux");
