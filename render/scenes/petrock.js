@@ -15,7 +15,7 @@ const PI = Math.PI;
 // ================================================================== moods
 Object.assign(MOODS, {
   street: { top: 0x6aa8e8, bot: 0xd8e8f4, sun: 0xfff0d0, sunI: 2.6, sunDir: [6, 10, 8], hemiS: 0xe8f4ff, hemiG: 0x8a7a5a, hemiI: 1.3, fog: 0xd8e8f4, fogN: 30, fogF: 110, exp: 1.05, sunSky: [0.4, 0.6, 0.5], stars: 0 },
-  quiet: { top: 0x8a9ab8, bot: 0xc8ccd4, sun: 0xf0f0f0, sunI: 2.1, sunDir: [6, 10, 8], hemiS: 0xe0e6f0, hemiG: 0x7a7a6a, hemiI: 1.25, fog: 0xc8ccd4, fogN: 30, fogF: 110, exp: 1.0, sunSky: [0.4, 0.6, 0.5], stars: 0 },
+  quiet: { top: 0x7aa2d8, bot: 0xd0dcea, sun: 0xfaf0e0, sunI: 2.4, sunDir: [6, 10, 8], hemiS: 0xe0e6f0, hemiG: 0x7a7a6a, hemiI: 1.28, fog: 0xd0dcea, fogN: 30, fogF: 110, exp: 1.03, sunSky: [0.4, 0.6, 0.5], stars: 0 },
   stage: { top: 0x0a3a3a, bot: 0x1a6a6a, sun: 0xfff4e0, sunI: 2.0, sunDir: [4, 8, 8], hemiS: 0xc8fff0, hemiG: 0x1a3a3a, hemiI: 1.1, fog: 0x0a3a3a, fogN: 40, fogF: 120, exp: 1.05, sunSky: [0, 1, 0], stars: 1 },
 });
 
@@ -57,7 +57,7 @@ function showPop(b, t, t0, s = 1) { const p = popIn(t, t0, 0.3); b.visible = p >
 
 // ================================================================== props
 function rockGeo(seed, r = 0.09) {
-  const g = new THREE.IcosahedronGeometry(r, 3); const p = g.attributes.position; const rr = mulberry(seed);
+  const g = new THREE.IcosahedronGeometry(r, r > 0.3 ? 6 : 4); const p = g.attributes.position; const rr = mulberry(seed);
   const bumps = [0, 1, 2, 3].map(() => V(rr() - 0.5, rr() - 0.5, rr() - 0.5).normalize()); for (let i = 0; i < p.count; i++) { const v = V(p.getX(i), p.getY(i), p.getZ(i)); const n = v.clone().normalize(); v.multiplyScalar(0.9 + bumps.reduce((a, b, k) => a + 0.08 * Math.max(0, n.dot(b)) * (k % 2 ? -1 : 1), 0)); p.setXYZ(i, v.x, v.y * 0.72, v.z * 1.15); }
   g.computeVertexNormals(); return g;
 }
@@ -71,11 +71,11 @@ function makeCarrier(parent, o = {}) {
   for (const s of [-1, 1]) { const fl = new THREE.Group(); fl.position.set(0, 0, s * D / 2); roof.add(fl); box(Wd, 0.006, D * 0.6, MAT.card, 0, 0, -s * D * 0.3, fl); fl.rotation.x = s * 0.586; g.userData[s > 0 ? "flapF" : "flapB"] = fl; }
   const handle = box(0.16, 0.06, 0.012, MAT.card, 0, Hh + 0.09, 0, g);
   const holes = []; const hm = M.std(0x1a0e06);
-  for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { const h = mesh(new THREE.CircleGeometry(0.011, 10), hm); h.position.set(-0.1 + k * 0.05, 0.15 - (k % 2) * 0.03, s * (D / 2 + 0.001)); if (s < 0) h.rotation.y = PI; g.add(h); holes.push(h); }
+  for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { const h = mesh(new THREE.CircleGeometry(0.011, 16), hm); h.position.set(-0.1 + k * 0.05, 0.15 - (k % 2) * 0.03, s * (D / 2 + 0.0025)); if (s < 0) h.rotation.y = PI; g.add(h); holes.push(h); }
   const lbl = makeBoard(0.2, 0.07, (c, w, h) => { c.fillStyle = "#fff4d8"; c.fillRect(0, 0, w, h); signText(c, "PET ROCK", w / 2, h / 2 + 3, h * 0.62, "#c81a1a", null); }, { frame: false, glow: 0.5, parent: g, res: 0.3 }); lbl.position.set(0, 0.07, D / 2 + 0.004); lbl.scale.setScalar(1);
   // contents (seen when open)
   const straw = new THREE.Group(); straw.position.y = Hh * 0.55; g.add(straw);
-  const rr = mulberry(o.seed || 3); for (let k = 0; k < 22; k++) { const s = cyl(0.008, 0.008, 0.12 + rr() * 0.08, MAT.straw, (rr() - 0.5) * 0.24, 0.05 + rr() * 0.04, (rr() - 0.5) * 0.15, straw, 4); s.rotation.set(PI / 2 + (rr() - 0.5) * 0.6, rr() * PI, (rr() - 0.5) * 0.4); }
+  const rr = mulberry(o.seed || 3); for (let k = 0; k < 22; k++) { const s = cyl(0.008, 0.008, 0.12 + rr() * 0.08, MAT.straw, (rr() - 0.5) * 0.24, 0.05 + rr() * 0.04, (rr() - 0.5) * 0.15, straw, 7); s.rotation.set(PI / 2 + (rr() - 0.5) * 0.6, rr() * PI, (rr() - 0.5) * 0.4); }
   const rock = makeRock(g, o.seed || 3); rock.position.set(0, Hh * 0.55 + 0.06, 0);
   const manual = makeBoard(0.12, 0.16, (c, w, h) => { c.fillStyle = "#fff8e8"; c.fillRect(0, 0, w, h); c.fillStyle = "#c81a1a"; c.fillRect(0, 0, w, h * 0.22); signText(c, "TRAINING", w / 2, h * 0.13, h * 0.11, "#ffffff", null); signText(c, "MANUAL", w / 2, h * 0.36, h * 0.12, "#14213d", null); c.fillStyle = "#7a7a7a"; for (let k = 0; k < 5; k++) c.fillRect(w * 0.15, h * (0.5 + k * 0.08), w * 0.7, 6); }, { frame: false, glow: 0.4, parent: g, res: 0.5 });
   manual.position.set(0.08, Hh * 0.55 + 0.05, -0.03); manual.rotation.set(-PI / 2 + 0.25, 0, 0.3);
@@ -85,14 +85,14 @@ function makeCarrier(parent, o = {}) {
 function carrierOpen(c, u) { const { flapF, flapB, handle, straw, rock, manual } = c.userData; const a = lerp(0.586, 2.5, u); flapF.rotation.x = a; flapB.rotation.x = -a; handle.visible = u < 0.15; const show = u > 0.15; straw.visible = show; rock.visible = show; manual.visible = show; }
 function makeDog(parent, col = 0xc8945a, spot = 0xffffff) {
   const g = new THREE.Group(); parent.add(g); const m = M.std(col, { roughness: 0.8 }), m2 = M.std(spot, { roughness: 0.8 });
-  const body = mesh(new THREE.CapsuleGeometry(0.09, 0.18, 6, 12), m); body.rotation.z = PI / 2; body.position.y = 0.2; g.add(body); withOutline(body, 0.005);
+  const body = mesh(new THREE.CapsuleGeometry(0.09, 0.18, 10, 20), m); body.rotation.z = PI / 2; body.position.y = 0.2; g.add(body); withOutline(body, 0.005);
   const head = new THREE.Group(); head.position.set(0.18, 0.3, 0); g.add(head);
-  const hs = mesh(new THREE.SphereGeometry(0.09, 16, 12), m); head.add(hs); withOutline(hs, 0.005);
+  const hs = mesh(new THREE.SphereGeometry(0.09, 24, 16), m); head.add(hs); withOutline(hs, 0.005);
   const sn = mesh(new THREE.SphereGeometry(0.05, 12, 8), m2); sn.position.set(0.07, -0.02, 0); sn.scale.set(1.2, 0.8, 1); head.add(sn);
   const nose = mesh(new THREE.SphereGeometry(0.018, 8, 6), MAT.dark); nose.position.set(0.12, 0, 0); head.add(nose);
   for (const s of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(0.014, 8, 6), MAT.dark); e.position.set(0.07, 0.035, s * 0.04); head.add(e); const ear = box(0.04, 0.09, 0.025, m2, -0.01, 0.02, s * 0.085, head); ear.rotation.x = s * 0.3; }
-  const legs = []; for (const [x, z] of [[0.1, 0.05], [0.1, -0.05], [-0.1, 0.05], [-0.1, -0.05]]) { const l = cyl(0.022, 0.022, 0.14, m, x, 0.07, z, g, 8); legs.push(l); }
-  const tail = cyl(0.012, 0.018, 0.12, m, -0.2, 0.28, 0, g, 6); tail.rotation.z = 0.8;
+  const legs = []; for (const [x, z] of [[0.1, 0.05], [0.1, -0.05], [-0.1, 0.05], [-0.1, -0.05]]) { const l = cyl(0.022, 0.022, 0.14, m, x, 0.07, z, g, 14); legs.push(l); }
+  const tail = cyl(0.012, 0.018, 0.12, m, -0.2, 0.28, 0, g, 12); tail.rotation.z = 0.8;
   g.userData = { head, tail, legs }; return g;
 }
 function dogAnim(d, t, seed, o = {}) { const { head, tail } = d.userData; tail.rotation.x = 0.6 * Math.sin(t * 20 + seed); head.rotation.z = o.chew ? 0.25 * Math.sin(t * 22 + seed) - 0.2 : 0.08 * Math.sin(t * 3 + seed); head.position.y = 0.3 + (o.chew ? 0.02 * Math.sin(t * 22 + seed) : 0); }
@@ -126,18 +126,18 @@ let towCar, towTruck, hook, petShopWin;
   petShopWin = mesh(new THREE.PlaneGeometry(3.2, 1.9), MAT.glass, false, false); petShopWin.position.set(0.7, 1.75, SHOP_Z - 0.06); petShopWin.rotation.y = PI; street.add(petShopWin);
   const aw = mesh(new THREE.PlaneGeometry(5.6, 1.0), new THREE.MeshStandardMaterial({ map: T.stripes, roughness: 0.7, side: THREE.DoubleSide })); aw.position.set(0, 3.0, SHOP_Z - 0.45); aw.rotation.set(-0.9, PI, 0); street.add(aw);
   // palm trees + lamp posts
-  for (const [x, z] of [[-9, 1.4], [8.5, 1.4], [-6, 9.0], [6.5, 9.0]]) { const tr = cyl(0.12, 0.18, 5, M.std(0x8a6a4a, { roughness: 0.9 }), x, 2.5, z, street, 8); for (let k = 0; k < 6; k++) { const lf = mesh(new THREE.ConeGeometry(0.25, 2.0, 4), M.std(0x3a9a4a, { roughness: 0.7 })); lf.position.set(x + Math.cos(k) * 0.6, 4.9, z + Math.sin(k) * 0.6); lf.rotation.set(Math.sin(k) * 1.2, 0, -Math.cos(k) * 1.2); street.add(lf); } }
+  for (const [x, z] of [[-9, 1.4], [8.5, 1.4], [-6, 9.0], [6.5, 9.0]]) { const tr = cyl(0.12, 0.18, 5, M.std(0x8a6a4a, { roughness: 0.9 }), x, 2.5, z, street, 16); for (let k = 0; k < 6; k++) { const lf = mesh(new THREE.ConeGeometry(0.25, 2.0, 10), M.std(0x3a9a4a, { roughness: 0.7 })); lf.position.set(x + Math.cos(k) * 0.6, 4.9, z + Math.sin(k) * 0.6); lf.rotation.set(Math.sin(k) * 1.2, 0, -Math.cos(k) * 1.2); street.add(lf); } }
   // Gary's car (mustard 70s sedan) at the curb, and the tow truck
   towCar = new THREE.Group(); street.add(towCar);
-  { const cm = M.std(0xd8a83a, { roughness: 0.35, metalness: 0.3 }); const b = box(3.0, 0.5, 1.4, cm, 0, 0.55, 0, towCar); withOutline(b, 0.008); const cab = box(1.6, 0.45, 1.3, cm, -0.1, 1.02, 0, towCar); withOutline(cab, 0.006); for (const s of [-1, 1]) { const wn = box(1.4, 0.32, 0.01, MAT.glass, -0.1, 1.04, s * 0.655, towCar); } for (const [x, z] of [[-1.0, 0.7], [1.0, 0.7], [-1.0, -0.7], [1.0, -0.7]]) { const w = cyl(0.3, 0.3, 0.2, MAT.tire, x, 0.3, z, towCar, 16); w.rotation.x = PI / 2; } box(0.05, 0.18, 1.2, MAT.metal, 1.52, 0.45, 0, towCar); box(0.05, 0.18, 1.2, MAT.metal, -1.52, 0.45, 0, towCar); }
+  { const cm = M.std(0xd8a83a, { roughness: 0.35, metalness: 0.3 }); const b = box(3.0, 0.5, 1.4, cm, 0, 0.55, 0, towCar); withOutline(b, 0.008); const cab = box(1.6, 0.45, 1.3, cm, -0.1, 1.02, 0, towCar); withOutline(cab, 0.006); for (const s of [-1, 1]) { const wn = box(1.4, 0.32, 0.01, MAT.glass, -0.1, 1.04, s * 0.655, towCar); } for (const [x, z] of [[-1.0, 0.7], [1.0, 0.7], [-1.0, -0.7], [1.0, -0.7]]) { const w = cyl(0.3, 0.3, 0.2, MAT.tire, x, 0.3, z, towCar, 28); w.rotation.x = PI / 2; } box(0.05, 0.18, 1.2, MAT.metal, 1.52, 0.45, 0, towCar); box(0.05, 0.18, 1.2, MAT.metal, -1.52, 0.45, 0, towCar); }
   towTruck = new THREE.Group(); street.add(towTruck);
-  { const tm = M.std(0xc82a2a, { roughness: 0.4, metalness: 0.3 }); const cab = box(1.4, 1.3, 1.6, tm, 0.6, 1.0, 0, towTruck); withOutline(cab, 0.008); box(1.8, 0.5, 1.6, M.std(0x2a2a2e), -0.9, 0.6, 0, towTruck); for (const [x, z] of [[0.7, 0.8], [-1.2, 0.8], [0.7, -0.8], [-1.2, -0.8]]) { const w = cyl(0.36, 0.36, 0.25, MAT.tire, x, 0.36, z, towTruck, 16); w.rotation.x = PI / 2; } const boom = box(1.6, 0.12, 0.12, MAT.metal, -1.1, 1.55, 0, towTruck); boom.rotation.z = 0.45; const lab = makeBoard(1.0, 0.3, (g, w, h) => { g.fillStyle = "#ffd23f"; g.fillRect(0, 0, w, h); signText(g, "BANK REPO", w / 2, h / 2 + 3, h * 0.55, "#14213d", null); }, { frame: false, glow: 0.6, parent: towTruck, res: 0.4 }); lab.position.set(0.6, 1.2, 0.81); }
-  hook = cyl(0.012, 0.012, 1.0, MAT.metal, 0, 0, 0, street, 6);
+  { const tm = M.std(0xc82a2a, { roughness: 0.4, metalness: 0.3 }); const cab = box(1.4, 1.3, 1.6, tm, 0.6, 1.0, 0, towTruck); withOutline(cab, 0.008); box(1.8, 0.5, 1.6, M.std(0x2a2a2e), -0.9, 0.6, 0, towTruck); for (const [x, z] of [[0.7, 0.8], [-1.2, 0.8], [0.7, -0.8], [-1.2, -0.8]]) { const w = cyl(0.36, 0.36, 0.25, MAT.tire, x, 0.36, z, towTruck, 28); w.rotation.x = PI / 2; } const boom = box(1.6, 0.12, 0.12, MAT.metal, -1.1, 1.55, 0, towTruck); boom.rotation.z = 0.45; const lab = makeBoard(1.0, 0.3, (g, w, h) => { g.fillStyle = "#ffd23f"; g.fillRect(0, 0, w, h); signText(g, "BANK REPO", w / 2, h / 2 + 3, h * 0.55, "#14213d", null); }, { frame: false, glow: 0.6, parent: towTruck, res: 0.4 }); lab.position.set(0.6, 1.2, 0.81); }
+  hook = cyl(0.012, 0.012, 1.0, MAT.metal, 0, 0, 0, street, 10);
 }
 const TABLE = V(0, 0, 0);
 {
   const top = box(1.7, 0.05, 0.72, MAT.table, 0, 0.8, 0, street); withOutline(top, 0.006);
-  for (const [x, z] of [[-0.78, -0.3], [0.78, -0.3], [-0.78, 0.3], [0.78, 0.3]]) { const l = cyl(0.02, 0.02, 0.8, MAT.metal, x, 0.4, z, street, 6); }
+  for (const [x, z] of [[-0.78, -0.3], [0.78, -0.3], [-0.78, 0.3], [0.78, 0.3]]) { const l = cyl(0.02, 0.02, 0.8, MAT.metal, x, 0.4, z, street, 14); }
   const cloth = box(1.72, 0.4, 0.01, M.std(0xe86a3a, { roughness: 0.8 }), 0, 0.6, 0.365, street);
 }
 const tableSign = makeBoard(1.3, 0.55, (g, w, h) => { g.fillStyle = "#fff4d8"; g.fillRect(0, 0, w, h); g.strokeStyle = "#c81a1a"; g.lineWidth = 10; g.strokeRect(10, 10, w - 20, h - 20); signText(g, "PET ROCKS", w / 2, h * 0.42, h * 0.3, "#c81a1a", null); signText(g, "$3.95", w / 2, h * 0.76, h * 0.22, "#14213d", null); }, { frame: true, glow: 0.5, parent: street }); tableSign.position.set(1.25, 1.45, -0.1); tableSign.rotation.y = -0.3; tableSign.scale.setScalar(0.8);
@@ -145,7 +145,7 @@ const tableSign = makeBoard(1.3, 0.55, (g, w, h) => { g.fillStyle = "#fff4d8"; g
 // stacked carriers on the table, one demo carrier, one in his hands
 const stack = []; { const r = mulberry(4); const SP = [[0.32, 0.825, -0.1], [0.66, 0.825, -0.05], [0.49, 1.13, -0.08], [1.25, 0, 0.35], [1.5, 0, 0.1], [1.38, 0.31, 0.22]]; SP.forEach(([x, y, z], k) => { const c = makeCarrier(street, { seed: 10 + k }); c.position.set(x, y, z); c.rotation.y = (r() - 0.5) * 0.3; carrierOpen(c, 0); stack.push(c); }); }
 const demo = makeCarrier(street, { seed: 2 }); const work = makeCarrier(street, { seed: 5 });
-const pencil = new THREE.Group(); street.add(pencil); { cyl(0.008, 0.008, 0.16, M.std(0xf0c830), 0, 0.08, 0, pencil, 6); cyl(0.0, 0.008, 0.025, M.std(0xe8c8a0), 0, -0.012, 0, pencil, 6); }
+const pencil = new THREE.Group(); street.add(pencil); { cyl(0.008, 0.008, 0.16, M.std(0xf0c830), 0, 0.08, 0, pencil, 12); cyl(0.0, 0.008, 0.025, M.std(0xe8c8a0), 0, -0.012, 0, pencil, 12); }
 const manualBig = makeBoard(0.3, 0.4, (c, w, h) => { c.fillStyle = "#fff8e8"; c.fillRect(0, 0, w, h); c.fillStyle = "#c81a1a"; c.fillRect(0, 0, w, h * 0.24); signText(c, "TRAINING", w / 2, h * 0.14, h * 0.1, "#ffffff", null); signText(c, "MANUAL", w / 2, h * 0.36, h * 0.11, "#14213d", null); signText(c, "SIT · STAY", w / 2, h * 0.55, h * 0.07, "#5a5a5a", null); signText(c, "PLAY DEAD", w / 2, h * 0.67, h * 0.07, "#5a5a5a", null); signText(c, "COME (it won't)", w / 2, h * 0.79, h * 0.06, "#5a5a5a", null); }, { frame: false, glow: 0.5, parent: street, res: 0.7 });
 // the rival's corner across the road: lawn chair, popcorn, the A-frame sign, puppies
 const RIV = V(-1.3, 0, SHOP_Z - 1.4), RIV_RY = facing(V(-1.3, 0, SHOP_Z - 1.4), V(0, 0, 0));
@@ -153,19 +153,19 @@ const RIV = V(-1.3, 0, SHOP_Z - 1.4), RIV_RY = facing(V(-1.3, 0, SHOP_Z - 1.4), 
   const ch = new THREE.Group(); ch.position.copy(RIV); ch.rotation.y = RIV_RY; street.add(ch);
   const fm = M.std(0xd8d8d8, { roughness: 0.4, metalness: 0.6 }); const web = M.std(0x3a9ac8, { roughness: 0.8 });
   box(0.55, 0.04, 0.5, web, 0, 0.4, -0.05, ch); const bk = box(0.55, 0.6, 0.04, web, 0, 0.72, -0.32, ch); bk.rotation.x = -0.35;
-  for (const [x, z] of [[-0.26, -0.3], [0.26, -0.3], [-0.26, 0.2], [0.26, 0.2]]) cyl(0.015, 0.015, 0.4, fm, x, 0.2, z, ch, 6);
+  for (const [x, z] of [[-0.26, -0.3], [0.26, -0.3], [-0.26, 0.2], [0.26, 0.2]]) cyl(0.015, 0.015, 0.4, fm, x, 0.2, z, ch, 12);
 }
 const aFrame = new THREE.Group(); aFrame.position.set(1.1, 0, SHOP_Z - 1.5); aFrame.rotation.y = PI + 0.25; street.add(aFrame);
 function drawRivalSign(g, w, h, st) {
   g.fillStyle = "#fffaf0"; g.fillRect(0, 0, w, h); g.strokeStyle = "#2a9a6a"; g.lineWidth = 14; g.strokeRect(14, 14, w - 28, h - 28);
-  signText(g, "REAL PETS.", w / 2, h * 0.36, h * 0.17, "#2a9a6a", null); signText(g, "REAL MONEY.", w / 2, h * 0.64, h * 0.17, "#14213d", null);
+  signText(g, "REAL PETS.", w / 2, h * 0.38, h * 0.12, "#2a9a6a", null); signText(g, "REAL MONEY.", w / 2, h * 0.62, h * 0.12, "#14213d", null);
   const bites = +(st || 0); if (bites > 0) { g.globalCompositeOperation = "destination-out"; const r = mulberry(8); for (let k = 0; k < bites * 5; k++) { const e = k % 3, x = e === 0 ? 0 : e === 1 ? w : r() * w, y = e === 2 ? h : h * (0.35 + r() * 0.65); for (let j = 0; j < 3; j++) { g.beginPath(); g.arc(x + (r() - 0.5) * 60, y + (r() - 0.5) * 60, 28 + r() * 26, 0, 7); g.fill(); } } g.globalCompositeOperation = "source-over"; }
 }
-const rivalSign = makeBoard(0.9, 1.1, drawRivalSign, { frame: false, glow: 0.45, parent: aFrame, state: "0", transparent: true }); rivalSign.position.set(0, 0.62, 0.18); rivalSign.rotation.x = -0.16;
-{ const back = box(0.9, 1.15, 0.02, MAT.card, 0, 0.6, -0.18, aFrame); back.rotation.x = 0.16; }
+const rivalSign = makeBoard(1.1, 1.1, drawRivalSign, { frame: false, glow: 0.45, parent: aFrame, state: "0", transparent: true }); rivalSign.position.set(0, 0.62, 0.18); rivalSign.rotation.x = -0.16;
+{ const back = box(1.1, 1.15, 0.02, MAT.card, 0, 0.6, -0.18, aFrame); back.rotation.x = 0.16; }
 const dogs = [makeDog(street, 0xc8945a), makeDog(street, 0x3a2a1a, 0xc8945a), makeDog(street, 0xf0f0f0, 0x3a2a1a)];
 const bucket = new THREE.Group(); street.add(bucket);
-{ const st = canvasTex(128, 128, (g, w, h) => { for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? "#ffffff" : "#e02a2a"; g.fillRect(k * 16, 0, 16, h); } }); const b = cyl(0.12, 0.085, 0.22, new THREE.MeshStandardMaterial({ map: st, roughness: 0.6 }), 0, 0.11, 0, bucket, 18); withOutline(b, 0.004); const r = mulberry(5); for (let k = 0; k < 14; k++) { const p = mesh(new THREE.SphereGeometry(0.026, 8, 6), M.std(0xfff2c0, { roughness: 0.8 })); const a = r() * PI * 2, rr = r() * 0.09; p.position.set(Math.cos(a) * rr, 0.22 + r() * 0.05, Math.sin(a) * rr); bucket.add(p); } }
+{ const st = canvasTex(128, 128, (g, w, h) => { for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? "#ffffff" : "#e02a2a"; g.fillRect(k * 16, 0, 16, h); } }); const b = cyl(0.12, 0.085, 0.22, new THREE.MeshStandardMaterial({ map: st, roughness: 0.6 }), 0, 0.11, 0, bucket, 32); withOutline(b, 0.004); const r = mulberry(5); for (let k = 0; k < 14; k++) { const p = mesh(new THREE.SphereGeometry(0.026, 8, 6), M.std(0xfff2c0, { roughness: 0.8 })); const a = r() * PI * 2, rr = r() * 0.09; p.position.set(Math.cos(a) * rr, 0.22 + r() * 0.05, Math.sin(a) * rr); bucket.add(p); } }
 // effects
 const popcorn = makePuffs(14, TEX.glowWhite, 0xfff0c0); adopt(popcorn, street);
 const sparkle = makePuffs(14, TEX.glowWhite, 0xffffff, THREE.AdditiveBlending); adopt(sparkle, street);
@@ -178,7 +178,7 @@ const bankBoxes = []; for (let k = 0; k < 3; k++) { const c = makeCarrier(street
 const subBtn = new THREE.Group(); subBtn.position.set(-0.7, 0.825, 0.2); street.add(subBtn);
 { const b = cyl(0.12, 0.14, 0.06, MAT.dark, 0, 0.03, 0, subBtn, 24); withOutline(b, 0.005); }
 const subDome = mesh(new THREE.SphereGeometry(0.1, 24, 12, 0, PI * 2, 0, PI / 2), M.std(0xe82020, { roughness: 0.25, emissive: 0xff1010, emissiveIntensity: 0.35 })); subDome.position.y = 0.06; subBtn.add(subDome);
-const subLabel = makeBoard(0.4, 0.11, (g, w, h) => { g.fillStyle = "#e82020"; g.beginPath(); g.roundRect(3, 3, w - 6, h - 6, 30); g.fill(); signText(g, "SUBSCRIBE", w / 2, h / 2 + 3, h * 0.6, "#ffffff", null); }, { frame: false, glow: 0.8, parent: subBtn, transparent: true }); subLabel.position.set(0, 0.03, 0.16); subLabel.rotation.x = -0.35;
+const subLabel = makeBoard(0.4, 0.11, (g, w, h) => { g.fillStyle = "#e82020"; g.beginPath(); g.roundRect(3, 3, w - 6, h - 6, 30); g.fill(); signText(g, "SUBSCRIBE", w / 2, h / 2 + 3, h * 0.6, "#ffffff", null); }, { frame: false, glow: 0.8, parent: subBtn, transparent: true }); subLabel.position.set(0, 0.004, 0.17); subLabel.rotation.x = -1.25;
 const subSign = makeBoard(2.2, 0.62, (g, w, h) => { g.fillStyle = "#e82020"; g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 60); g.fill(); g.lineWidth = 12; g.strokeStyle = "#ffffff"; g.stroke(); signText(g, "SUBSCRIBED! 🔔", w / 2, h / 2 + 6, h * 0.46, "#ffffff", null); }, { frame: false, glow: 0.9, parent: street, transparent: true }); subSign.visible = false;
 const subFx = makePuffs(18, TEX.glowWhite, 0xffd23f, THREE.AdditiveBlending); adopt(subFx, street);
 // people
@@ -205,7 +205,7 @@ function streetBase(t, o = {}) {
   towTruck.position.set(5.0 + 1.2 * lift, 0, 2.9); towTruck.rotation.y = 0;
   towCar.position.set(1.9 + 1.2 * lift, 0.35 * lift, 2.9); towCar.rotation.set(0, 0, 0.18 * lift);
   towCar.visible = towTruck.visible = lift < 1.5;
-  hook.visible = lift > 0.01 && lift < 1.5; hook.position.set(towCar.position.x + 1.45, 1.35, 2.9);
+  hook.visible = lift > 0.01 && lift < 1.5; { const top = V(towTruck.position.x - 1.78, 1.9, 2.9), bot = V(towCar.position.x + 1.52 + 0.1 * lift, towCar.position.y + 0.55 + 0.27 * lift, 2.9); hook.position.copy(top).add(bot).multiplyScalar(0.5); hook.scale.set(1, top.distanceTo(bot), 1); hook.lookAt(bot); hook.rotateX(PI / 2); }
   redrawBoard(rivalSign, String(o.bites || 0)); aFrame.visible = true;
   dogs.forEach((d, i) => { d.visible = true; d.position.set(-0.2 + i * 0.55, 0.55, SHOP_Z - 0.25); d.rotation.y = -PI / 2 + 0.3 * Math.sin(t + i); dogAnim(d, t, i); });
   rivalChair(t); bucketAtRival();
@@ -264,11 +264,11 @@ function friendGrab(t, shout) {
 const SP = V(-300, 0, 0);
 const stage = new THREE.Group(); stage.position.copy(SP); scene.add(stage);
 const SW = (x, y, z) => SP.clone().add(V(x, y, z));
-const pedestal = cyl(0.55, 0.65, 1.1, M.std(0xf4f2ee, { roughness: 0.4 }), 0, 0.55, 0, stage, 28); withOutline(pedestal, 0.008);
+const pedestal = cyl(0.55, 0.65, 1.1, M.std(0xf4f2ee, { roughness: 0.4 }), 0, 0.55, 0, stage, 64); withOutline(pedestal, 0.008);
 const bigRock = makeRock(stage, 7, 0.5); bigRock.position.set(0, 1.45, 0);
 const spot = glowSprite(0xfff4d8, 4.0, TEX.glowWhite, stage); spot.position.set(0, 2.0, -1.0); spot.material.opacity = 0.35;
 const penny = new THREE.Group(); stage.add(penny);
-{ const c = cyl(0.42, 0.42, 0.07, MAT.copper, 0, 0, 0, penny, 40); c.rotation.x = PI / 2; withOutline(c, 0.006); const f = makeBoard(0.6, 0.6, (g, w, h) => { g.fillStyle = "#c8783a"; g.beginPath(); g.arc(w / 2, h / 2, w * 0.48, 0, 7); g.fill(); signText(g, "1¢", w / 2, h / 2 + 8, h * 0.4, "#5a2a0a", null); }, { frame: false, glow: 0.4, parent: penny, transparent: true }); f.position.z = 0.04; }
+{ const c = cyl(0.42, 0.42, 0.07, MAT.copper, 0, 0, 0, penny, 64); c.rotation.x = PI / 2; withOutline(c, 0.006); const f = makeBoard(0.6, 0.6, (g, w, h) => { g.fillStyle = "#c8783a"; g.beginPath(); g.arc(w / 2, h / 2, w * 0.48, 0, 7); g.fill(); signText(g, "1¢", w / 2, h / 2 + 8, h * 0.4, "#5a2a0a", null); }, { frame: false, glow: 0.4, parent: penny, transparent: true }); f.position.z = 0.04; }
 const priceTag = makeBoard(1.4, 0.8, (g, w, h) => { g.fillStyle = "#ffd23f"; g.beginPath(); g.moveTo(w * 0.18, 6); g.lineTo(w - 6, 6); g.lineTo(w - 6, h - 6); g.lineTo(w * 0.18, h - 6); g.lineTo(6, h / 2); g.closePath(); g.fill(); g.lineWidth = 10; g.strokeStyle = "#14213d"; g.stroke(); signText(g, "$3.95", w * 0.58, h / 2 + 8, h * 0.42, "#c81a1a", null); }, { frame: false, glow: 0.8, parent: stage, transparent: true });
 const counterB = makeBoard(2.6, 0.7, (g, w, h, st) => { g.fillStyle = "#14213d"; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 40); g.fill(); signText(g, "SOLD: " + (st || "0"), w / 2, h / 2 + 6, h * 0.42, "#7aff8a", null); }, { frame: false, glow: 0.9, parent: stage, state: "0" });
 const stageBoxes = []; for (let k = 0; k < 10; k++) { const c = makeCarrier(stage, { seed: 60 + k }); c.scale.setScalar(1.6); stageBoxes.push(c); }
@@ -286,7 +286,7 @@ const tStreet5 = wt("street", 5), tPet5 = wt("pet", 5), tLaughed = wt("laughed",
 const tReal6 = wt("real", 6), tMoney6 = wt("money", 6);
 const tBankrupt = wt("bankrupt", 7), tFree7 = wt("free", 7);
 const tDay = wt("day", 8), tSilence = wt("silence", 8);
-const tKid = wt("kid", 9), tOpens = wt("opens", 9), tReads = wt("reads", 9), tSit = 28.8, CUT10 = 29.18;
+const tKid = wt("kid", 9), tOpens = wt("opens", 9), tReads = wt("reads", 9), tSit = wt("reads", 9, "end") + 0.44, CUT10 = tSit + 0.36;
 const tRock10 = wt("rock", 10), tSits = wt("sits", 10), tPerfectly = wt("perfectly", 10);
 const tLaughing = wt("laughing", 11), tReaches = wt("reaches", 11), tWallets = wt("wallets", 11);
 const tLines = wt("lines", 12), tTv = wt("tv", 12), tBoxes = wt("boxes", 12), tFly = wt("fly", 12);
@@ -359,7 +359,7 @@ function setup5a(t) { streetBase(t, { tow: 2, banker: false }); crowdWalk(t, { a
 const rig5b = makeRig([{ t: C(tPet5), c: FR(rivHead(), 3.6, rivAz - 16, 6, 44) }, { t: CUT(6) + 0.1, c: FR(rivHead(), 3.1, rivAz - 10, 6, 44) }]);
 function setup5b(t) { streetBase(t, { tow: 2, banker: false }); const lg = t > tLaughed - 0.1; rivalChair(t, lg ? { eyes: "happy", mouth: Math.floor(t * 9) % 2 ? "grin" : "talkA", brow: 0.6 } : { eyes: "smug", mouth: "smirk", brow: 0.5 }, !lg); if (lg) rival.torso.rotation.x = -0.28 - 0.08 * Math.abs(Math.sin(t * 12)); bucketAtRival(); return { ...punch(rig5b(t), t, tLaughed - 0.04, 0.1, 0.1), mood: "street", center: RIV, shadow: 4 }; }
 const signW = () => aFrame.position.clone().add(V(0, 0.65, 0));
-const rig6 = makeRig([{ t: CUT(6) - 0.1, c: FR(signW(), 2.9, 180 + 14, 6, 44) }, { t: C(tMoney6) + 0.2, c: FR(signW(), 2.6, 180 + 10, 6, 44) }, { t: CUT(7) + 0.1, c: FR(signW().add(V(-1.0, 0.5, 0)), 3.6, 180 + 4, 6, 46) }]);
+const rig6 = makeRig([{ t: CUT(6) - 0.1, c: FR(signW().add(V(0, -0.45, 0)), 3.9, 180 + 14, 6, 44) }, { t: C(tMoney6) + 0.2, c: FR(signW().add(V(0, -0.42, 0)), 3.5, 180 + 10, 6, 44) }, { t: CUT(7) + 0.1, c: FR(signW().add(V(-1.0, 0.5, 0)), 3.6, 180 + 4, 6, 46) }]);
 function setup6(t) { streetBase(t, { tow: 2, banker: false }); rivalChair(t, { eyes: "smug", mouth: "grin", brow: 0.6 }); bucketAtRival(); return { ...punch(punch(rig6(t), t, tReal6 - 0.04, 0.08, 0.1), t, tMoney6 - 0.04, 0.08, 0.1), mood: "street", center: V(0, 0, 10), shadow: 4 }; }
 // 7: his smug thought — popcorn toss, Gary small across the road behind him
 const rig7 = makeRig([{ t: CUT(7) - 0.1, c: FR(rivHead().add(V(0, -0.1, 0)), 2.9, rivAz + 35, 8, 44) }, { t: CUT(8) + 0.1, c: FR(rivHead().add(V(0, -0.1, 0)), 2.5, rivAz + 28, 8, 44) }]);
@@ -444,14 +444,14 @@ function setup12c(t) {
 
 // ================================================================== line 13 (the puppies eat the sign)
 function puppiesChew(t, bites) { dogs.forEach((d, i) => { d.position.set(aFrame.position.x - 0.35 + i * 0.35, 0, aFrame.position.z - 0.32 - (i % 2) * 0.12); d.rotation.y = -PI / 2 + 0.25 * (i - 1); dogAnim(d, t, i, { chew: true }); }); redrawBoard(rivalSign, String(bites)); }
-const rig13a = makeRig([{ t: CUT(13) - 0.1, c: FR(tg(0.7, 0.8, SHOP_Z - 1.5), 3.4, 180 + 18, 16, 46) }, { t: C(tChew), c: FR(tg(0.8, 0.7, SHOP_Z - 1.5), 2.9, 180 + 14, 16, 46) }]);
+const rig13a = makeRig([{ t: CUT(13) - 0.1, c: FR(tg(0.85, 0.2, SHOP_Z - 1.5), 5.0, 180 + 18, 10, 46) }, { t: C(tChew), c: FR(tg(0.85, 0.2, SHOP_Z - 1.5), 4.5, 180 + 14, 10, 46) }]);
 function setup13a(t) {
   streetBase(t, { tow: 2, banker: false });
   dogs.forEach((d, i) => { const u = clamp((t - (CUT(13) + i * 0.15)) / 0.8); d.position.set(lerp(-0.2 + i * 0.55, aFrame.position.x - 0.35 + i * 0.35, u), lerp(0.55, 0, Math.min(1, u * 1.5)), lerp(SHOP_Z - 0.25, aFrame.position.z - 0.32, u)); d.rotation.y = -PI / 2 - 0.4; dogAnim(d, t, i); });
   rivalChair(t, { eyes: "dot", mouth: "flat", brow: 0.4, look: { x: -0.6, y: 0 } }, false); bucketAtRival();
   return { ...punch(rig13a(t), t, tPuppies - 0.04, 0.08, 0.1), mood: "street", center: V(0, 0, 10), shadow: 4 };
 }
-const rig13b = makeRig([{ t: C(tChew), c: FR(signW().add(V(0, -0.2, 0)), 2.4, 180 + 24, 22, 44) }, { t: C(tSign13), c: FR(signW().add(V(0, -0.2, 0)), 2.1, 180 + 18, 22, 44) }]);
+const rig13b = makeRig([{ t: C(tChew), c: FR(signW().add(V(0, -0.55, 0)), 3.2, 180 + 22, 22, 44) }, { t: C(tSign13), c: FR(signW().add(V(0, -0.52, 0)), 2.9, 180 + 16, 22, 44) }]);
 function setup13b(t) { streetBase(t, { tow: 2, banker: false }); const b = Math.min(4, Math.floor(clamp((t - tChew) / 1.1) * 5)); puppiesChew(t, b); burst(chips, t, tChew, signW().add(V(0, -0.3, -0.2)), { life: 0.6, spread: 0.5, rise: 0.35, size: 0.06, op: 1, stagger: 0.8, gravity: 0.8 }); rivalChair(t, { eyes: "wide", mouth: "o", brow: 1.0 }, false); bucketAtRival(); return { ...punch(rig13b(t), t, tChew - 0.04, 0.1, 0.1), mood: "street", center: V(0, 0, 10), shadow: 3 }; }
 const rig13c = makeRig([{ t: C(tSign13), c: FR(rivHead(), 2.2, rivAz, 4, 42) }, { t: CUT(14) + 0.1, c: FR(rivHead(), 1.9, rivAz, 4, 42) }]);
 function setup13c(t) { streetBase(t, { tow: 2, banker: false }); puppiesChew(t, 5); rivalChair(t, { eyes: "wide", mouth: Math.floor(t * 9) % 2 ? "shout" : "wavy", brow: 1.0, sweat: true }, false); rival.pose(P({ hipY: 0.48, lean: -0.1, lf: [-0.14, 0.05, 0.5], rf: [0.14, 0.05, 0.55], kpoleL: [0, 1, 0.4], kpoleR: [0, 1, 0.4], lh: [-0.2, 2.05, 0.05], rh: [0.2, 2.05, 0.05], lpole: [-1, 0, 0], rpole: [1, 0, 0] })); bucket.position.copy(RIV).add(V(0.35, 0.02, 0.25)); bucket.rotation.set(PI / 2, 0, 0.5); burst(popcorn, t, C(tSign13), RIV.clone().add(V(0.3, 0.3, 0.3)), { life: 0.8, spread: 0.5, rise: 0.2, size: 0.05, op: 1, stagger: 0.2 }); return { ...punch(rig13c(t), t, tSign13 - 0.04, 0.12, 0.1), mood: "street", center: RIV, shadow: 3 }; }
@@ -472,17 +472,17 @@ function setup14b(t) {
 }
 
 // ================================================================== lines 15-16 (the bank man buys three; the ending)
-const rig15 = makeRig([{ t: CUT(15) - 0.1, c: FR(tg(0.6, 1.5, 0.3), 4.2, 34, 8, 46) }, { t: CUT(16) + 0.1, c: FR(tg(0.6, 1.6, 0.3), 3.6, 28, 8, 46) }]);
+const rig15 = makeRig([{ t: CUT(15) - 0.1, c: FR(tg(0.75, 1.45, 0.3), 4.6, 32, 8, 46) }, { t: CUT(16) + 0.1, c: FR(tg(0.75, 1.5, 0.3), 4.0, 26, 8, 46) }]);
 function setup15(t) {
   streetBase(t, { tow: 2, banker: false });
-  const B = V(0.95, 0, 0.75); poseAt(banker, B, facing(B, V(3, 0, 3.6)), { lh: [-0.12, 1.3, 0.42], rh: [0.12, 1.3, 0.42], lean: -0.05 }); face(banker, t, 0.8, t > tThree - 0.2 ? { eyes: "happy", mouth: "grin", brow: 0.4, blush: true } : { eyes: "dot", mouth: "smile", brow: 0.2 });
+  const B = V(0.95, 0, 0.75); poseAt(banker, B, facing(B, V(3, 0, 3.6)), { lh: [0.3, 1.0, 0.32], rh: [0.62, 1.0, 0.22], lean: -0.05, side: -0.08 }); face(banker, t, 0.8, t > tThree - 0.2 ? { eyes: "happy", mouth: "grin", brow: 0.4, blush: true } : { eyes: "dot", mouth: "smile", brow: 0.2 });
   const n = t > tThree - 0.3 ? 3 : t > tMan15 ? 2 : 1;
-  bankBoxes.forEach((b, i) => { b.visible = i < n; const hm = banker.handWorld("r").add(banker.handWorld("l")).multiplyScalar(0.5); b.position.copy(hm).add(V(0, -0.05 + i * 0.24, 0)); b.rotation.set(0, facing(B, V(3, 0, 3.6)), 0.04 * (i - 1)); });
+  bankBoxes.forEach((b, i) => { b.visible = i < n; const hm = banker.handWorld("r").add(banker.handWorld("l")).multiplyScalar(0.5); b.position.copy(hm).add(V(0, 0.0 + i * 0.235, 0)); b.rotation.set(0, facing(B, V(3, 0, 3.6)), 0.04 * (i - 1)); });
   poseAt(gary, HERO, 0, { lh: [-0.3, 1.1, 0.3], rh: [0.3, 1.4, 0.4] }); face(gary, t, 0.3, { eyes: "smug", mouth: "smirk", brow: 0.3, look: { x: 0.6, y: 0 } });
   return { ...punch(rig15(t), t, tThree - 0.04, 0.12, 0.1), mood: "street", center: V(0.5, 0, 0.5), shadow: 4 };
 }
 // 16a: the rock beside an untouched dog bowl — the puppy begs, the rock needs nothing
-const bowl = cyl(0.12, 0.09, 0.07, M.std(0xe82a2a, { roughness: 0.4 }), 0, 0, 0, street, 18); bowl.visible = false;
+const bowl = cyl(0.12, 0.09, 0.07, M.std(0xe82a2a, { roughness: 0.4 }), 0, 0, 0, street, 36); bowl.visible = false;
 const rig16a = makeRig([{ t: CUT(16) - 0.1, c: FR(tg(0.0, 1.0, 0.22), 2.3, 0, 22, 42) }, { t: C(tNever), c: FR(tg(0.0, 1.0, 0.22), 2.0, -4, 22, 42) }]);
 function setup16a(t) {
   streetBase(t, { tow: 2, banker: false, open: 1 }); demo.userData.manual.visible = false; bowl.visible = true; bowl.position.set(0.0, 0.86, 0.3);
@@ -502,7 +502,7 @@ function setup16b(t) {
   // a fan of cash in his raised hand
   burst(cashFx, t, C(tNever), gary.handWorld("r").add(V(0, 0.1, 0)), { life: 1.2, spread: 0.3, rise: 0.4, size: 0.08, op: 1, stagger: 1.0 });
   if (t > tSub) burst(subFx, t, tSub, subBtn.position.clone().add(V(0, 0.18, 0)), { life: 0.9, spread: 0.6, rise: 0.7, size: 0.08, op: 1, stagger: 0.3 });
-  const c = rig16b(t); showPop(subSign, t, tSub + 0.05, 0.72); subSign.position.set(-0.25, 2.72, 0.35); subSign.lookAt(c.pos);
+  const c = rig16b(t); showPop(subSign, t, tSub + 0.05, 0.5); subSign.position.set(c.look.x, 2.5, 0.35); subSign.lookAt(c.pos);
   return { ...punch(punch(c, t, tFeeding - 0.04, 0.06, 0.12), t, tSub - 0.03, 0.08, 0.12), mood: "street", center: V(0, 0, 0), shadow: 4 };
 }
 
