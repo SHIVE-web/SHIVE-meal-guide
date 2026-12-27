@@ -1732,6 +1732,8 @@ def main():
     # pet-rock Short
     for name, x in {"bark": bark(), "crickets": crickets()}.items():
         save(os.path.join(ROOT, "sfx", name + ".wav"), x)
+    # karaoke Short: the "backing tape" that kicks in (a bright bed, played as a cue)
+    save(os.path.join(ROOT, "sfx", "karaoke_backing.wav"), sunny_bed(), peak=0.8)
     print("assets written to", os.path.abspath(ROOT))
 
 
