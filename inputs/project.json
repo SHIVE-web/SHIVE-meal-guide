@@ -1,6 +1,6 @@
 {
-  "name": "karaoke",
-  "scene": "karaoke",
+  "name": "tire",
+  "scene": "tire",
   "music": {
     "file": "assets/music/oldtime_pizz.wav",
     "volume": 0.05,
@@ -16,24 +16,65 @@
   "pitch_clamp_st": 5.0,
   "line_gain": [],
   "master_boost": [],
-  "music_duck": [
-    [
-      9,
-      "play",
-      -0.1,
-      40,
-      0.0
-    ]
-  ],
   "level_lines": true,
   "master_lufs": -14,
   "look": "real",
   "end_hold": 3.4,
   "beats": [
     [
+      "up",
+      20.8,
+      1.02
+    ],
+    [
       "quote",
       29.2,
       1.0
+    ],
+    [
+      "quote",
+      -12.5,
+      0.95
+    ],
+    [
+      "base",
+      8.3,
+      1.0
+    ],
+    [
+      "base",
+      8.3,
+      1.0
+    ],
+    [
+      "taunt",
+      16.7,
+      1.0
+    ],
+    [
+      "taunt",
+      16.7,
+      1.0
+    ],
+    [
+      "taunt",
+      20.8,
+      0.98
+    ],
+    [
+      "base",
+      8.3,
+      1.0
+    ],
+    [
+      "down",
+      -8.3,
+      0.97
+    ],
+    [
+      "up",
+      20.8,
+      1.02
     ],
     [
       "up",
@@ -43,78 +84,28 @@
     [
       "base",
       8.3,
-      0.97
-    ],
-    [
-      "quote",
-      29.2,
-      0.99
-    ],
-    [
-      "quote",
-      -12.5,
-      0.93
-    ],
-    [
-      "taunt",
-      16.7,
-      0.96
-    ],
-    [
-      "taunt",
-      20.8,
-      0.95
-    ],
-    [
-      "taunt",
-      20.8,
-      0.93
-    ],
-    [
-      "down",
-      -8.3,
-      0.95
+      1.0
     ],
     [
       "up",
       16.7,
-      0.98
-    ],
-    [
-      "up",
-      25.0,
-      0.95
-    ],
-    [
-      "up",
-      20.8,
-      0.98
-    ],
-    [
-      "up",
-      16.7,
-      0.97
-    ],
-    [
-      "base",
-      8.3,
-      0.95
+      1.0
     ],
     [
       "down",
       -4.2,
-      0.93
+      0.97
     ],
     [
       "base",
       12.5,
-      0.95
+      0.98
     ]
   ],
   "word_fx": [
     [
-      9,
-      "hiss",
+      10,
+      "crust",
       -3,
       0.97,
       0.2,
@@ -122,7 +113,7 @@
     ],
     [
       14,
-      "karaoke",
+      "vulcanized",
       3,
       1.0,
       0.15,
@@ -130,280 +121,307 @@
     ]
   ],
   "shake": {
-    "crash": 0.35
+    "crash": 0.3
   },
   "sfx_cues": [
     [
       1,
-      "sing",
-      "crowd_murmur",
-      0,
+      "goo",
+      "sizzle",
       0.1,
-      5.2
+      0.13,
+      3.5
     ],
     [
       1,
-      "sing",
-      "stamp",
-      -0.02,
-      0.1
+      "freezing",
+      "wind",
+      0,
+      0.07,
+      4.0
     ],
     [
       1,
-      "stage",
-      "crickets",
-      0,
-      0.1,
-      1.4
-    ],
-    [
-      2,
-      "drums",
+      "banging",
       "thwump",
       0,
-      0.1
+      0.13
+    ],
+    [
+      1,
+      "banging",
+      "thwump",
+      0.3,
+      0.12
+    ],
+    [
+      1,
+      "door",
+      "thwump",
+      0.0,
+      0.13
     ],
     [
       2,
-      "piano",
-      "clank",
-      0,
-      0.08
-    ],
-    [
-      2,
-      "singer",
-      "tick",
-      0,
-      0.1
-    ],
-    [
-      2,
-      "tape",
-      "pop",
-      -0.05,
-      0.1
-    ],
-    [
-      3,
-      "fails",
-      "heartbeat",
-      0,
-      0.1,
-      1.6
-    ],
-    [
-      4,
       "grabbed",
       "rustle",
       0,
       0.12
     ],
     [
-      4,
-      "cassette",
+      2,
+      "bread",
       "thwump",
+      0,
+      0.07
+    ],
+    [
+      3,
+      "watch",
+      "soft_whoosh",
+      -0.1,
+      0.09
+    ],
+    [
+      4,
+      "for",
+      "soft_whoosh",
+      0,
+      0.09
+    ],
+    [
+      4,
+      "joke",
+      "groan",
+      0,
+      0.06
+    ],
+    [
+      5,
+      "melted",
+      "squish",
       0,
       0.1
     ],
     [
       5,
-      "trust",
-      "soft_whoosh",
-      -0.05,
-      0.09
+      "cracked",
+      "rock_crack",
+      0,
+      0.11
     ],
     [
       5,
-      "tape",
-      "clank",
-      0.15,
-      0.1,
-      0.5
+      "glass",
+      "metal_split",
+      0,
+      0.09
     ],
     [
       6,
+      "dripping",
+      "drip",
+      0,
+      0.12
+    ],
+    [
+      6,
+      "dripping",
+      "drip",
+      0.35,
+      0.1
+    ],
+    [
+      6,
+      "hooks",
+      "drip",
+      0,
+      0.11
+    ],
+    [
+      7,
       "across",
       "soft_whoosh",
       0,
       0.09
     ],
     [
-      6,
-      "smirked",
-      "boing",
-      0,
-      0.07
+      7,
+      "across",
+      "wind",
+      0.1,
+      0.06,
+      3.0
     ],
     [
       7,
-      "real",
-      "stamp",
-      0,
-      0.1
-    ],
-    [
-      7,
-      "machines",
+      "dead",
       "stamp",
       0,
       0.1
     ],
     [
       8,
-      "why",
-      "soft_whoosh",
+      "burn",
+      "fire_crackle",
       0,
-      0.09
+      0.07,
+      1.8
     ],
     [
       8,
       "free",
       "kaching",
       0,
-      0.08
+      0.06
     ],
     [
       9,
-      "presses",
+      "so",
       "soft_whoosh",
       0,
       0.09
     ],
     [
       9,
-      "play",
-      "tick",
-      0,
-      0.14
-    ],
-    [
-      9,
-      "play",
-      "hiss_rise",
-      0.3,
-      0.06
-    ],
-    [
-      9,
-      "hiss",
-      "hiss_rise",
-      -0.1,
-      0.12
-    ],
-    [
-      10,
-      "kicks",
-      "karaoke_backing",
-      -0.05,
-      0.11,
-      29
-    ],
-    [
-      10,
-      "kicks",
-      "cheer",
-      -0.05,
-      0.1
-    ],
-    [
-      10,
-      "grabs",
+      "sulfur",
       "rustle",
       0,
+      0.08
+    ],
+    [
+      9,
+      "smoke",
+      "flame_whoosh",
+      -0.1,
       0.1
     ],
     [
+      9,
+      "stirs",
+      "sizzle",
+      0,
+      0.1,
+      3.0
+    ],
+    [
       10,
-      "sings",
-      "sparkle",
+      "crust",
+      "thwump",
+      -0.05,
+      0.1
+    ],
+    [
+      11,
+      "bends",
+      "rustle",
       0,
       0.08
     ],
     [
       11,
-      "badly",
-      "groan",
-      0,
-      0.08
-    ],
-    [
-      11,
-      "gloriously",
-      "sparkle",
-      0,
-      0.09
-    ],
-    [
-      11,
-      "offkey",
-      "boing",
-      0,
-      0.09
-    ],
-    [
-      12,
-      "cheers",
-      "applause",
-      0,
+      "snaps",
+      "spring",
+      -0.05,
       0.13
     ],
     [
-      12,
-      "lines",
-      "footsteps_run",
+      11,
+      "freezes",
+      "frost",
       0,
-      0.06,
-      1.2
+      0.11
+    ],
+    [
+      11,
+      "bouncing",
+      "boing",
+      -0.5,
+      0.11
+    ],
+    [
+      11,
+      "bouncing",
+      "bounce",
+      0.0,
+      0.11
+    ],
+    [
+      11,
+      "bouncing",
+      "bounce",
+      0.45,
+      0.09
     ],
     [
       12,
-      "coins",
-      "coins",
-      0,
-      0.12
-    ],
-    [
-      13,
       "just",
       "soft_whoosh",
       0,
       0.09
     ],
     [
-      13,
-      "squeak",
-      "wah",
+      12,
+      "cracks",
+      "rock_crack",
       -0.05,
       0.13
     ],
     [
-      14,
-      "a",
+      12,
+      "falls",
+      "crash",
+      0,
+      0.12
+    ],
+    [
+      13,
+      "the",
       "soft_whoosh",
       0,
       0.09
     ],
     [
+      13,
+      "locked",
+      "clank",
+      0,
+      0.07
+    ],
+    [
       14,
-      "karaoke",
+      "vulcanized",
       "sparkle",
       0,
+      0.11
+    ],
+    [
+      14,
+      "vulcanized",
+      "cheer",
+      0.2,
+      0.05
+    ],
+    [
+      15,
+      "debt",
+      "thwump",
+      -0.6,
+      0.14
+    ],
+    [
+      15,
+      "tire",
+      "soft_whoosh",
+      -0.4,
       0.1
     ],
     [
       15,
-      "patented",
-      "stamp",
+      "isn't",
+      "boing",
       0,
-      0.13
-    ],
-    [
-      15,
-      "millions",
-      "kaching",
-      0,
-      0.1
+      0.07
     ],
     [
       16,
@@ -414,36 +432,28 @@
     ],
     [
       16,
-      "sing",
-      "crowd_murmur",
+      "road",
+      "kaching",
       0,
-      0.1,
-      3.0
+      0.06
     ],
     [
       16,
-      "sing",
-      "cheer",
-      0,
-      0.1
-    ],
-    [
-      16,
-      "tape",
+      "stove",
       "pop",
       0.9,
       0.14
     ],
     [
       16,
-      "tape",
+      "stove",
       "bell_ding",
       0.95,
       0.12
     ],
     [
       16,
-      "tape",
+      "stove",
       "sparkle",
       1.0,
       0.12
