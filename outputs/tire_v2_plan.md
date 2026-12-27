@@ -1,4 +1,6 @@
-# Tire Short v2 — tightened cut (target ≈ 49.5 s, was 65.1 s)
+# Tire Short v2: tightened cut (built: 48.5 s, was 65.1 s)
+
+> **Built** from the v2 recording (`inputs/voice.mp3`). The final word timings are in `build/timeline.json` and the exact captions in `outputs/tire_v2_captions.srt`. Opening A was built. The joke beat is the brother-in-law freezing mid-shout and staring at the camera for 0.6 s (more readable than the collector nod in the two-shot).
 
 ## 0. What was wrong in v1 (checked against the project files)
 | Issue | Found in v1 | Fix in v2 |
@@ -124,7 +126,7 @@ Every beat stays in the same kitchen, except the trip out the window to the stor
 Description line to use: *"In 1839, Charles Goodyear discovered that heating rubber with sulfur made it tough and springy: vulcanized rubber, the material that made rubber tires possible. The Goodyear Tire & Rubber Company was founded in 1898, decades after his death, and named in his honor."*
 
 ## 5. Synced captions
-- `outputs/tire_v2_captions_estimated.srt`: the v2 lines in 1–3 word chunks, timed to the estimates above. Use it to plan; the exact file is generated after recording.
+- `outputs/tire_v2_captions.srt`: **exact** v2 captions from the real word timings.
 - `outputs/tire_captions.srt`: **exact** captions for the current v1 video ("tires grip the road" spelled correctly). Upload it now to replace YouTube's auto-captions.
 
 ## 6. Build instructions (your project files)

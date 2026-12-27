@@ -231,6 +231,17 @@ def main():
         vdur = pa.get_wav_duration(pv)
         words, ratio = align(script_words, transcribe(pv), vdur)
         print(f"pass 2 alignment match ratio {ratio:.2f}, processed voice {vdur:.2f}s")
+        # word_shift: [[line, word, start]] pins a misaligned word to a heard start time (keeps order sane)
+        for line, key, start in PROJECT.get("word_shift", []):
+            for i, w in enumerate(words):
+                if w["line"] == line and w["key"] == key:
+                    dur = max(0.08, w["end"] - w["start"])
+                    w["start"] = round(start, 3)
+                    nxt = words[i + 1]["start"] if i + 1 < len(words) and words[i + 1]["start"] > start else start + dur
+                    w["end"] = round(min(start + dur, nxt), 3)
+                    if i > 0 and words[i - 1]["end"] > start:
+                        words[i - 1]["end"] = round(start, 3)
+                    break
 
     spans = line_spans(words, len(lines))
     sfx, cues = [], []
