@@ -253,6 +253,17 @@ def main():
         if len(cue) > 5:  # optional 6th field: max seconds
             sfx[-1]["dur"] = cue[5]
         cues.append({"t": round(t, 3), "name": name, "shake": SHAKE.get(name, 0.0)})
+    # the same sound again within 1.2 s plays quieter, and every hit varies a little, so repeats don't sound copied
+    rnd = __import__("random").Random(4); last = {}
+    for x in sorted(sfx, key=lambda x: x["time"]):
+        g = rnd.uniform(0.92, 1.06)
+        if x["time"] - last.get(x["name"], -9) < 1.2:
+            g *= 0.78
+        last[x["name"]] = x["time"]; x["volume"] = round(x["volume"] * g, 4)
+    # report long pauses in the read: dead air the cuts would have to cover
+    gaps = [(round(b["start"] - a["end"], 2), a.get("text", a.get("key")), b.get("text", b.get("key")))
+            for a, b in zip(words, words[1:]) if b["start"] - a["end"] > 0.8]
+    print("pauses over 0.8 s:", gaps or "none")
     plan["music"] = PROJECT["music"]
     if "voice_gain" in PROJECT:
         plan["voice_gain"] = PROJECT["voice_gain"]
@@ -267,6 +278,13 @@ def main():
     for line, word, off0, off1, gain in PROJECT.get("music_duck", []):
         t = find_word(words, line, word)
         ducks.append([round(t + off0, 3), round(t + off1, 3), gain])
+    # the music swells (x music_gap_lift) in any pause of the voice longer than 1.0 s, incl. the end hold
+    lift = float(PROJECT.get("music_gap_lift", 1.6))
+    if lift != 1.0:
+        ends = [(a["end"], b["start"]) for a, b in zip(words, words[1:])] + [(words[-1]["end"], vdur + tail + 1.0)]
+        for a, b in ends:
+            if b - a > 1.0:
+                ducks.append([round(a + 0.15, 3), round(b - 0.1, 3), lift])
     if ducks:
         plan["music_duck"] = ducks
     plan["sfx"] = sfx

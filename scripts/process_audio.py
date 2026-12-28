@@ -169,8 +169,13 @@ def mix_voice_music_sfx(voice_wav, plan, out_mp3, sample_rate=44100):
         dur = sfx.get("dur")
         trim = f"atrim=end={float(dur):.3f},afade=t=out:st={max(0.0, float(dur) - 0.25):.3f}:d=0.25," if dur else ""
         inputs.extend(["-i", sfx_file])
+        # land the hit on the frame: skip any silence before the sound starts (not for rises/whooshes/beds,
+        # whose build-up is the point)
+        name = sfx.get("name") or os.path.basename(sfx_file)
+        lead = "" if any(k in name for k in ("whoosh", "rise", "riser", "murmur", "jungle", "street", "wind", "rain", "crickets")) \
+            else "silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.005,"
         filter_lines.append(
-            f"[{next_idx}:a]{trim}volume={sfx_vol},adelay={delay_ms}|{delay_ms},apad[s{i}]"
+            f"[{next_idx}:a]{lead}{trim}volume={sfx_vol},adelay={delay_ms}|{delay_ms},apad[s{i}]"
         )
         mix_labels.append(lbl)
         next_idx += 1

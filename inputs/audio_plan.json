@@ -147,13 +147,18 @@
       25.8,
       26.9,
       0.5
+    ],
+    [
+      47.67,
+      50.22,
+      1.6
     ]
   ],
   "sfx": [
     {
       "time": 0.16,
       "file": "assets/sfx/slurp.wav",
-      "volume": 0.12,
+      "volume": 0.1144,
       "name": "slurp",
       "line": 1,
       "word": "licked"
@@ -161,7 +166,7 @@
     {
       "time": 2.94,
       "file": "assets/sfx/squish.wav",
-      "volume": 0.08,
+      "volume": 0.0748,
       "name": "squish",
       "line": 1,
       "word": "chemicals"
@@ -169,7 +174,7 @@
     {
       "time": 4.82,
       "file": "assets/sfx/sparkle.wav",
-      "volume": 0.11,
+      "volume": 0.1073,
       "name": "sparkle",
       "line": 1,
       "word": "candy"
@@ -177,7 +182,7 @@
     {
       "time": 6.38,
       "file": "assets/sfx/gasp.wav",
-      "volume": 0.1,
+      "volume": 0.0942,
       "name": "gasp",
       "line": 2,
       "word": "froze"
@@ -185,7 +190,7 @@
     {
       "time": 6.58,
       "file": "assets/sfx/clink.wav",
-      "volume": 0.11,
+      "volume": 0.1022,
       "name": "clink",
       "line": 2,
       "word": "froze"
@@ -193,7 +198,7 @@
     {
       "time": 7.6,
       "file": "assets/sfx/thwump.wav",
-      "volume": 0.1,
+      "volume": 0.0976,
       "name": "thwump",
       "line": 2,
       "word": "poison"
@@ -201,7 +206,7 @@
     {
       "time": 12.12,
       "file": "assets/sfx/sparkle.wav",
-      "volume": 0.08,
+      "volume": 0.0839,
       "name": "sparkle",
       "line": 3,
       "word": "sweet"
@@ -209,7 +214,7 @@
     {
       "time": 12.62,
       "file": "assets/sfx/time_whoosh.wav",
-      "volume": 0.1,
+      "volume": 0.1032,
       "name": "time_whoosh",
       "line": 4,
       "word": "it's"
@@ -217,7 +222,7 @@
     {
       "time": 15.14,
       "file": "assets/sfx/squish.wav",
-      "volume": 0.08,
+      "volume": 0.0822,
       "name": "squish",
       "line": 4,
       "word": "coal"
@@ -225,7 +230,7 @@
     {
       "time": 16.82,
       "file": "assets/sfx/squish.wav",
-      "volume": 0.1,
+      "volume": 0.0951,
       "name": "squish",
       "line": 4,
       "word": "goo"
@@ -233,7 +238,7 @@
     {
       "time": 17.82,
       "file": "assets/sfx/footsteps_run.wav",
-      "volume": 0.12,
+      "volume": 0.1194,
       "name": "footsteps_run",
       "line": 5,
       "word": "runs",
@@ -242,7 +247,7 @@
     {
       "time": 18.5,
       "file": "assets/sfx/door_slide.wav",
-      "volume": 0.09,
+      "volume": 0.0863,
       "name": "door_slide",
       "line": 5,
       "word": "lab"
@@ -250,7 +255,7 @@
     {
       "time": 19.22,
       "file": "assets/sfx/slurp.wav",
-      "volume": 0.1,
+      "volume": 0.0944,
       "name": "slurp",
       "line": 5,
       "word": "tasting"
@@ -258,7 +263,7 @@
     {
       "time": 20.48,
       "file": "assets/sfx/slurp.wav",
-      "volume": 0.09,
+      "volume": 0.0841,
       "name": "slurp",
       "line": 5,
       "word": "desk"
@@ -266,7 +271,7 @@
     {
       "time": 22.12,
       "file": "assets/sfx/munch.wav",
-      "volume": 0.07,
+      "volume": 0.0665,
       "name": "munch",
       "line": 6,
       "word": "grin",
@@ -275,7 +280,7 @@
     {
       "time": 24.88,
       "file": "assets/sfx/tick.wav",
-      "volume": 0.06,
+      "volume": 0.063,
       "name": "tick",
       "line": 6,
       "word": "poison"
@@ -283,7 +288,7 @@
     {
       "time": 26.84,
       "file": "assets/sfx/groan.wav",
-      "volume": 0.09,
+      "volume": 0.0932,
       "name": "groan",
       "line": 7,
       "word": "bitter"
@@ -291,7 +296,7 @@
     {
       "time": 27.58,
       "file": "assets/sfx/flame_whoosh.wav",
-      "volume": 0.1,
+      "volume": 0.1033,
       "name": "flame_whoosh",
       "line": 7,
       "word": "burns"
@@ -299,7 +304,7 @@
     {
       "time": 29.46,
       "file": "assets/sfx/bell_ding.wav",
-      "volume": 0.07,
+      "volume": 0.0722,
       "name": "bell_ding",
       "line": 7,
       "word": "pure"
@@ -307,7 +312,7 @@
     {
       "time": 29.74,
       "file": "assets/sfx/sparkle.wav",
-      "volume": 0.12,
+      "volume": 0.1136,
       "name": "sparkle",
       "line": 7,
       "word": "sugar"
@@ -315,7 +320,7 @@
     {
       "time": 30.46,
       "file": "assets/sfx/pop.wav",
-      "volume": 0.12,
+      "volume": 0.1156,
       "name": "pop",
       "line": 8,
       "word": "300"
@@ -323,7 +328,7 @@
     {
       "time": 31.3,
       "file": "assets/sfx/boing.wav",
-      "volume": 0.08,
+      "volume": 0.0806,
       "name": "boing",
       "line": 8,
       "word": "sweeter"
@@ -331,7 +336,7 @@
     {
       "time": 32.66,
       "file": "assets/sfx/stamp.wav",
-      "volume": 0.1,
+      "volume": 0.1022,
       "name": "stamp",
       "line": 8,
       "word": "zero"
@@ -339,7 +344,7 @@
     {
       "time": 33.98,
       "file": "assets/sfx/soft_whoosh.wav",
-      "volume": 0.09,
+      "volume": 0.0936,
       "name": "soft_whoosh",
       "line": 9,
       "word": "your"
@@ -347,7 +352,7 @@
     {
       "time": 34.68,
       "file": "assets/sfx/ember_pop.wav",
-      "volume": 0.08,
+      "volume": 0.0835,
       "name": "ember_pop",
       "line": 9,
       "word": "burn"
@@ -355,7 +360,7 @@
     {
       "time": 37.56,
       "file": "assets/sfx/drop_whoosh.wav",
-      "volume": 0.09,
+      "volume": 0.0839,
       "name": "drop_whoosh",
       "line": 9,
       "word": "through"
@@ -363,7 +368,7 @@
     {
       "time": 39.26,
       "file": "assets/sfx/stamp.wav",
-      "volume": 0.12,
+      "volume": 0.1206,
       "name": "stamp",
       "line": 10,
       "word": "patented"
@@ -371,7 +376,7 @@
     {
       "time": 41.2,
       "file": "assets/sfx/coins.wav",
-      "volume": 0.1,
+      "volume": 0.1014,
       "name": "coins",
       "line": 10,
       "word": "rich"
@@ -379,7 +384,7 @@
     {
       "time": 41.3,
       "file": "assets/sfx/kaching.wav",
-      "volume": 0.08,
+      "volume": 0.0793,
       "name": "kaching",
       "line": 10,
       "word": "rich"
@@ -387,7 +392,7 @@
     {
       "time": 42.72,
       "file": "assets/sfx/crickets.wav",
-      "volume": 0.06,
+      "volume": 0.0567,
       "name": "crickets",
       "line": 10,
       "word": "nothing",
@@ -396,7 +401,7 @@
     {
       "time": 43.2,
       "file": "assets/sfx/time_whoosh.wav",
-      "volume": 0.1,
+      "volume": 0.0986,
       "name": "time_whoosh",
       "line": 11,
       "word": "so"
@@ -404,7 +409,7 @@
     {
       "time": 47.31,
       "file": "assets/sfx/pop.wav",
-      "volume": 0.14,
+      "volume": 0.1306,
       "name": "pop",
       "line": 11,
       "word": "hand"
@@ -412,7 +417,7 @@
     {
       "time": 47.36,
       "file": "assets/sfx/bell_ding.wav",
-      "volume": 0.12,
+      "volume": 0.1261,
       "name": "bell_ding",
       "line": 11,
       "word": "hand"
@@ -420,7 +425,7 @@
     {
       "time": 47.41,
       "file": "assets/sfx/sparkle.wav",
-      "volume": 0.12,
+      "volume": 0.1249,
       "name": "sparkle",
       "line": 11,
       "word": "hand"

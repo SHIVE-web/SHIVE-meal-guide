@@ -149,6 +149,17 @@ async function mux(silent, tl) {
     "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", af, "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
     "-shortest", "-movflags", "+faststart", outMp4]);
   console.log("wrote", outMp4);
+  await qa(outMp4);
+}
+// export checks: decodes cleanly, loudness/peak, no black flashes, no frozen picture (every shot must move)
+async function qa(file) {
+  const { spawnSync } = await import("node:child_process");
+  const err = spawnSync("ffmpeg", ["-v", "error", "-i", file, "-f", "null", "-"], { encoding: "utf8" }).stderr.trim();
+  const r = spawnSync("ffmpeg", ["-i", file, "-af", "ebur128=peak=true", "-vf", "blackdetect=d=0.03:pic_th=0.98,freezedetect=n=0.0003:d=1", "-f", "null", "-"], { encoding: "utf8", maxBuffer: 1 << 28 }).stderr;
+  const I = (r.match(/I:\s+(-?[\d.]+) LUFS/g) || []).pop(), P = (r.match(/Peak:\s+(-?[\d.]+) dBFS/g) || []).pop();
+  const bad = r.split("\n").filter((l) => /black_start|freeze_start|freeze_duration/.test(l));
+  console.log(`QA: ${err ? "DECODE ERRORS: " + err.split("\n")[0] : "decodes OK"} | ${I || "?"} | ${P || "?"}`);
+  console.log(bad.length ? "QA: CHECK THESE:\n  " + bad.join("\n  ") : "QA: no black frames, no frozen picture");
 }
 // re-master the audio onto an already rendered video (no re-render; timing must be unchanged)
 async function remux() {
