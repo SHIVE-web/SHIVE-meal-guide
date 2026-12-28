@@ -534,12 +534,12 @@ const THUMB = new URLSearchParams(location.search).has("thumb");
 function thumbText() {
   const g = octx; g.save(); g.textAlign = "center"; g.lineJoin = "round";
   const line = (txt, y, size, fill, stroke = "#14110f", sw = 0.2, rot = 0) => { g.save(); g.translate(W / 2, y); g.rotate(rot); g.font = `700 ${size}px Fredoka, sans-serif`; g.lineWidth = size * sw; g.strokeStyle = stroke; g.strokeText(txt, 0, 0); g.fillStyle = fill; g.fillText(txt, 0, 0); g.restore(); };
-  line("HE DIDN'T WASH", H * 0.09, 110, "#ffffff");
-  line("HIS DISHES…", H * 0.155, 110, "#ffd23f");
-  line("…AND SAVED MILLIONS 😳", H * 0.225, 76, "#9aff7a", "#14110f", 0.2, -0.03);
+  line("WHY", H * 0.085, 120, "#ffffff");
+  line("PENICILLIN", H * 0.165, 150, "#9aff7a");
+  line("EXISTS 🦠", H * 0.245, 120, "#ffd23f", "#14110f", 0.2, -0.03);
   g.restore();
 }
-const thumbSeg = { t0: -1, t1: 1e9, show: [set], flash: 0, push: 0, setup: () => { const c = frame(tGerms3 + 0.15); return { ...c, ...FR(HH.clone().lerp(PH, 0.45).add(V(0, -0.05, 0)), 3.0, 4, 2, 46) }; } };
+const thumbSeg = { t0: -1, t1: 1e9, show: [set], flash: 0, push: 0, setup: () => { const c = frame(tPen10 + 0.5); hide(goldFx); return { ...c, ...FR(HH.clone().add(V(0.12, 0.2, 0)), 2.8, 4, -4, 46) }; } };
 
 installFrames({
   segments: THUMB ? [thumbSeg] : [{ t0: -1, t1: DUR + 1, show: [set], setup: (t) => frame(t), push: 0 }],
