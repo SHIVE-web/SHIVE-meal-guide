@@ -7,7 +7,7 @@ import {
   THREE, W, H, DUR, clamp, lerp, sstep, easeIO, easeOut, V, mulberry, popIn, wt, LS,
   scene, canvasTex, speckle, TEX, M, withOutline, mesh, box, cyl, MOODS,
   makeStick, blinkAt, signText, makeBoard, redrawBoard, glowSprite, makePuffs, burst,
-  P, cam, makeRig, installFrames, octx, moodTrack,
+  P, walkPose, cam, makeRig, installFrames, octx, moodTrack,
 } from "../lib/core.js";
 
 const PI = Math.PI;
@@ -146,6 +146,30 @@ function drawBoard(g, w, h, st) {
     if (n >= 4) { g.save(); g.translate(w * 0.5, h * 0.82); g.rotate(-0.1); g.strokeStyle = "#ff3a3a"; g.lineWidth = 12; g.strokeRect(-w * 0.38, -h * 0.09, w * 0.76, h * 0.18); g.fillStyle = "rgba(34,48,42,0.85)"; g.fillRect(-w * 0.37, -h * 0.08, w * 0.74, h * 0.16); signText(g, "≈0 CALORIES", 0, h * 0.04, h * 0.11, "#ff4a4a", null); g.restore(); }
     return;
   }
+  if (n === 9) {
+    // the oven: sugar burns, sucralose survives
+    signText(g, "IN THE OVEN 🔥", w / 2, h * 0.13, h * 0.08, "#fff7e0", null);
+    for (const [x, ok] of [[0.27, false], [0.73, true]]) {
+      const ox = w * x, oy = h * 0.47; g.fillStyle = "#3a3a42"; g.beginPath(); g.roundRect(ox - w * 0.17, oy - h * 0.2, w * 0.34, h * 0.36, 16); g.fill();
+      g.fillStyle = "#ff8a3a"; g.fillRect(ox - w * 0.13, oy - h * 0.13, w * 0.26, h * 0.22);
+      g.fillStyle = ok ? "#e8b87a" : "#2a1a12"; g.beginPath(); g.roundRect(ox - w * 0.09, oy - h * 0.05, w * 0.18, h * 0.12, 10); g.fill();
+      if (ok) { g.fillStyle = "#fff4f8"; g.fillRect(ox - w * 0.09, oy - h * 0.065, w * 0.18, h * 0.03); g.fillStyle = "#ff3a5a"; g.beginPath(); g.arc(ox, oy - h * 0.085, h * 0.02, 0, 7); g.fill(); }
+      else { g.fillStyle = "rgba(90,90,90,0.8)"; for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(ox - w * 0.05 + k * w * 0.05, oy - h * 0.1 - k * 4, h * 0.03, 0, 7); g.fill(); } }
+      signText(g, ok ? "SUCRALOSE ✅" : "SUGAR", ox, h * 0.76, h * 0.065, ok ? "#ffd23f" : "#fff7e0", null);
+      signText(g, ok ? "SURVIVES" : "BURNS", ox, h * 0.86, h * 0.06, ok ? "#9aff7a" : "#ff6a5a", null);
+    }
+    return;
+  }
+  if (n >= 10) {
+    // tasted in 1976 ... tested until 1998
+    signText(g, "1976", w * 0.18, h * 0.3, h * 0.12, "#ff7ab0", null); signText(g, "TASTED 👅", w * 0.18, h * 0.45, h * 0.06, "#ff7ab0", null);
+    g.strokeStyle = "#f0e8d8"; g.lineWidth = 8; g.beginPath(); g.moveTo(w * 0.32, h * 0.35); g.lineTo(w * 0.66, h * 0.35); g.stroke();
+    g.fillStyle = "#f0e8d8"; g.beginPath(); g.moveTo(w * 0.66, h * 0.3); g.lineTo(w * 0.7, h * 0.35); g.lineTo(w * 0.66, h * 0.4); g.fill();
+    const piles = n >= 11 ? 8 : 3;
+    for (let k = 0; k < piles; k++) for (let j = 0; j <= k % 4; j++) { g.fillStyle = j % 2 ? "#e8e4d8" : "#ffffff"; g.fillRect(w * (0.12 + k * 0.095), h * (0.82 - j * 0.045), w * 0.075, h * 0.035); }
+    if (n >= 11) { signText(g, "1998", w * 0.83, h * 0.3, h * 0.12, "#9aff7a", null); signText(g, "TESTED ✅", w * 0.83, h * 0.45, h * 0.06, "#9aff7a", null); signText(g, "20+ YEARS OF TESTS", w / 2, h * 0.6, h * 0.07, "#ffd23f", null); }
+    return;
+  }
   // body diagram: tongue fooled, body not, straight through
   const cx = w * 0.5; g.strokeStyle = "#f0e8d8"; g.lineWidth = 9; g.lineCap = "round";
   g.beginPath(); g.arc(cx, h * 0.2, h * 0.09, 0, 7); g.stroke();
@@ -223,31 +247,38 @@ const STU_A = V(BENCH.x - 0.4, 0, BENCH.z + 0.55), STU_B = V(BENCH.x + 0.3, 0, B
 
 // ================================================================== story times
 const L = (n) => LS(n);
-const tGrab = wt("grabbed", 1), tTest = wt("test", 1), tTaste = wt("taste", 1), tDie = wt("die", 1);
-const tLicked = wt("licked", 2), tSweet2 = wt("sweet", 2);
-const t1976 = wt("1976", 3), tLondon = wt("london", 3), tCompany = wt("company", 3), tChemical = wt("chemical", 3), tMade = wt("made", 3);
-const tSwap = wt("swap", 4), tChlorine = wt("chlorine", 4), tPool = wt("pool", 4);
-const tSmirk = wt("smirk", 5), tWhy = wt("why", 5), tLearn = wt("learn", 5);
-const tLick6 = wt("lick", 6), tSweet6a = wt("sweet", 6), tAnother2 = wt("another", 6, "start", 1), tSweeter6 = wt("sweeter", 6), tBut6 = wt("but", 6), tCrazy = wt("crazy", 6);
-const t600 = wt("600", 7), tZero = wt("zero", 7);
-const tTongue = wt("tongue", 8), tBody = wt("body", 8), tBurn = wt("burn", 8), tPasses = wt("passes", 8);
-const tSucra = wt("sucralose", 9), tYellow9 = wt("yellow", 9), tSplenda = wt("splenda", 9);
-const tCoffee = wt("coffee", 10), tStarted = wt("started", 10), tMisheard = wt("misheard", 10);
-const tPart = wt("part", 11), tLicked11 = wt("licked", 11), tTurn = wt("turn", 11), tPage = wt("page", 11);
+const tSwal = wt("swallowed", 1), tPowder = wt("powder", 1), tChl1 = wt("chlorine", 1), tBoss1 = wt("boss", 1), tWrong = wt("wrong", 1);
+const tOven = wt("oven", 10), tCake = wt("cake", 10);
+const tFunny = wt("funny", 12), tTasted = wt("tasted", 12), tYears = wt("years", 12), tTesting = wt("testing", 12);
+const tGrab = wt("grabbed", 2), tTest = wt("test", 2), tTaste = wt("taste", 2), tDie = wt("die", 2);
+const tLicked = wt("licked", 3), tSweet2 = wt("sweet", 3);
+const t1976 = wt("1976", 4), tLondon = wt("london", 4), tCompany = wt("company", 4), tChemical = wt("chemical", 4), tMade = wt("made", 4);
+const tSwap = wt("swap", 5), tChlorine = wt("chlorine", 5), tPool = wt("pool", 5);
+const tSmirk = wt("smirk", 6), tWhy = wt("why", 6), tLearn = wt("learn", 6);
+const tLick6 = wt("lick", 7), tSweet6a = wt("sweet", 7), tAnother2 = wt("another", 7, "start", 1), tSweeter6 = wt("sweeter", 7), tBut6 = wt("but", 7), tCrazy = wt("crazy", 7);
+const t600 = wt("600", 8), tZero = wt("zero", 8);
+const tTongue = wt("tongue", 9), tBody = wt("body", 9), tBurn = wt("burn", 9), tPasses = wt("passes", 9);
+const tSucra = wt("sucralose", 11), tYellow9 = wt("yellow", 11), tSplenda = wt("splenda", 11);
+const tCoffee = wt("coffee", 13), tStarted = wt("started", 13), tMisheard = wt("misheard", 13);
+const tPart = wt("part", 14), tLicked11 = wt("licked", 14), tTurn = wt("turn", 14), tPage = wt("page", 14);
 const tSub = tPage + 0.15;
-const CUT = L(10) - 0.05;
+const CUT = L(13) - 0.05;
 const SEAT_D = V(DT.x - 0.05, 0, DT.z - 0.62);
 
 // ================================================================== camera: one take in the lab
 const HH = head(HERO_P, 1.72), BH = head(BOSS_P, 1.72);
 const take = makeRig([
   // hook: the grab, the spoon in his mouth, TEST vs TASTE
-  K(-0.2, HH.clone().lerp(BH, 0.5).add(V(0, -0.25, 0)), 2.5, -4, 4, 44),
+  K(-0.2, HH.clone().add(V(0, -0.3, 0.1)), 2.1, 8, 8, 42),
+  K(tPowder, HH.clone().add(V(0, -0.25, 0.1)), 1.85, 4, 4, 40),
+  K(tChl1 + 0.2, HH.clone().add(V(0, -0.22, 0.05)), 1.65, 2, 4, 40),
+  K(tBoss1 - 0.1, HH.clone().lerp(BH, 0.5).add(V(0, -0.2, 0)), 2.7, -4, 4, 46),
+  K(L(2) - 0.05, HH.clone().lerp(BH, 0.5).add(V(0, -0.25, 0)), 2.5, -4, 4, 44),
   K(tTest, HH.clone().lerp(BH, 0.5).add(V(0, 0.05, 0)), 2.8, -2, 4, 46),
   K(tTaste + 0.2, HH.clone().lerp(BH, 0.5).add(V(0, 0.05, 0)), 2.7, 0, 4, 46),
   K(tDie + 0.2, BH.clone().add(V(-0.2, -0.15, 0)), 2.0, -10, 4, 44),
   // the deadpan: "It's sweet."
-  K(L(2) + 0.15, HH.clone().add(V(0, -0.05, 0)), 1.35, 0, 4, 42),
+  K(L(3) + 0.15, HH.clone().add(V(0, -0.05, 0)), 1.35, 0, 4, 42),
   K(tSweet2 + 0.3, HH.clone().add(V(0, -0.05, 0)), 1.05, 2, 4, 40),
   // 1976, London: drift left to the calendar and the window
   K(t1976 + 0.1, CAL.clone().add(V(0, -0.15, 0)), 1.6, 8, 2, 44),
@@ -255,32 +286,36 @@ const take = makeRig([
   K(tCompany + 0.2, tg(0.95, 0.75, BACK + 0.5), 1.8, 6, 14, 46),
   K(tMade + 0.1, tg(DESK.x - 0.3, DY + 0.55, DESK.z - 0.2), 1.9, 4, 16, 44),
   // the board: three pieces of sugar swapped for chlorine, pool cleaner
-  K(L(4) + 0.25, BOARD.clone().add(V(0, -0.5, 0)), 3.3, -4, 2, 46),
+  K(L(5) + 0.25, BOARD.clone().add(V(0, -0.5, 0)), 3.3, -4, 2, 46),
   K(tChlorine + 0.2, BOARD.clone().add(V(0, -0.5, 0)), 3.1, -2, 2, 46),
   K(tPool + 0.3, BOARD.clone().add(V(0, -0.5, 0)), 3.2, 0, 2, 46),
   // the smirking students
-  K(L(5) + 0.2, tg(STU_A.x + 0.35, 1.55, STU_A.z), 2.8, -10, 6, 44),
+  K(L(6) + 0.2, tg(STU_A.x + 0.35, 1.55, STU_A.z), 2.8, -10, 6, 44),
   K(tSmirk + 0.2, tg(STU_A.x + 0.35, 1.6, STU_A.z), 2.45, -8, 4, 44),
   K(tLearn, tg(STU_A.x + 0.35, 1.6, STU_A.z), 2.3, -6, 4, 44),
   // tasting, sweeter, CRAZY sweet
-  K(L(6) + 0.15, HH.clone().add(V(0, -0.4, 0.1)), 2.3, 6, 8, 44),
+  K(L(7) + 0.15, HH.clone().add(V(0, -0.4, 0.1)), 2.3, 6, 8, 44),
   K(tSweeter6, HH.clone().add(V(0, -0.35, 0.1)), 2.05, 2, 6, 44),
   K(tBut6 + 0.1, HH.clone().add(V(0, -0.25, 0.1)), 1.8, 0, 4, 42),
   K(tCrazy + 0.4, HH.clone().add(V(0, -0.2, 0)), 1.8, 0, 4, 42),
   // the board again: 600x, zero calories, then the body
-  K(L(7) + 0.2, BOARD.clone().add(V(0, -0.5, 0)), 2.85, -4, 2, 46),
+  K(L(8) + 0.2, BOARD.clone().add(V(0, -0.5, 0)), 2.85, -4, 2, 46),
   K(tZero + 0.2, BOARD.clone().add(V(0, -0.5, 0)), 2.7, -2, 2, 46),
-  K(L(8) + 0.2, BOARD.clone().add(V(0, -0.5, 0)), 2.85, 0, 2, 46),
-  K(tPasses + 0.4, BOARD.clone().add(V(0, -0.5, 0)), 2.7, 2, 2, 46),
+  K(L(9) + 0.2, BOARD.clone().add(V(0, -0.5, 0)), 2.85, 0, 2, 46),
+  K(tPasses + 0.4, BOARD.clone().add(V(0, -0.5, 0)), 3.1, 2, 2, 46),
+  K(L(10) + 0.2, BOARD.clone().add(V(0, -0.5, 0)), 3.25, -2, 2, 46),
+  K(tCake + 0.2, BOARD.clone().add(V(0, -0.5, 0)), 3.05, 0, 2, 46),
   // the name, the yellow packet
-  K(L(9) + 0.2, tg(DESK.x, 1.4, DESK.z - 0.3), 2.3, 6, 8, 44),
+  K(L(11) + 0.2, tg(DESK.x, 1.4, DESK.z - 0.3), 2.3, 6, 8, 44),
   K(tSucra + 0.2, tg(DESK.x, 1.4, DESK.z - 0.2), 2.05, 4, 8, 44),
   K(tSplenda, tg(DESK.x + 0.1, 1.5, DESK.z - 0.2), 2.1, 2, 6, 44),
-  K(CUT + 0.4, tg(DESK.x + 0.1, 1.5, DESK.z - 0.2), 1.9, 0, 6, 44),
+  K(L(12) - 0.15, tg(DESK.x + 0.1, 1.5, DESK.z - 0.2), 1.9, 0, 6, 44),
+  K(L(12) + 0.6, BOARD.clone().add(V(0, -0.5, 0)), 3.25, -2, 2, 46),
+  K(CUT + 0.4, BOARD.clone().add(V(0, -0.5, 0)), 3.0, 2, 2, 46),
 ]);
 const takeD = makeRig([
   K(CUT, tg(40 + DT.x + 0.3, DTY + 0.1, DT.z + 0.12), 0.75, 8, 22, 40),
-  K(L(10) + 0.6, tg(40 + DT.x, 1.15, DT.z - 0.15), 1.9, 6, 12, 46),
+  K(L(13) + 0.6, tg(40 + DT.x, 1.15, DT.z - 0.15), 1.9, 6, 12, 46),
   K(tCoffee + 0.2, tg(40 + DT.x, 1.1, DT.z - 0.1), 1.8, 4, 12, 46),
   K(tMisheard, tg(40 + DT.x, 1.2, DT.z - 0.2), 2.0, 4, 10, 46),
   K(tPart + 0.2, tg(40 + DT.x - 0.25, DTY + 0.35, DT.z), 1.4, -6, 18, 44),
@@ -294,7 +329,7 @@ const mood = moodTrack([[0, "lab70"], [DUR + 1, "lab70"]]);
 function frameA(t) {
   [sparkle, goldFx, greenFx, powderFx].forEach(hide);
   testSign.visible = tasteSign.visible = ypack.visible = false;
-  const bs = t < tSwap - 0.1 ? 0 : t < tPool - 0.1 ? 1 : t < L(7) - 0.1 ? 2 : t < tZero - 0.05 ? 3 : t < L(8) - 0.1 ? 4 : t < tBody - 0.1 ? 5 : t < tBurn - 0.1 ? 6 : t < tPasses - 0.1 ? 7 : 8;
+  const bs = t < tSwap - 0.1 ? 0 : t < tPool - 0.1 ? 1 : t < L(8) - 0.1 ? 2 : t < tZero - 0.05 ? 3 : t < L(9) - 0.1 ? 4 : t < tBody - 0.1 ? 5 : t < tBurn - 0.1 ? 6 : t < tPasses - 0.1 ? 7 : t < L(10) - 0.1 ? 8 : t < L(11) - 0.1 ? 9 : t < L(12) - 0.1 ? 8 : t < tYears - 0.1 ? 10 : 11;
   redrawBoard(board, String(bs));
   redrawBoard(cal, t > t1976 - 0.05 ? "x" : "n");
   if (t > tSwap - 0.1 && t < tSwap + 0.9) burst(greenFx, t, tSwap - 0.1, BOARD.clone().add(V(0, 0, 0.15)), { life: 0.8, spread: 0.6, rise: 0.1, size: 0.07, op: 1, stagger: 0.25 });
@@ -308,24 +343,26 @@ function frameA(t) {
   spoon.userData.powder.visible = true;
   const dipP = VIAL_HOME.clone().add(V(0, 0.14, 0));
   let rh = [0.25, 1.0, 0.3], lh = [-0.25, 1.0, 0.3], f = { eyes: "dot", mouth: "flat", brow: 0 }, lean = 0.05, nod = 0, turn = 0;
-  if (t < L(2)) {
+  if (t < L(3)) {
     // spoon in his mouth, the boss yanking his arm
     const yank = t > tGrab - 0.1 ? 0.04 * Math.sin(t * 22) * (1 - sstep(tDie, tDie + 0.4, t)) : 0;
-    const sp = m.clone().add(V(0.02 + yank, -0.03, 0.06));
+    const up = sstep(0.0, 0.55, t);
+    const sp = new THREE.Vector3().lerpVectors(VIAL_HOME.clone().add(V(-0.05, 0.22, 0.08)), m.clone().add(V(0.02 + yank, -0.03, 0.06)), up);
     rh = toL(hero, sp.clone().add(V(0.1, -0.05, 0.08))); lh = toL(hero, VIAL_HOME.clone().add(V(-0.05, 0.1, 0.02)));
     spoon.position.copy(sp); spoon.rotation.set(0.25, -0.4, 0);
     vial.position.copy(hero.root.localToWorld(V(-0.2, 1.0, 0.3)));
-    f = { eyes: "closed", mouth: "o", brow: 0.3 }; turn = -0.15;
-  } else if (t < L(3)) {
+    f = up < 0.6 ? { eyes: "happy", mouth: "tongue", brow: 0.4 } : { eyes: "closed", mouth: "o", brow: 0.3 }; turn = t < L(2) ? 0 : -0.15;
+    if (t > tChl1 - 0.15 && t < L(2)) { burst(greenFx, t, tChl1 - 0.15, sp.clone().add(V(0, 0.04, 0.05)), { life: 0.7, spread: 0.12, rise: 0.15, size: 0.05, op: 1, stagger: 0.3 }); }
+  } else if (t < L(4)) {
     rh = toL(hero, m.clone().add(V(0.16, -0.22, 0.18))); spoon.position.copy(hero.handWorld("r")).add(V(0, 0.03, 0.03)); spoon.rotation.set(-0.3, -0.5, 0); spoon.userData.powder.visible = false;
     f = t < tSweet2 - 0.2 ? { eyes: "dot", mouth: "tongue", brow: 0, look: { x: 0, y: 0 } } : { eyes: "dot", mouth: t < tSweet2 + 0.35 ? "talkB" : "flat", brow: -0.2 };
     if (t > tSweet2 - 0.05 && t < tSweet2 + 0.9) burst(sparkle, t, tSweet2 - 0.05, m.clone().add(V(0, 0.15, 0.1)), { life: 0.8, spread: 0.35, rise: 0.25, size: 0.05, op: 1, stagger: 0.3 });
-  } else if (t < L(6)) {
+  } else if (t < L(7)) {
     // idle: writing notes, glancing at the board / the students
     spoon.position.copy(VIAL_HOME.clone().add(V(0.15, 0.01, 0.12))); spoon.rotation.set(0, 0.6, 0);
     rh = toL(hero, VIAL_HOME.clone().add(V(-0.25, 0.08, 0.2 + 0.02 * Math.sin(t * 9)))); lh = [-0.28, 0.98, 0.3]; lean = 0.15; nod = 0.15;
-    f = t > L(5) ? { eyes: "dot", mouth: "flat", brow: 0, look: { x: 0, y: -0.5 } } : { eyes: "dot", mouth: "smile", brow: 0.2, look: { x: 0.5, y: 0 } };
-  } else if (t < L(7)) {
+    f = t > L(6) ? { eyes: "dot", mouth: "flat", brow: 0, look: { x: 0, y: -0.5 } } : { eyes: "dot", mouth: "smile", brow: 0.2, look: { x: 0.5, y: 0 } };
+  } else if (t < L(8)) {
     // frantic licks: dip, lick, dip; each one sweeter, then CRAZY sweet
     // the spoon is at his mouth on each word ("lick", "sweet", "another", "sweeter") and dips in between
     const u = Math.max(...[tLick6 - 0.05, tSweet6a + 0.1, tAnother2 + 0.3, tSweeter6].map((tk) => 1 - sstep(0.12, 0.38, Math.abs(t - tk))));
@@ -346,26 +383,28 @@ function frameA(t) {
     vial.position.copy(new THREE.Vector3().lerpVectors(VIAL_HOME, hero.root.localToWorld(V(-0.1, 1.38, 0.38)), up));
     lh = toL(hero, vial.position.clone().add(V(-0.05, 0.08, 0)));
     rh = t > tYellow9 - 0.2 ? [0.3, 1.32, 0.42] : [0.25, 1.0, 0.3];
-    f = t > L(9) + 0.1 ? { eyes: "happy", mouth: "grin", brow: 0.6 } : { eyes: "dot", mouth: "smile", brow: 0.3 };
+    f = t > L(11) + 0.1 ? { eyes: "happy", mouth: "grin", brow: 0.6 } : { eyes: "dot", mouth: "smile", brow: 0.3 };
     if (t > tYellow9 - 0.2) { showPop(ypack, t, tYellow9 - 0.2, 1); ypack.position.copy(hero.root.localToWorld(V(0.36, 1.45, 0.45))); ypack.rotation.set(0, 0, 0.08 * Math.sin(t * 3)); }
     if (t > tSplenda - 0.05 && t < tSplenda + 1.0) burst(goldFx, t, tSplenda - 0.05, ypack.position.clone().add(V(0, 0, 0.1)), { life: 0.8, spread: 0.5, rise: 0.3, size: 0.06, op: 1, stagger: 0.3 });
   }
   hero.pose(P({ rh, lh, lean, nod, turn })); face(hero, t, 0.3, f);
 
   // ---------------------------------------------------------------- the boss: grabs, shouts, then walks off
-  { const out = sstep(L(2) + 0.6, L(3) + 0.4, t);
-    const EXIT = V(5.0, 0, 0.6), bp = new THREE.Vector3().lerpVectors(BOSS_P, EXIT, out);
-    boss.root.visible = out < 0.999;
-    poseAt(boss, bp, out > 0.02 ? facing(BOSS_P, EXIT) : -0.85, {});
-    if (out < 0.02) {
+  { const out = sstep(L(3) + 0.6, L(4) + 0.4, t);
+    const EXIT = V(5.0, 0, 0.6), inU = sstep(tBoss1 - 0.5, L(2) - 0.1, t);
+    const bp = inU < 1 ? new THREE.Vector3().lerpVectors(EXIT, BOSS_P, inU) : new THREE.Vector3().lerpVectors(BOSS_P, EXIT, out);
+    boss.root.visible = out < 0.999 && inU > 0;
+    poseAt(boss, bp, inU < 1 ? facing(EXIT, BOSS_P) : out > 0.02 ? facing(BOSS_P, EXIT) : -0.85, {});
+    if (inU < 1) { boss.pose({ ...walkPose(t * 16, 1.5), lean: 0.3 }); face(boss, t, 0.5, { eyes: "wide", mouth: "shout", brow: 1.0, sweat: true }); }
+    else if (out < 0.02) {
       const arm = hero.root.localToWorld(V(0.24, 1.18, 0.22)), shout = t > tTest - 0.15 && t < tDie + 0.5;
       const shake = t > tGrab - 0.1 ? 0.04 * Math.sin(t * 22) : 0;
       boss.pose(P({ rh: toL(boss, t > tGrab - 0.2 ? arm.clone().add(V(0, shake, 0)) : boss.root.localToWorld(V(-0.25, 1.0, 0.3))), lh: shout ? [-0.25, 1.55 + 0.05 * Math.sin(t * 14), 0.3] : [-0.25, 1.0, 0.3], lean: shout ? 0.18 : 0.05 }));
-      face(boss, t, 0.5, shout ? { eyes: "wide", mouth: Math.floor(t * 9) % 2 ? "shout" : "teeth", brow: -1.0, sweat: t > tDie } : t > L(2) ? { eyes: "squint", mouth: "frown", brow: -0.8 } : { eyes: "wide", mouth: "o", brow: 1.0 });
+      face(boss, t, 0.5, shout ? { eyes: "wide", mouth: Math.floor(t * 9) % 2 ? "shout" : "teeth", brow: -1.0, sweat: t > tDie } : t > L(3) ? { eyes: "squint", mouth: "frown", brow: -0.8 } : { eyes: "wide", mouth: "o", brow: 1.0 });
     } else { boss.pose({ ...P({}), ...{} }); face(boss, t, 0.5, { eyes: "squint", mouth: "frown", brow: -0.6 }); }
     const SP = HH.clone().lerp(BH, 0.5).add(V(0, 0.72, 0.55));
     if (t > tTest - 0.1 && t < tTaste - 0.1) { showPop(testSign, t, tTest - 0.1, 0.8); testSign.position.copy(SP); }
-    if (t > tTaste - 0.1 && t < L(2) + 0.3) { showPop(tasteSign, t, tTaste - 0.1, 0.8); tasteSign.position.copy(SP); tasteSign.rotation.z = 0.08 * Math.sin(t * 20) * (1 - sstep(tTaste, tTaste + 0.6, t)); }
+    if (t > tTaste - 0.1 && t < L(3) + 0.3) { showPop(tasteSign, t, tTaste - 0.1, 0.8); tasteSign.position.copy(SP); tasteSign.rotation.z = 0.08 * Math.sin(t * 20) * (1 - sstep(tTaste, tTaste + 0.6, t)); }
   }
 
   // ---------------------------------------------------------------- the smirking students
@@ -426,7 +465,7 @@ function frameD(t) {
 const THUMB = new URLSearchParams(location.search).has("thumb");
 function tag(t) {
   const a = Math.min(1, t / 0.15) * (1 - sstep(2.7, 3.1, t)); if (a <= 0) return;
-  const g = octx; g.save(); g.globalAlpha = a; g.translate(W * 0.5, H * 0.13); g.rotate(-0.04);
+  const g = octx; g.save(); g.globalAlpha = a; g.translate(W * 0.24, H * 0.06); g.rotate(-0.05); g.scale(0.8, 0.8);
   g.fillStyle = "#ffd23f"; g.strokeStyle = "#14110f"; g.lineWidth = 10; g.beginPath(); g.roundRect(-190, -62, 380, 124, 30); g.fill(); g.stroke();
   g.font = "700 84px Fredoka, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#14110f"; g.fillText("PART 2", 0, 6); g.restore();
 }
@@ -447,5 +486,5 @@ installFrames({
     { t0: CUT, t1: DUR + 1, show: [diner], setup: (t) => frameD(t), push: 0, flash: 0.35 },
   ],
   allSets: [set, diner], flash: true, post: THUMB ? thumbText : tag,
-  warm: THUMB || new URLSearchParams(location.search).has("nowarm") ? [] : [0.3, 2.5, 4.5, 7, 9.5, 11.5, 14, 16.5, 18.5, 20.5, 23, 25.5, 27.5, 29.5, 31.5, 34, 36.5, 39, 41.5, 44, 46.5, 49],
+  warm: THUMB || new URLSearchParams(location.search).has("nowarm") ? [] : [0.3, 2.5, 4.5, 7, 9.5, 11.5, 14, 16.5, 18.5, 20.5, 23, 25.5, 27.5, 29.5, 31.5, 34, 36.5, 39, 41.5, 44, 46.5, 49, 51.5, 54, 56.5, 59, 61.5],
 });

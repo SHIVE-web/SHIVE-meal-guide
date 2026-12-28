@@ -6,7 +6,7 @@
 **Description:**
 His boss said "test it." He heard "taste it"… and ate a spoonful of a brand new chemical.
 
-In 1976 in London, a college team working with a sugar company was making new compounds from sugar by swapping three of its parts for chlorine. When student Shashikant Phadnis was asked to test one, he thought he'd been told to taste it. It was about 600 times sweeter than sugar. That's sucralose, the sweetener in the little yellow packet (Splenda). Your tongue reads it as sweet, but your body barely absorbs it, so it adds almost no calories.
+In 1976 in London, a college team working with a sugar company was making new compounds from sugar by swapping three of its parts for chlorine. When student Shashikant Phadnis was asked to test one, he thought he'd been told to taste it. It was about 600 times sweeter than sugar. That's sucralose, the sweetener in the little yellow packet (Splenda). Your tongue reads it as sweet, but your body barely absorbs it, so it adds almost no calories. It even holds up in the oven, so you can bake with it. And after he tasted it in 1976, it went through more than 20 years of safety testing before the US approved it in 1998.
 
 Part 1: the man who licked his dirty fingers (Saccharin). Part 3 is coming. 👇
 
