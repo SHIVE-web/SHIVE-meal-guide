@@ -13,15 +13,15 @@ import {
 const PI = Math.PI;
 
 Object.assign(MOODS, {
-  lab28: { top: 0x4a3a2a, bot: 0x8a7a5a, sun: 0xfff0d0, sunI: 1.25, sunDir: [4, 9, 9], hemiS: 0xfff0dc, hemiG: 0x4a3420, hemiI: 1.0, fog: 0x40362a, fogN: 18, fogF: 60, exp: 1.02, sunSky: [1, 0.35, 0.2], stars: 0 },
+  lab28: { top: 0x6a5a4a, bot: 0xb8a080, sun: 0xfff0d0, sunI: 1.45, sunDir: [4, 9, 9], hemiS: 0xfff4e4, hemiG: 0x6a4a30, hemiI: 1.15, fog: 0x5a4a3a, fogN: 18, fogF: 60, exp: 1.1, sunSky: [1, 0.35, 0.2], stars: 0 },
   war28: { top: 0x5a2010, bot: 0x8a4020, sun: 0xffb080, sunI: 1.3, sunDir: [4, 9, 9], hemiS: 0xffc8a0, hemiG: 0x4a2010, hemiI: 0.95, fog: 0x402018, fogN: 18, fogF: 60, exp: 1.0, sunSky: [1, 0.35, 0.2], stars: 0 },
 });
 
 // ================================================================== textures + materials
 const T = {};
 T.planks = canvasTex(256, 256, (g, w, h) => { for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? "#6a4426" : "#7a5030"; g.fillRect(0, k * 32, w, 32); g.fillStyle = "#3a2414"; g.fillRect(0, k * 32, w, 2); g.fillRect((k * 97) % w, k * 32, 2, 32); } speckle(g, w, h, 400, ["#5a3a20", "#8a6040"], 1, 2, 0.35); }, [5, 5]);
-T.plaster = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#e8dcc0"; g.fillRect(0, 0, w, h); speckle(g, w, h, 500, ["#d8ccb0", "#f0e6d0"], 1, 3, 0.4); }, [4, 2]);
-T.panel = canvasTex(256, 128, (g, w, h) => { g.fillStyle = "#6a3e20"; g.fillRect(0, 0, w, h); g.strokeStyle = "#4a2810"; g.lineWidth = 6; for (let k = 0; k < 4; k++) g.strokeRect(k * 64 + 8, 12, 48, h - 24); speckle(g, w, h, 200, ["#5a3418", "#7a4a28"], 1, 2, 0.3); }, [6, 1]);
+T.plaster = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#cfe8dc"; g.fillRect(0, 0, w, h); g.fillStyle = "#c2dfd0"; for (let k = 0; k < 8; k++) g.fillRect(k * 32, 0, 14, h); speckle(g, w, h, 400, ["#bcd8c8", "#e0f0e8"], 1, 3, 0.35); }, [6, 2]);
+T.panel = canvasTex(256, 128, (g, w, h) => { g.fillStyle = "#b8743a"; g.fillRect(0, 0, w, h); g.strokeStyle = "#8a5226"; g.lineWidth = 6; for (let k = 0; k < 4; k++) g.strokeRect(k * 64 + 8, 12, 48, h - 24); speckle(g, w, h, 200, ["#5a3418", "#7a4a28"], 1, 2, 0.3); }, [6, 1]);
 // petri dish tops: germ lawn, mold with the clean ring, all dead (grey)
 function agar(kind) {
   return canvasTex(256, 256, (g, w, h) => {
@@ -268,6 +268,43 @@ const subDome = mesh(new THREE.SphereGeometry(0.075, 28, 14, 0, PI * 2, 0, PI / 
 const subLabel = makeBoard(0.32, 0.09, (g, w, h) => { g.fillStyle = "#e82020"; g.beginPath(); g.roundRect(3, 3, w - 6, h - 6, 30); g.fill(); signText(g, "SUBSCRIBE", w / 2, h / 2 + 3, h * 0.6, "#ffffff", null); }, { frame: false, glow: 0.8, parent: subBtn, transparent: true }); subLabel.position.set(0, 0.004, 0.13); subLabel.rotation.x = -1.25;
 const subSign = makeBoard(2.0, 0.56, (g, w, h) => { g.fillStyle = "#e82020"; g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 60); g.fill(); g.lineWidth = 12; g.strokeStyle = "#ffffff"; g.stroke(); signText(g, "SUBSCRIBED! 🔔", w / 2, h / 2 + 6, h * 0.46, "#ffffff", null); }, { frame: false, glow: 0.9, parent: set, transparent: true }); subSign.visible = false;
 
+// ---------------------------------------------------------------- cute extras
+// germ buddies: little yellow jelly blobs with faces that live on the moldy dish
+function germFace(kind) { return canvasTex(128, 128, (g) => { g.clearRect(0, 0, 128, 128); g.fillStyle = "#1a1410";
+  if (kind === "scared") { for (const x of [42, 86]) { g.fillStyle = "#fff"; g.beginPath(); g.arc(x, 54, 17, 0, 7); g.fill(); g.fillStyle = "#1a1410"; g.beginPath(); g.arc(x, 56, 8, 0, 7); g.fill(); } g.beginPath(); g.ellipse(64, 92, 13, 16, 0, 0, 7); g.fill(); }
+  else if (kind === "dead") { g.strokeStyle = "#1a1410"; g.lineWidth = 7; for (const x of [42, 86]) { g.beginPath(); g.moveTo(x - 10, 46); g.lineTo(x + 10, 66); g.moveTo(x + 10, 46); g.lineTo(x - 10, 66); g.stroke(); } g.beginPath(); g.moveTo(48, 94); g.lineTo(80, 94); g.stroke(); }
+  else { for (const x of [42, 86]) { g.beginPath(); g.ellipse(x, 56, 11, 14, 0, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(x + 4, 51, 4, 0, 7); g.fill(); g.fillStyle = "#1a1410"; } g.lineWidth = 6; g.strokeStyle = "#1a1410"; g.beginPath(); g.moveTo(50, 84); g.quadraticCurveTo(64, 98, 78, 84); g.stroke(); }
+  g.fillStyle = "rgba(255,110,120,0.55)"; for (const x of [24, 104]) { g.beginPath(); g.arc(x, 76, 10, 0, 7); g.fill(); } }); }
+const GF = { happy: germFace("happy"), scared: germFace("scared"), dead: germFace("dead") };
+const GFM = Object.fromEntries(Object.entries(GF).map(([k, tx]) => [k, new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false })]));
+function makeGerm(col, parent) { const g = new THREE.Group(); parent.add(g);
+  const b = mesh(new THREE.SphereGeometry(0.03, 18, 12), M.std(col, { roughness: 0.25, emissive: col, emissiveIntensity: 0.25 })); b.scale.set(1.15, 0.9, 1); g.add(b); withOutline(b, 0.003);
+  for (const s of [-1, 1]) { const a = cyl(0.002, 0.002, 0.025, M.black, s * 0.012, 0.035, 0, g, 5); a.rotation.z = -s * 0.4; const tip = mesh(new THREE.SphereGeometry(0.005, 6, 5), M.black); tip.position.set(s * 0.018, 0.047, 0); g.add(tip); }
+  const fc = mesh(new THREE.PlaneGeometry(0.05, 0.05), GFM.happy, false, false); fc.position.set(0, 0, 0.0305); g.add(fc); g.userData.face = fc; return g; }
+const germs = [0xffd23f, 0xffb03a, 0xff9ac0].map((c) => makeGerm(c, set));
+// a sleeping orange cat on the books
+const cat = new THREE.Group(); set.add(cat);
+{ const fur = M.std(0xf0a050, { roughness: 0.85 }), wh = M.std(0xfff4e8, { roughness: 0.85 });
+  const bd = mesh(new THREE.SphereGeometry(0.11, 20, 14), fur); bd.scale.set(1.35, 0.7, 1); cat.add(bd); withOutline(bd, 0.004);
+  const hd = mesh(new THREE.SphereGeometry(0.075, 20, 14), fur); hd.position.set(0.14, 0.02, 0.03); cat.add(hd); withOutline(hd, 0.004); cat.userData.head = hd;
+  for (const s of [-1, 1]) { const e = mesh(new THREE.ConeGeometry(0.025, 0.05, 10), fur); e.position.set(0.14 + s * 0.04, 0.085, 0.02); e.rotation.z = -s * 0.3; cat.add(e); }
+  const mz = mesh(new THREE.SphereGeometry(0.035, 12, 10), wh); mz.scale.set(1, 0.7, 0.6); mz.position.set(0.15, -0.01, 0.085); cat.add(mz);
+  const ff = makeBoard(0.09, 0.05, (g, w, h, st) => { g.clearRect(0, 0, w, h); g.strokeStyle = "#2a1a10"; g.lineWidth = 6; g.lineCap = "round";
+    for (const x of [0.28, 0.72]) { g.beginPath(); if (st === "open") { g.fillStyle = "#2a1a10"; g.arc(w * x, h * 0.45, 10, 0, 7); g.fill(); } else { g.moveTo(w * x - 12, h * 0.4); g.quadraticCurveTo(w * x, h * 0.6, w * x + 12, h * 0.4); g.stroke(); } } }, { frame: false, glow: 0.7, parent: cat, transparent: true, state: "z", res: 0.6 });
+  ff.position.set(0.15, 0.03, 0.105); cat.userData.face = ff;
+  const tl = mesh(new THREE.TorusGeometry(0.1, 0.017, 8, 16, PI * 0.9), fur); tl.rotation.set(PI / 2, 0, 0.3); tl.position.set(-0.02, -0.05, 0.02); cat.add(tl); for (const k of [0, 1, 2]) { const st = box(0.06, 0.012, 0.005, M.std(0xc87a30), -0.02 + k * 0.05, 0.075, 0.0, cat); st.rotation.z = 0.2; }
+  cat.position.set(DESK.x + 0.27, DY + 0.24, DESK.z - 0.2); cat.rotation.y = -0.5; }
+const zzz = makeBoard(0.12, 0.08, (g, w, h) => { g.clearRect(0, 0, w, h); signText(g, "z z", w / 2, h * 0.62, h * 0.6, "#8ab8ff", "#ffffff"); }, { frame: false, glow: 1, parent: set, transparent: true });
+// potted plants and a sunbeam through the window
+for (const [x, z, s] of [[-0.9, BACK + 0.4, 1.2], [7.0, BACK + 0.4, 1.0], [DESK.x - 0.82, DESK.z - 0.12, 0.45]]) {
+  const p = new THREE.Group(); p.position.set(x, z === DESK.z - 0.12 ? DY : 0, z); p.scale.setScalar(s); set.add(p);
+  cyl(0.14, 0.11, 0.26, M.std(0xd86a4a, { roughness: 0.7 }), 0, 0.13, 0, p, 18); const r = mulberry(x * 10 | 0);
+  for (let k = 0; k < 9; k++) { const l = mesh(new THREE.SphereGeometry(0.09, 10, 8), M.std([0x4aa84a, 0x6ac85a, 0x3a8a3a][k % 3], { roughness: 0.7 })); l.scale.set(0.5, 1.4, 0.25); const a = k * 0.7; l.position.set(Math.cos(a) * 0.08, 0.38 + r() * 0.15, Math.sin(a) * 0.08); l.rotation.set(Math.sin(a) * 0.6, a, Math.cos(a) * 0.6); p.add(l); }
+}
+const beam = mesh(new THREE.PlaneGeometry(1.4, 3.2), new THREE.MeshBasicMaterial({ map: TEX.glowWarm, color: 0xfff0c0, transparent: true, opacity: 0.18, depthWrite: false, blending: THREE.AdditiveBlending }), false, false);
+beam.position.set(WIN.x + 0.5, 1.1, BACK + 1.2); beam.rotation.set(-0.5, 0.3, 0.5); set.add(beam);
+const motes = makePuffs(16, TEX.glowWhite, 0xfff4d0, THREE.AdditiveBlending); adopt(motes, set);
+
 // effects
 const sparkle = makePuffs(16, TEX.glowWhite, 0xffe08a, THREE.AdditiveBlending); adopt(sparkle, set);
 const goldFx = makePuffs(18, TEX.glowWhite, 0xffd23f, THREE.AdditiveBlending); adopt(goldFx, set);
@@ -278,10 +315,10 @@ const dust = makePuffs(10, TEX.smoke, 0xd8ccb0); adopt(dust, set);
 const subFx = makePuffs(18, TEX.glowWhite, 0xffd23f, THREE.AdditiveBlending); adopt(subFx, set);
 
 // ================================================================== people
-const hero = own(makeStick({ shirt: 0xf4f4f0, collar: true, bowtie: 0x2a3a8a, buttons: 0x9a9a9a, hat: "hair", hatColor: 0x3a2a1e, shoes: 0x2a1a10, faceBase: { browCol: "#3a2a1e", browW: 15 } }), set);
-const partner = own(makeStick({ shirt: 0xf4f4f0, collar: true, tie: 0x6a1a1a, buttons: 0x9a9a9a, hat: "hair", hatColor: 0xc8a050, shoes: 0x111111, faceBase: { browCol: "#a8802a", browW: 14 } }), set);
-const docA = own(makeStick({ shirt: 0xe8e0d0, vest: 0x5a4a3a, collar: true, tie: 0x2a2a4a, hat: "hair", hatColor: 0xb0b0b0, shoes: 0x111111, faceBase: { browCol: "#8a8a8a", browW: 16, mustache: true } }), set);
-const docB = own(makeStick({ shirt: 0xe8e0d0, vest: 0x3a4a5a, collar: true, bowtie: 0x8a1a1a, hat: "hair", hatColor: 0x2a2018, shoes: 0x111111, faceBase: { browCol: "#2a2018", browW: 15 } }), set);
+const hero = own(makeStick({ shirt: 0xfafcff, collar: true, bowtie: 0xe8405a, buttons: 0x9a9a9a, hat: "hair", hatColor: 0x3a2a1e, shoes: 0x2a1a10, faceBase: { browCol: "#3a2a1e", browW: 13, cute: true } , cute: true }), set);
+const partner = own(makeStick({ shirt: 0xfafcff, collar: true, tie: 0x3a8ad8, buttons: 0x9a9a9a, hat: "hair", hatColor: 0xc8a050, shoes: 0x111111, faceBase: { browCol: "#a8802a", browW: 12, cute: true, eyeTint: "rgba(40,90,160,0.9)" }, cute: true }), set);
+const docA = own(makeStick({ shirt: 0xe8e0d0, vest: 0x8a6ab8, collar: true, tie: 0xffb03a, hat: "hair", hatColor: 0xb0b0b0, shoes: 0x111111, faceBase: { browCol: "#8a8a8a", browW: 14, mustache: true, cute: true }, cute: true }), set);
+const docB = own(makeStick({ shirt: 0xe8e0d0, vest: 0x4ab89a, collar: true, bowtie: 0xff6a8a, hat: "hair", hatColor: 0x2a2018, shoes: 0x111111, faceBase: { browCol: "#2a2018", browW: 13, cute: true }, cute: true }), set);
 
 const HERO_P = V(DESK.x - 0.05, 0, DESK.z - 0.58);
 const DOOR = V(4.1, 0, DESK.z - 0.6);
@@ -378,7 +415,7 @@ const mood = moodTrack([[0, "lab28"], [tWar - 0.1, "lab28"], [tWar + 0.4, "war28
 
 // ================================================================== frame
 function frame(t) {
-  [sparkle, goldFx, greenFx, stink, redFx, dust, subFx].forEach(hide);
+  [sparkle, goldFx, greenFx, stink, redFx, dust, subFx, motes].forEach(hide);
   deadSigns.forEach((s) => (s.visible = false));
   { const p = popIn(t, L(14) - 0.2, 0.3); subBtn.visible = p > 0.01; subBtn.scale.setScalar(Math.max(0.01, p)); } pillSign.visible = subSign.visible = false; subDome.position.y = 0.05;
   // board + calendar + window
@@ -522,6 +559,20 @@ function frame(t) {
     }
   }
 
+  // germ buddies ride on the moldy dish: happy, then scared of the mold, then dead
+  { const host = moldInPile.visible ? moldInPile : dish.visible ? dish : null;
+    const kind = t < tMold2 - 0.1 ? "happy" : t < L(4) + 0.2 ? "scared" : "dead";
+    germs.forEach((g, k) => { g.visible = !!host && t < L(5) + 0.5; if (!g.visible) return;
+      host.updateMatrixWorld(true); const off = [V(-0.04, 0.03, 0.03), V(0.0, 0.03, 0.05), V(0.04, 0.03, 0.02)][k];
+      g.position.copy(host.localToWorld(off.clone())).add(V(0, kind === "happy" ? 0.012 * Math.abs(Math.sin(t * 7 + k * 2)) : kind === "scared" ? 0.006 * Math.sin(t * 40 + k) : -0.012, 0));
+      g.rotation.set(0, 0, kind === "dead" ? 1.3 : 0.15 * Math.sin(t * 5 + k)); g.scale.setScalar(1.15);
+      g.userData.face.material = GFM[kind]; });
+  }
+  { const awake = (t > tWrong - 0.1 && t < tWrong + 1.2) || (t > tWar - 0.1 && t < tWar + 1.5) || (t > tDeadC - 0.1 && t < tDeadC + 1.0) || t > tSub - 0.1;
+    redrawBoard(cat.userData.face, awake ? "open" : "z"); cat.userData.head.position.y = 0.02 + (awake ? 0.03 : 0.004 * Math.sin(t * 2));
+    cat.scale.set(1, 1 + 0.03 * Math.sin(t * 2.2), 1);
+    zzz.visible = !awake; zzz.position.copy(cat.position).add(V(0.12, 0.17 + 0.03 * Math.sin(t * 1.5), 0.05)); }
+  burst(motes, t, -5, WIN.clone().add(V(0.6, -0.6, 1.0)), { life: 6, spread: 1.4, rise: 0.15, size: 0.025, op: 0.6, stagger: 0.37 });
   const c0 = take(t);
   let c = { pos: c0.pos, look: c0.look, fov: c0.fov };
   [[tLives, 0.06], [tWrong, 0.08], [tGerms3, 0.05], [tEating, 0.06], [tCircle, 0.06], [tDead6, 0.06], [tShrug, 0.05], [tDeadA, 0.05], [tDeadB, 0.06], [tDeadC, 0.1], [tWar, 0.08], [tPen10, 0.06], [tBursts, 0.08], [tCant, 0.06], [tNobel, 0.06], [tSub, 0.08]].forEach(([tp, a]) => (c = pulse(c, t, tp - 0.04, a)));

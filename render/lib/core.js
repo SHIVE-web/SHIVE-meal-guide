@@ -202,8 +202,12 @@ export function drawFace(g, st, look) {
     const closed = st.blink || st.eyes === "closed" || (st.eyes === "wink" && s === -1);
     if (closed) { g.lineWidth = 9; g.beginPath(); g.moveTo(x - 20, y); g.quadraticCurveTo(x, y + 12, x + 20, y); g.stroke(); }
     else if (st.eyes === "happy") { g.lineWidth = 10; g.beginPath(); g.moveTo(x - 22, y + 8); g.quadraticCurveTo(x, y - 18, x + 22, y + 8); g.stroke(); }
+    else if (st.eyes === "wide" && st.cute) { g.fillStyle = "#fff"; g.lineWidth = 7; g.beginPath(); g.ellipse(x, y, 40, 48, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = ink; g.beginPath(); g.ellipse(x + lx * 0.3, y + 6 + ly * 0.3, 22, 26, 0, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(x + 8, y - 4, 8, 0, 7); g.fill(); g.beginPath(); g.arc(x - 8, y + 16, 4, 0, 7); g.fill(); }
     else if (st.eyes === "wide") { g.fillStyle = "#fff"; g.lineWidth = 7; g.beginPath(); g.ellipse(x, y, 34, 40, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = ink; g.beginPath(); g.arc(x + lx * 0.3, y + 4 + ly * 0.3, 12, 0, 7); g.fill(); }
     else if (st.eyes === "smug") { g.beginPath(); g.ellipse(x, y + 4, 22, 14, 0, 0, 7); g.fill(); g.fillStyle = "#fff"; g.fillRect(x - 30, y - 22, 60, 16); g.fillStyle = ink; g.lineWidth = 8; g.beginPath(); g.moveTo(x - 26, y - 6); g.lineTo(x + 26, y - 6); g.stroke(); }
+    else if (st.cute && st.eyes !== "squint") { const rx = st.eyes === "big" ? 40 : 32, ry = st.eyes === "big" ? 50 : 42; g.beginPath(); g.ellipse(x, y + 2, rx, ry, 0, 0, 7); g.fill();
+      const gr = g.createLinearGradient(0, y - ry, 0, y + ry); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, st.eyeTint || "rgba(90,60,40,0.9)"); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y + 8, rx * 0.8, ry * 0.75, 0, 0, 7); g.fill();
+      g.fillStyle = "#fff"; g.beginPath(); g.ellipse(x + rx * 0.3, y - ry * 0.38, rx * 0.36, ry * 0.3, -0.4, 0, 7); g.fill(); g.beginPath(); g.arc(x - rx * 0.35, y + ry * 0.4, rx * 0.15, 0, 7); g.fill(); }
     else { g.beginPath(); g.ellipse(x, y, eyeR * 0.85, eyeR * (st.eyes === "squint" ? 0.55 : 1.1), 0, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(x + eyeR * 0.3, y - eyeR * 0.35, eyeR * 0.28, 0, 7); g.fill(); }
   }
   // brows
@@ -231,7 +235,7 @@ export function drawFace(g, st, look) {
   else if (mouth === "smirk") { g.moveTo(w / 2 - 36, my + 6); g.quadraticCurveTo(w / 2 + 10, my + 18, w / 2 + 42, my - 12); g.stroke(); }
   else if (mouth === "tongue") { g.moveTo(w / 2 - 40, my - 2); g.quadraticCurveTo(w / 2, my + 14, w / 2 + 40, my - 2); g.stroke(); g.fillStyle = "#e8607a"; g.beginPath(); g.ellipse(w / 2 + 16, my + 18, 17, 24, -0.3, 0, 7); g.fill(); g.lineWidth = 7; g.stroke(); g.beginPath(); g.moveTo(w / 2 + 13, my + 6); g.lineTo(w / 2 + 18, my + 28); g.lineWidth = 4; g.stroke(); }
   else if (mouth === "wavy") { g.moveTo(w / 2 - 40, my + 4); for (let k = 1; k <= 8; k++) g.lineTo(w / 2 - 40 + k * 10, my + 4 + (k % 2 ? -8 : 8)); g.stroke(); }
-  if (st.blush) { g.fillStyle = "rgba(255,140,140,0.28)"; for (const s of [-1, 1]) { g.beginPath(); g.arc(w / 2 + s * 120, 300, 26, 0, 7); g.fill(); } }
+  if (st.blush || st.cute) { const k = st.blush ? 1 : 0.75; for (const s of [-1, 1]) { const gr = g.createRadialGradient(w / 2 + s * 132, 298, 2, w / 2 + s * 132, 298, 44 * k); gr.addColorStop(0, `rgba(255,120,140,${st.cute ? 0.55 : 0.32})`); gr.addColorStop(1, "rgba(255,120,140,0)"); g.fillStyle = gr; g.beginPath(); g.arc(w / 2 + s * 132, 298, 44 * k, 0, 7); g.fill(); } }
   if (st.sweat) { // blue sweat drop at the temple
     const x = w / 2 + 150, y = 150; g.fillStyle = "#7cc8ff"; g.strokeStyle = "#1c4a7a"; g.lineWidth = 6;
     g.beginPath(); g.moveTo(x, y - 40); g.quadraticCurveTo(x + 26, y + 4, x + 18, y + 18); g.arc(x, y + 14, 19, 0.2, Math.PI - 0.2); g.quadraticCurveTo(x - 26, y + 4, x, y - 40); g.fill(); g.stroke();
@@ -333,6 +337,14 @@ export function makeStick(opt) {
   // world position of a hand (after pose)
   ch.handWorld = (side = "r") => root.localToWorld((side === "r" ? ch.handR : ch.handL).clone());
   root.traverse((o) => { if (o.isMesh && !o.userData.isOutline && o.material !== M.black) o.castShadow = true; });
+  if (opt.cute) { // chunkier limbs, mitten hands, round shoes, slightly bigger head
+    for (const k of ["la", "ra", "ll", "rl"]) limbs[k].forEach((m) => (m.userData.r *= 1.35));
+    hands.l.scale.setScalar(0.072); hands.r.scale.setScalar(0.072);
+    for (const f of [feet.l, feet.r]) f.scale.set(0.085, 0.06, 0.125);
+    elbows.forEach((e) => e.scale.multiplyScalar(1.35));
+    headG.scale.setScalar(1.1); headMat.color.set(opt.skin ?? 0xfffaf4); headMat.emissive.set(opt.skin ?? 0xfffaf4);
+    body.scale.set(1.06, 0.92, 0.9);
+  }
   if (opt.scale) root.scale.setScalar(opt.scale);
   scene.add(root);
   return ch;
