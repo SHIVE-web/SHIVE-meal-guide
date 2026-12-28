@@ -1,16 +1,16 @@
 {
-  "name": "sucralose",
-  "scene": "sucralose",
+  "name": "penicillin",
+  "scene": "penicillin",
   "music": {
-    "file": "assets/music/oldtime_pizz.wav",
-    "volume": 0.055,
+    "file": "assets/music/curious_marimba.wav",
+    "volume": 0.05,
     "fade_out": 0.6
   },
   "voice_gain": 1.6,
   "radio_lines": [],
   "tail": 1.0,
   "voice_eq": "highpass=f=80,equalizer=f=260:t=q:w=1.1:g=-1.5,highshelf=f=4000:g=2",
-  "trim_keep": 0.17,
+  "trim_keep": 0.16,
   "crossfade_ms": 30,
   "caption_y": 0.6,
   "pitch_clamp_st": 5.0,
@@ -23,437 +23,298 @@
   "beats": [
     [
       "up",
-      25.0,
-      1.071
-    ],
-    [
-      "quote",
-      29.2,
-      1.04
-    ],
-    [
-      "quote",
-      -12.5,
-      1.009
+      8,
+      1.21
     ],
     [
       "up",
-      16.7,
-      1.061
+      6,
+      1.21
+    ],
+    [
+      "quote",
+      12,
+      1.234
+    ],
+    [
+      "quote",
+      -8,
+      1.174
+    ],
+    [
+      "up",
+      6,
+      1.21
     ],
     [
       "base",
-      8.3,
-      1.061
+      0,
+      1.21
     ],
     [
       "taunt",
-      20.8,
-      1.019
+      6,
+      1.21
     ],
     [
       "up",
-      16.7,
-      1.04
-    ],
-    [
-      "up",
-      20.8,
-      1.061
-    ],
-    [
-      "base",
-      10.0,
-      1.04
-    ],
-    [
-      "up",
-      16.7,
-      1.061
-    ],
-    [
-      "base",
-      12.5,
-      1.04
-    ],
-    [
-      "up",
-      20.8,
-      1.04
+      4,
+      1.21
     ],
     [
       "down",
-      -4.2,
-      1.019
+      -4,
+      1.21
+    ],
+    [
+      "up",
+      6,
+      1.21
     ],
     [
       "base",
-      12.5,
-      1.04
+      0,
+      1.234
+    ],
+    [
+      "up",
+      4,
+      1.21
+    ],
+    [
+      "base",
+      0,
+      1.21
+    ],
+    [
+      "base",
+      2,
+      1.21
     ]
   ],
   "word_fx": [
     [
-      3,
-      "sweet",
-      0,
+      8,
+      "dead",
+      4,
       1.0,
-      0.1,
-      0.25
+      0.12,
+      0
     ],
     [
-      5,
-      "chlorine",
+      13,
+      "dishes",
       -3,
       0.97,
-      0.2,
-      0
-    ],
-    [
-      7,
-      "crazy",
-      3,
-      1.0,
-      0.2,
-      0
-    ],
-    [
-      12,
-      "tasted",
-      3,
-      1.0,
-      0.1,
-      0
-    ],
-    [
-      12,
-      "testing",
-      3,
-      1.0,
-      0.1,
+      0.15,
       0
     ]
   ],
   "shake": {
-    "thwump": 0.2,
-    "stamp": 0.15
+    "thwump": 0.15,
+    "boom": 0.2
   },
   "sfx_cues": [
     [
-      2,
-      "grabbed",
-      "thwump",
+      1,
+      "dishes",
+      "clink",
       0,
       0.1
     ],
     [
-      2,
-      "taste",
-      "slurp",
+      1,
+      "month",
+      "tick",
       0,
-      0.1
+      0.07
     ],
     [
-      2,
-      "die",
-      "gasp",
-      0,
-      0.09
-    ],
-    [
-      3,
-      "licked",
-      "slurp",
-      0,
-      0.1
-    ],
-    [
-      3,
-      "sweet",
+      1,
+      "lives",
       "sparkle",
       0,
       0.1
     ],
     [
+      2,
+      "mold",
+      "squish",
+      0,
+      0.09
+    ],
+    [
+      2,
+      "wrong",
+      "thwump",
+      0,
+      0.1
+    ],
+    [
+      3,
+      "nose",
+      "gasp",
+      0,
+      0.08
+    ],
+    [
+      3,
+      "sniffing",
+      "slurp",
+      0,
+      0.07
+    ],
+    [
       4,
+      "eating",
+      "munch",
+      0,
+      0.08,
+      1.0
+    ],
+    [
+      5,
       "it's",
       "time_whoosh",
       -0.1,
       0.1
     ],
     [
-      4,
+      5,
       "london",
       "bell_ding",
       0,
       0.06
     ],
     [
-      4,
-      "chemical",
-      "drip",
+      5,
+      "messy",
+      "clink",
       0,
       0.08
     ],
     [
-      5,
-      "swap",
-      "pop",
+      6,
+      "circle",
+      "sparkle",
       0,
       0.1
     ],
     [
-      5,
-      "chlorine",
+      6,
+      "dead",
       "thwump",
       0,
       0.1
     ],
     [
-      5,
-      "pool",
-      "water",
-      0,
-      0.08,
-      1.0
-    ],
-    [
-      6,
-      "smirk",
-      "munch",
-      0,
-      0.07,
-      1.5
-    ],
-    [
-      6,
-      "way",
+      7,
+      "shrug",
       "tick",
       0,
       0.06
     ],
     [
       7,
-      "lick",
-      "slurp",
+      "plate",
+      "clink",
       0,
-      0.1
-    ],
-    [
-      7,
-      "sweeter",
-      "boing",
-      0,
-      0.08
-    ],
-    [
-      7,
-      "crazy",
-      "bell_ding",
-      -0.1,
       0.07
     ],
     [
-      7,
-      "sweet",
-      "sparkle",
-      0.3,
-      0.12
-    ],
-    [
-      8,
-      "600",
-      "pop",
-      0,
-      0.12
-    ],
-    [
-      8,
-      "zero",
-      "stamp",
-      0,
-      0.1
-    ],
-    [
       9,
-      "your",
-      "soft_whoosh",
-      0,
-      0.09
-    ],
-    [
-      9,
-      "burn",
-      "ember_pop",
+      "nobody",
+      "groan",
       0,
       0.08
     ],
     [
-      9,
-      "through",
-      "drop_whoosh",
+      10,
+      "war",
+      "boom",
+      0,
+      0.09
+    ],
+    [
+      10,
+      "penicillin",
+      "sparkle",
+      0,
+      0.11
+    ],
+    [
+      11,
+      "breaks",
+      "rock_crack",
       0,
       0.09
     ],
     [
       11,
-      "sucralose",
-      "stamp",
-      0,
-      0.12
-    ],
-    [
-      11,
-      "splenda",
+      "bursts",
       "pop",
       0,
-      0.12
+      0.11
     ],
     [
       11,
-      "splenda",
-      "sparkle",
-      0.1,
-      0.1
-    ],
-    [
-      13,
-      "so",
-      "time_whoosh",
-      -0.1,
-      0.1
-    ],
-    [
-      13,
-      "coffee",
-      "coffee_pour",
-      0,
-      0.08,
-      1.2
-    ],
-    [
-      14,
-      "part",
-      "tick",
+      "safe",
+      "bell_ding",
       0,
       0.06
     ],
     [
-      14,
-      "page",
-      "paper",
+      12,
+      "cantaloupe",
+      "squish",
       0,
       0.1
     ],
     [
-      14,
-      "page",
-      "pop",
-      0.15,
-      0.14
-    ],
-    [
-      14,
-      "page",
-      "bell_ding",
-      0.2,
-      0.12
-    ],
-    [
-      14,
-      "page",
-      "sparkle",
-      0.25,
-      0.12
-    ],
-    [
-      1,
-      "swallowed",
-      "slurp",
+      12,
+      "illinois",
+      "kaching",
       0,
-      0.11
-    ],
-    [
-      1,
-      "chlorine",
-      "hiss_rise",
-      -0.3,
       0.07
     ],
     [
-      1,
-      "boss",
-      "footsteps_run",
+      13,
+      "nobel",
+      "applause",
       0,
-      0.1,
-      1.3
+      0.08,
+      1.6
     ],
     [
-      1,
-      "wrong",
+      14,
+      "cleaned",
+      "pop",
+      0.4,
+      0.1
+    ],
+    [
+      8,
+      "dead",
+      "pop",
+      0,
+      0.1
+    ],
+    [
+      8,
+      "dead#2",
+      "pop",
+      0,
+      0.1
+    ],
+    [
+      8,
+      "dead#3",
       "thwump",
       0,
-      0.09
-    ],
-    [
-      10,
-      "burn",
-      "flame_whoosh",
-      0,
-      0.09
-    ],
-    [
-      10,
-      "oven",
-      "clank",
-      0,
-      0.07
-    ],
-    [
-      10,
-      "cake",
-      "bell_ding",
-      0,
-      0.08
-    ],
-    [
-      12,
-      "funny",
-      "pop",
-      0,
-      0.08
-    ],
-    [
-      12,
-      "tasted",
-      "slurp",
-      0,
-      0.09
-    ],
-    [
-      12,
-      "years",
-      "paper",
-      0,
-      0.1
-    ],
-    [
-      12,
-      "testing",
-      "stamp",
-      0,
-      0.11
+      0.12
     ]
   ],
-  "music_duck": [
-    [
-      7,
-      "but",
-      -0.2,
-      1.0,
-      0.5
-    ]
-  ],
+  "music_duck": [],
   "caption_maxw": 0.72,
   "word_shift": []
 }
