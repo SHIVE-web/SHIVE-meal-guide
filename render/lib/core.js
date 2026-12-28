@@ -249,6 +249,19 @@ const hatParts = {
   bowler(headG, col) { const g = new THREE.Group(); const m = M.std(col, { roughness: 0.55 }); const dome = mesh(new THREE.SphereGeometry(0.24, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), m); dome.scale.y = 0.9; withOutline(dome, 0.01); g.add(dome); const brim = mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.025, 32), m); brim.scale.z = 0.9; g.add(brim); g.position.y = HEAD_R * 0.8; g.rotation.x = -0.1; headG.add(g); return g; },
   cap(headG, col) { const g = new THREE.Group(); const m = M.std(col, { roughness: 0.8 }); const top = mesh(new THREE.SphereGeometry(HEAD_R * 1.04, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.42), m); top.scale.y = 0.85; withOutline(top, 0.008); g.add(top); const brim = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.025, 24, 1, false, -Math.PI / 2, Math.PI), m); brim.position.set(0, HEAD_R * 0.48, 0.2); brim.rotation.x = 0.12; brim.scale.z = 1.3; g.add(brim); g.rotation.x = -0.12; headG.add(g); return g; },
   bonnet(headG, col) { const g = new THREE.Group(); const m = M.std(col, { roughness: 0.8, side: THREE.DoubleSide }); const shell = mesh(new THREE.SphereGeometry(HEAD_R * 1.14, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.62), m); shell.rotation.x = -0.75; withOutline(shell, 0.008); g.add(shell); const rib = mesh(new THREE.TorusGeometry(0.07, 0.025, 8, 16), M.std(0xffffff)); rib.position.set(0.22, -0.28, 0.12); g.add(rib); headG.add(g); return g; },
+  // funny hair for the cute style: a big curly quiff, spikes, an afro, a bald dome with side tufts
+  quiff(headG, col) { const g = new THREE.Group(); const m = M.std(col, { roughness: 0.45 }); const top = mesh(new THREE.SphereGeometry(HEAD_R * 1.05, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.34), m); top.rotation.x = -0.25; g.add(top); withOutline(top, 0.006);
+    for (const [x, y, z, r] of [[-0.06, 0.4, -0.04, 0.1], [0.0, 0.43, 0.08, 0.11], [0.06, 0.4, 0.2, 0.1], [0.1, 0.33, 0.29, 0.075]]) { const p = mesh(new THREE.SphereGeometry(r, 16, 12), m); p.position.set(x, y, z); p.scale.set(1.3, 0.75, 1); withOutline(p, 0.006); g.add(p); }
+    headG.add(g); return g; },
+  spiky(headG, col) { const g = new THREE.Group(); const m = M.std(col, { roughness: 0.45 }); const top = mesh(new THREE.SphereGeometry(HEAD_R * 1.04, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.32), m); top.rotation.x = -0.2; g.add(top);
+    for (let k = 0; k < 9; k++) { const a = (k / 9) * Math.PI * 2, el = 0.5; const sp = mesh(new THREE.ConeGeometry(0.06, 0.2, 10), m); const dir = V(Math.sin(a) * Math.sin(el), Math.cos(el), Math.cos(a) * Math.sin(el)).normalize(); sp.position.copy(dir.clone().multiplyScalar(HEAD_R * 1.02)).add(V(0, 0.02, -0.02)); sp.quaternion.setFromUnitVectors(V(0, 1, 0), dir.clone().add(V(0, 0.6, 0)).normalize()); withOutline(sp, 0.005); g.add(sp); }
+    const sp = mesh(new THREE.ConeGeometry(0.07, 0.26, 10), m); sp.position.set(0, HEAD_R * 1.08, 0); withOutline(sp, 0.005); g.add(sp); headG.add(g); return g; },
+  afro(headG, col) { const g = new THREE.Group(); const m = M.std(col, { roughness: 0.95 }); const r = mulberry(5);
+    for (let k = 0; k < 22; k++) { const a = r() * Math.PI * 2, el = r() * 1.2; const b = mesh(new THREE.SphereGeometry(0.11 + r() * 0.04, 12, 10), m); b.position.set(Math.sin(a) * Math.sin(el) * HEAD_R * 1.05, HEAD_R * 0.55 + Math.cos(el) * HEAD_R * 0.55, Math.cos(a) * Math.sin(el) * HEAD_R * 0.9 - 0.06); if (b.position.z > HEAD_R * 0.55 && b.position.y < HEAD_R * 0.75) continue; g.add(b); }
+    headG.add(g); return g; },
+  tufts(headG, col) { const g = new THREE.Group(); const m = M.std(col, { roughness: 0.95 });
+    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const b = mesh(new THREE.SphereGeometry(0.075, 12, 10), m); b.position.set(s * HEAD_R * 0.95, 0.02 + k * 0.06, -0.06 + k * 0.03); b.scale.set(0.8, 0.7, 1); g.add(b); }
+    const st = mesh(new THREE.TorusGeometry(0.04, 0.008, 6, 14, Math.PI * 1.5), M.std(col)); st.position.set(0, HEAD_R * 1.02, 0.02); st.rotation.y = Math.PI / 2; g.add(st); headG.add(g); return g; },
   hair(headG, col) { const g = new THREE.Group(); const m = M.std(col, { roughness: 0.6 }); const top = mesh(new THREE.SphereGeometry(HEAD_R * 1.04, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.36), m); top.rotation.x = -0.3; g.add(top); const sw = mesh(new THREE.SphereGeometry(0.13, 16, 10), m); sw.position.set(0.12, HEAD_R * 0.82, 0.16); sw.scale.set(1.6, 0.5, 0.9); sw.rotation.z = -0.3; g.add(sw); headG.add(g); return g; },
 };
 export function makeStick(opt) {
@@ -344,6 +357,9 @@ export function makeStick(opt) {
     elbows.forEach((e) => e.scale.multiplyScalar(1.35));
     headG.scale.setScalar(1.1); headMat.color.set(opt.skin ?? 0xfffaf4); headMat.emissive.set(opt.skin ?? 0xfffaf4);
     body.scale.set(1.06, 0.92, 0.9);
+    const skinM = M.std(opt.skin ?? 0xfffaf4, { roughness: 0.5, emissive: opt.skin ?? 0xfffaf4, emissiveIntensity: 0.12 });
+    for (const s of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(0.075, 14, 10), skinM); e.scale.set(0.45, 0.9, 0.7); e.position.set(s * HEAD_R * 0.98, -0.02, 0); withOutline(e, 0.008); headG.add(e); }
+    if (opt.nose !== false) { const n = mesh(new THREE.SphereGeometry(0.045, 14, 10), M.std(opt.noseCol ?? 0xffa0a0, { roughness: 0.35, emissive: opt.noseCol ?? 0xff8080, emissiveIntensity: 0.15 })); n.position.set(0, -0.06, HEAD_R * 0.98); n.scale.set(1.1, 0.85, 0.8); headG.add(n); withOutline(n, 0.005); }
   }
   if (opt.scale) root.scale.setScalar(opt.scale);
   scene.add(root);

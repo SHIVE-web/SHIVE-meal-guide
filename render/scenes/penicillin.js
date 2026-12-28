@@ -19,9 +19,9 @@ Object.assign(MOODS, {
 
 // ================================================================== textures + materials
 const T = {};
-T.planks = canvasTex(256, 256, (g, w, h) => { for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? "#6a4426" : "#7a5030"; g.fillRect(0, k * 32, w, 32); g.fillStyle = "#3a2414"; g.fillRect(0, k * 32, w, 2); g.fillRect((k * 97) % w, k * 32, 2, 32); } speckle(g, w, h, 400, ["#5a3a20", "#8a6040"], 1, 2, 0.35); }, [5, 5]);
-T.plaster = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#cfe8dc"; g.fillRect(0, 0, w, h); g.fillStyle = "#c2dfd0"; for (let k = 0; k < 8; k++) g.fillRect(k * 32, 0, 14, h); speckle(g, w, h, 400, ["#bcd8c8", "#e0f0e8"], 1, 3, 0.35); }, [6, 2]);
-T.panel = canvasTex(256, 128, (g, w, h) => { g.fillStyle = "#b8743a"; g.fillRect(0, 0, w, h); g.strokeStyle = "#8a5226"; g.lineWidth = 6; for (let k = 0; k < 4; k++) g.strokeRect(k * 64 + 8, 12, 48, h - 24); speckle(g, w, h, 200, ["#5a3418", "#7a4a28"], 1, 2, 0.3); }, [6, 1]);
+T.planks = canvasTex(256, 256, (g, w, h) => { for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? "#c86a3a" : "#d87a44"; g.fillRect(0, k * 32, w, 32); g.fillStyle = "#3a2414"; g.fillRect(0, k * 32, w, 2); g.fillRect((k * 97) % w, k * 32, 2, 32); } speckle(g, w, h, 400, ["#5a3a20", "#8a6040"], 1, 2, 0.35); }, [5, 5]);
+T.plaster = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#ffe48a"; g.fillRect(0, 0, w, h); g.fillStyle = "#ffd65a"; for (let k = 0; k < 8; k++) g.fillRect(k * 32, 0, 14, h); g.fillStyle = "#ffffff"; for (let k = 0; k < 24; k++) { g.beginPath(); g.arc((k * 53) % w + 8, (k * 97) % h, 3, 0, 7); g.fill(); } }, [6, 2]);
+T.panel = canvasTex(256, 128, (g, w, h) => { g.fillStyle = "#1fb8b0"; g.fillRect(0, 0, w, h); g.strokeStyle = "#11807a"; g.lineWidth = 6; for (let k = 0; k < 4; k++) g.strokeRect(k * 64 + 8, 12, 48, h - 24); speckle(g, w, h, 200, ["#5a3418", "#7a4a28"], 1, 2, 0.3); }, [6, 1]);
 // petri dish tops: germ lawn, mold with the clean ring, all dead (grey)
 function agar(kind) {
   return canvasTex(256, 256, (g, w, h) => {
@@ -45,8 +45,8 @@ const MAT = {
   planks: new THREE.MeshStandardMaterial({ map: T.planks, roughness: 0.6 }),
   plaster: new THREE.MeshStandardMaterial({ map: T.plaster, roughness: 0.9 }),
   panel: new THREE.MeshStandardMaterial({ map: T.panel, roughness: 0.6 }),
-  wood: M.std(0x5a3a1e, { roughness: 0.6 }),
-  bench: M.std(0x3a2a1e, { roughness: 0.45 }),
+  wood: M.std(0xff7a3a, { roughness: 0.55 }),
+  bench: M.std(0x7a3fb0, { roughness: 0.4 }),
   glass: new THREE.MeshStandardMaterial({ color: 0xeef6f4, roughness: 0.05, transparent: true, opacity: 0.4 }),
   brass: M.std(0xc8a040, { roughness: 0.3, metalness: 0.8 }),
   gold: M.std(0xffc83a, { roughness: 0.25, metalness: 0.9, emissive: 0x8a5a00, emissiveIntensity: 0.3 }),
@@ -315,10 +315,10 @@ const dust = makePuffs(10, TEX.smoke, 0xd8ccb0); adopt(dust, set);
 const subFx = makePuffs(18, TEX.glowWhite, 0xffd23f, THREE.AdditiveBlending); adopt(subFx, set);
 
 // ================================================================== people
-const hero = own(makeStick({ shirt: 0xfafcff, collar: true, bowtie: 0xe8405a, buttons: 0x9a9a9a, hat: "hair", hatColor: 0x3a2a1e, shoes: 0x2a1a10, faceBase: { browCol: "#3a2a1e", browW: 13, cute: true } , cute: true }), set);
-const partner = own(makeStick({ shirt: 0xfafcff, collar: true, tie: 0x3a8ad8, buttons: 0x9a9a9a, hat: "hair", hatColor: 0xc8a050, shoes: 0x111111, faceBase: { browCol: "#a8802a", browW: 12, cute: true, eyeTint: "rgba(40,90,160,0.9)" }, cute: true }), set);
-const docA = own(makeStick({ shirt: 0xe8e0d0, vest: 0x8a6ab8, collar: true, tie: 0xffb03a, hat: "hair", hatColor: 0xb0b0b0, shoes: 0x111111, faceBase: { browCol: "#8a8a8a", browW: 14, mustache: true, cute: true }, cute: true }), set);
-const docB = own(makeStick({ shirt: 0xe8e0d0, vest: 0x4ab89a, collar: true, bowtie: 0xff6a8a, hat: "hair", hatColor: 0x2a2018, shoes: 0x111111, faceBase: { browCol: "#2a2018", browW: 13, cute: true }, cute: true }), set);
+const hero = own(makeStick({ shirt: 0xfafcff, collar: true, bowtie: 0xe8405a, buttons: 0x9a9a9a, hat: "quiff", hatColor: 0xd8642a, shoes: 0xff4a6a, faceBase: { browCol: "#a8441a", browW: 13, cute: true } , cute: true }), set);
+const partner = own(makeStick({ shirt: 0xfafcff, collar: true, tie: 0x3a8ad8, buttons: 0x9a9a9a, hat: "spiky", hatColor: 0xffc83a, shoes: 0x3a8ad8, faceBase: { browCol: "#c8901a", browW: 12, cute: true, eyeTint: "rgba(40,90,160,0.9)" }, cute: true }), set);
+const docA = own(makeStick({ shirt: 0xe8e0d0, vest: 0x8a6ab8, collar: true, tie: 0xffb03a, hat: "tufts", hatColor: 0xd8d8e0, shoes: 0x6a3ab0, faceBase: { browCol: "#9a9aa8", browW: 14, mustache: true, cute: true }, cute: true }), set);
+const docB = own(makeStick({ shirt: 0xe8e0d0, vest: 0x4ab89a, collar: true, bowtie: 0xff6a8a, hat: "afro", hatColor: 0x3a2418, shoes: 0x2ab89a, faceBase: { browCol: "#2a2018", browW: 13, cute: true }, cute: true }), set);
 
 const HERO_P = V(DESK.x - 0.05, 0, DESK.z - 0.58);
 const DOOR = V(4.1, 0, DESK.z - 0.6);
@@ -522,7 +522,7 @@ function frame(t) {
     lean = 0.08 + 0.15 * reach; turn = pointPile ? -0.35 : 0;
     f = t > tSub ? { eyes: "happy", mouth: "grin", brow: 0.6 } : pointPile ? { eyes: "wink", mouth: "grin", brow: 0.5 } : t > tThank ? { eyes: "smug", mouth: "smirk", brow: 0.5 } : { eyes: "happy", mouth: "grin", brow: 0.6, blush: true };
     if (t > tNobel - 0.1 && t < tNobel + 1.2) burst(goldFx, t, tNobel - 0.1, hero.root.localToWorld(V(0, 1.35, 0.3)), { life: 1.0, spread: 0.6, rise: 0.4, size: 0.07, op: 1, stagger: 0.3 });
-    if (t > tAnti - 0.15 && t < tSub - 0.2) { showPop(pillSign, t, tAnti - 0.15, 0.8); pillSign.position.copy(HH).add(V(0, 0.62, 0.35)); }
+    if (t > tAnti - 0.15 && t < tSub - 0.2) { showPop(pillSign, t, tAnti - 0.15, 0.5); pillSign.position.copy(HH).add(V(0.28, 0.32, 0.5)); }
     if (t > tSub) burst(subFx, t, tSub, subBtn.position.clone().add(V(0, 0.15, 0)), { life: 0.9, spread: 0.6, rise: 0.7, size: 0.08, op: 1, stagger: 0.3 });
   }
   if (t > L(5) && t < L(8)) dish.visible = true;
@@ -590,10 +590,32 @@ function thumbText() {
   line("EXISTS 🦠", H * 0.245, 120, "#ffd23f", "#14110f", 0.2, -0.03);
   g.restore();
 }
+// knowledge cards: one bright fact per beat, under the captions and above the app buttons
+const FACTS = [
+  [t1928 - 0.1, "Alexander Fleming", "St Mary's Hospital, London"],
+  [tNobody - 0.3, "Pure penicillin was", "super hard to make"],
+  [tScient - 0.1, "Oxford: Florey & Chain", "made it a medicine (1940)"],
+  [tIll - 0.4, "Found in 1943 by Mary Hunt,", "nicknamed \"Moldy Mary\""],
+  [tNobel - 0.1, "1945 Nobel Prize, shared", "with Florey & Chain"],
+  [tAnti - 0.1, "Antibiotics kill BACTERIA,", "not cold or flu viruses!"],
+];
+function factCards(t) {
+  for (let i = 0; i < FACTS.length; i++) {
+    const [t0, a, b] = FACTS[i], t1 = Math.min(t0 + 3.2, (FACTS[i + 1] || [1e9])[0] - 0.1, DUR - 0.3);
+    if (t < t0 || t > t1) continue;
+    const p = popIn(t, t0, 0.3), out = 1 - sstep(t1 - 0.25, t1, t); const k = Math.max(0.01, p) * out; if (k <= 0.01) continue;
+    const g = octx; g.save(); g.translate(W / 2, H * 0.715); g.scale(k, k); g.rotate(-0.02 + 0.01 * Math.sin(t * 3));
+    const bw = W * 0.84, bh = 190; g.fillStyle = "rgba(20,17,15,0.35)"; g.beginPath(); g.roundRect(-bw / 2 + 8, -bh / 2 + 10, bw, bh, 40); g.fill();
+    const gr = g.createLinearGradient(0, -bh / 2, 0, bh / 2); gr.addColorStop(0, "#fff36a"); gr.addColorStop(1, "#ffc21a"); g.fillStyle = gr; g.strokeStyle = "#14110f"; g.lineWidth = 9; g.beginPath(); g.roundRect(-bw / 2, -bh / 2, bw, bh, 40); g.fill(); g.stroke();
+    g.fillStyle = "#ff3a6a"; g.beginPath(); g.roundRect(-bw / 2 + 22, -bh / 2 - 34, 230, 66, 24); g.fill(); g.stroke();
+    g.font = "700 44px Fredoka, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#ffffff"; g.fillText("💡 FACT", -bw / 2 + 137, -bh / 2 + 2);
+    g.fillStyle = "#14110f"; g.font = "700 54px Fredoka, sans-serif"; g.fillText(a, 0, -22); g.fillText(b, 0, 46); g.restore();
+  }
+}
 const thumbSeg = { t0: -1, t1: 1e9, show: [set], flash: 0, push: 0, setup: () => { const c = frame(tPen10 + 0.5); hide(goldFx); return { ...c, ...FR(HH.clone().add(V(0.12, 0.2, 0)), 2.8, 4, -4, 46) }; } };
 
 installFrames({
   segments: THUMB ? [thumbSeg] : [{ t0: -1, t1: DUR + 1, show: [set], setup: (t) => frame(t), push: 0 }],
-  allSets: [set], flash: false, post: THUMB ? thumbText : undefined,
+  allSets: [set], flash: false, sat: 1.18, post: THUMB ? thumbText : factCards,
   warm: THUMB || new URLSearchParams(location.search).has("nowarm") ? [] : [0.3, 2.5, 4.5, 7, 9.5, 11.5, 14, 16.5, 18.5, 20.5, 23, 25.5, 27.5, 29.5, 31.5, 34, 36.5, 39, 41.5, 44, 46.5, 49, 51.5, 54, 56.5, 59, 61.5, 63.5],
 });
