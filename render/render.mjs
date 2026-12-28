@@ -143,8 +143,9 @@ async function mux(silent, tl) {
   const mb = tl.master_boost || [];
   if (mb.length) {
     const terms = mb.map(([a, b, g]) => `${(g - 1).toFixed(3)}*clip(min((t-${a})/0.3\\,(${b}-t)/0.3)\\,0\\,1)`).join("+");
-    af += `,volume='1+${terms}':eval=frame,alimiter=limit=0.84:level=false`;
+    af += `,volume='1+${terms}':eval=frame`;
   }
+  af += ",alimiter=limit=0.8:attack=2:release=60:level=false";   // always end on a limiter: AAC must never go over 0 dB
   await run("ffmpeg", ["-y", "-loglevel", "error", "-i", silent, "-i", path.join(ROOT, "outputs/final_mix.mp3"),
     "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", af, "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
     "-shortest", "-movflags", "+faststart", outMp4]);
