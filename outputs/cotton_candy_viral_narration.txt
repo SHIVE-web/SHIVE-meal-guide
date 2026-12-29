@@ -1,0 +1,58 @@
+COTTON CANDY: timestamped narration (matches cotton_candy_viral.mp4, 40.0 s)
+Read each line inside its window. Captions in the video follow these exact words.
+
+[00.10 - 02.95]  HOOK  (5 words, 105 wpm)
+    PUT THE SUGAR DOWN, DOC!
+    delivery: [UP, shock] +3.5 st, fast, shouted
+
+[03.05 - 07.40]  SETUP  (12 words, 166 wpm)
+    1897. A dentist built a screaming machine that spun sugar into clouds.
+    delivery: [BASE -> UP on 'screaming'] quick, excited
+
+[07.55 - 12.40]  CONFLICT  (16 words, 198 wpm)
+    His nurse grabs his collar: "We pull rotten teeth all day!" He shrugs: "Trust the spin."
+    delivery: [QUOTE] nurse: angry +3 st | 'Trust the spin': calm -2 st, slow
+
+[12.55 - 17.40]  RIVAL  (10 words, 124 wpm)
+    The candy guy next door laughs. "Who pays for air?"
+    delivery: [QUOTE, smug] rival +2.5 st with a drawl; laugh on 'laughs'
+
+[17.55 - 24.90]  ESCALATION  (17 words, 139 wpm)
+    1904 World's Fair. 25¢ a box. Everyone says it'll flop. Then the line wraps the whole building.
+    delivery: [BASE, building] faster each sentence; punch 'flop', lift on 'wraps'
+
+[25.05 - 32.40]  PAYOFF  (11 words, 90 wpm)
+    68,655 boxes sold! Melting sugar through tiny holes made a fortune.
+    delivery: [UP, reveal] +4 st flick on '68,655!'
+
+[32.55 - 36.90]  TWIST  (8 words, 110 wpm)
+    Invent the rot. Sell the cure. Honestly, diabolical.
+    delivery: [deadpan] -3 st; 0.2 s pause before 'Honestly, diabolical.'
+
+[37.05 - 39.85]  CTA  (11 words, 236 wpm)
+    Send this to your dentist and see if they deny it.
+    delivery: [sly, playful] smile in the voice; hold 0.8 s after 'deny it.'
+
+Total: 90 words in 40 s.
+
+Visual cue sheet for Foley (seconds):
+    00.75  BOOM! sugar bag explodes
+    03.85  BZZT! lever pulled
+    04.50  WHIRRR! machine spins up
+    08.10  YANK! nurse grabs collar, neck stretches
+    09.30  SLURP coffee
+    10.70  BOING! neck snaps back
+    12.85  HA! HA! rival laughing (to 15.3)
+    15.45  ?? rival freezes, cloud drifts in
+    17.50  1904 WORLD'S FAIR banner pop
+    19.90  FLOP! rival thumbs down
+    21.60  crowd line grows (to 24.6)
+    25.45  CHA-CHING! counter starts
+    29.00  CLONK! jaw hits the floor
+    29.45  68,655! counter lands
+    30.30  board flips to mechanism diagram
+    33.90  SHING! sunglasses on
+    34.60  freeze-zoom hit
+    35.60  DIABOLICAL stamp
+    38.05  wink sparkle
+    38.60  SEND IT! pop
