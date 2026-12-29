@@ -8,7 +8,7 @@ import {
   THREE, W, H, DUR, clamp, lerp, sstep, easeIO, easeOut, V, mulberry, popIn, wt, LS,
   scene, canvasTex, speckle, TEX, M, withOutline, mesh, box, cyl, MOODS,
   makeStick, blinkAt, signText, makeBoard, redrawBoard, makePuffs, burst,
-  P, walkPose, cam, makeRig, installFrames, octx, moodTrack, LOOK, glowSprite, HEAD_R,
+  P, walkPose, cam, makeRig, installFrames, octx, out, moodTrack, LOOK, glowSprite, HEAD_R, camera,
 } from "../lib/core.js";
 LOOK.skewLines = true;
 
@@ -17,6 +17,7 @@ Object.assign(MOODS, {
   office97: { top: 0x6a8ab8, bot: 0xffe0b0, sun: 0xffe2b0, sunI: 2.9, sunDir: [9, 3.6, 7], hemiS: 0xfff0dc, hemiG: 0x7a4a30, hemiI: 0.5, fog: 0x9ab0c8, fogN: 45, fogF: 160, exp: 1.08, sunSky: [1, 0.35, 0.2], stars: 0 },
   street97: { top: 0x4a8ae0, bot: 0xffe4c0, sun: 0xffe6b8, sunI: 2.7, sunDir: [5, 9, 3], hemiS: 0xe8f2ff, hemiG: 0x7a5a3a, hemiI: 0.6, fog: 0xb8cce0, fogN: 40, fogF: 160, exp: 1.06, sunSky: [0.4, 0.6, -1], stars: 0 },
   fair04: { top: 0x3a86e0, bot: 0xffe8c8, sun: 0xffe0b0, sunI: 2.9, sunDir: [9, 4.2, 7], hemiS: 0xe8f4ff, hemiG: 0x7a6a4a, hemiI: 0.55, fog: 0xcfe0f0, fogN: 40, fogF: 170, exp: 1.06, sunSky: [-0.4, 0.3, -1], stars: 0 },
+  macro: { top: 0x140a28, bot: 0x4a1a3a, sun: 0xffc8a8, sunI: 1.8, sunDir: [4, 6, 8], hemiS: 0xffb8e0, hemiG: 0x2a1028, hemiI: 0.35, fog: 0x1a0c26, fogN: 12, fogF: 45, exp: 1.0, sunSky: [0, 0.4, -1], stars: 0.6 },
   fairDim: { top: 0x2a3a70, bot: 0xc89a8a, sun: 0xffc890, sunI: 2.2, sunDir: [9, 3.2, 7], hemiS: 0xb8c0e8, hemiG: 0x4a3a3a, hemiI: 0.4, fog: 0x8a90b0, fogN: 40, fogF: 170, exp: 0.9, sunSky: [-0.4, 0.3, -1], stars: 0 },
 });
 
@@ -74,18 +75,36 @@ function showPop(b, t, t0, s = 1) { const p = popIn(t, t0, 0.3); b.visible = p >
 const mouthW = (ch) => ch.headG.localToWorld(V(0, -0.13, 0.44));
 const head = (p, y = 1.85) => p.clone().add(V(0, y, 0));
 const vl = (a, b, u) => new THREE.Vector3().lerpVectors(a, b, u);
+function loopBurst(pool, t, start, period, origin, o) { if (t < start) return; burst(pool, t, start + Math.floor((t - start) / period) * period, origin, o); }
 const SIT = { hipY: 0.5, lf: [-0.13, 0.04, 0.42], rf: [0.13, 0.04, 0.42], lh: [-0.22, 0.6, 0.25], rh: [0.22, 0.6, 0.25] };
 
-// a fluffy glowing pink cloud of cotton candy (radius ~r) with an optional paper cone
+// spun sugar: a translucent pink core, dozens of hair-thin glowing filaments wrapped around it, and sugar dust
+const PUFF_MAT = new THREE.MeshStandardMaterial({ color: 0xff8cc8, emissive: 0xff4aa0, emissiveIntensity: 0.5, roughness: 1, transparent: true, opacity: 0.34, depthWrite: false });
+const PUFF_MAT2 = new THREE.MeshStandardMaterial({ color: 0xffc4e2, emissive: 0xff7ab8, emissiveIntensity: 0.45, roughness: 1, transparent: true, opacity: 0.26, depthWrite: false });
+const FIL_MAT = new THREE.MeshBasicMaterial({ color: 0xff9ad2, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false });
+const FIL_MAT2 = new THREE.MeshBasicMaterial({ color: 0xfff0f8, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
+const DUST_MAT = (r) => new THREE.PointsMaterial({ size: r * 0.09, map: TEX.glowWhite, color: 0xffd8ee, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
 function makeCloud(parent, r = 0.15, cone = true, seed = 1) {
   const g = new THREE.Group(); parent.add(g); const rn = mulberry(seed);
   const inner = new THREE.Group(); g.add(inner);
-  for (let k = 0; k < 9; k++) { const s = mesh(new THREE.SphereGeometry(r * (0.5 + rn() * 0.35), 16, 12), k % 3 ? MAT.pink : MAT.pinkL); const a = k * 2.1, e = rn() * 1.2 - 0.4; s.position.set(Math.cos(a) * r * 0.55, Math.sin(e) * r * 0.5, Math.sin(a) * r * 0.55); inner.add(s); }
-  const core = mesh(new THREE.SphereGeometry(r * 0.75, 18, 14), MAT.pink); inner.add(core); withOutline(core, 0.004);
-  const gl = glowSprite(0xff8ac8, r * 4.2, TEX.glowWhite, g); gl.material.opacity = 0.35;
+  for (let k = 0; k < 6; k++) { const s = mesh(new THREE.SphereGeometry(r * (0.55 + rn() * 0.3), 18, 14), k % 2 ? PUFF_MAT : PUFF_MAT2, false, false); const a = k * 2.3, e = rn() * 1.2 - 0.5; s.position.set(Math.cos(a) * r * 0.42, Math.sin(e) * r * 0.42, Math.sin(a) * r * 0.42); s.scale.set(1, 0.85 + rn() * 0.3, 1); inner.add(s); }
+  for (let k = 0; k < 54; k++) {   // filaments: loose loops around the core, each a slightly different tilt and radius
+    const ax = new THREE.Vector3(rn() - 0.5, rn() - 0.5, rn() - 0.5).normalize(), rr = r * (0.55 + rn() * 0.6), a0 = rn() * 7, span = 2 + rn() * 3.5;
+    const q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), ax); const pts = [];
+    for (let i = 0; i <= 8; i++) { const a = a0 + span * i / 8, j = 1 + (rn() - 0.5) * 0.25; pts.push(V(Math.cos(a) * rr * j, (rn() - 0.5) * r * 0.25, Math.sin(a) * rr * j).applyQuaternion(q)); }
+    const tube = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 28, r * (0.008 + rn() * 0.008), 3, false), k % 3 ? FIL_MAT : FIL_MAT2, false, false); inner.add(tube);
+  }
+  { const n = 46, pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const v = new THREE.Vector3(rn() - 0.5, rn() - 0.5, rn() - 0.5).normalize().multiplyScalar(r * (1.05 + rn() * 0.7)); pos.set([v.x, v.y, v.z], i * 3); }
+    const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.BufferAttribute(pos, 3)); const d = new THREE.Points(gg, DUST_MAT(r)); g.add(d); g.userData.dust = d; }
+  const gl = glowSprite(0xff8ac8, r * 4.6, TEX.glowWhite, g); gl.material.opacity = 0.42;
   if (cone) { const c = mesh(new THREE.ConeGeometry(r * 0.32, r * 1.9, 14), MAT.cream); c.rotation.x = PI; c.position.y = -r * 1.5; g.add(c); withOutline(c, 0.003); }
   g.userData.inner = inner; return g;
 }
+function spinCloud(c, t, k = 1) { c.userData.inner.rotation.y = t * 0.35 * k; c.userData.inner.rotation.x = 0.15 * Math.sin(t * 0.8); c.userData.dust.rotation.y = -t * 0.5; c.userData.dust.position.y = 0.01 * Math.sin(t * 2); }
+// a spinning ring of light over a spinner bowl
+const RING_TEX = canvasTex(256, 256, (g, w, h) => { g.translate(w / 2, h / 2); for (let k = 0; k < 3; k++) { const a0 = k * 2.1; const gr = g.createLinearGradient(-w / 2, 0, w / 2, 0); gr.addColorStop(0, "rgba(255,140,210,0)"); gr.addColorStop(1, "rgba(255,220,240,1)"); g.strokeStyle = gr; g.lineWidth = 14; g.beginPath(); g.arc(0, 0, w * 0.4, a0, a0 + 1.6); g.stroke(); } g.strokeStyle = "rgba(255,160,220,0.35)"; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, w * 0.43, 0, 7); g.stroke(); });
+function makeRing(parent, r) { const m = mesh(new THREE.PlaneGeometry(r * 2.3, r * 2.3), new THREE.MeshBasicMaterial({ map: RING_TEX, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }), false, false); m.rotation.x = -PI / 2; parent.add(m); return m; }
+const DROP_TEX = canvasTex(64, 64, (g) => { g.fillStyle = "#8fd8ff"; g.strokeStyle = "#1a3a5a"; g.lineWidth = 4; g.beginPath(); g.moveTo(32, 6); g.quadraticCurveTo(52, 34, 46, 44); g.arc(32, 42, 14, 0.2, PI - 0.2); g.quadraticCurveTo(12, 34, 32, 6); g.fill(); g.stroke(); g.fillStyle = "#ffffff"; g.beginPath(); g.ellipse(26, 38, 4, 7, 0.3, 0, 7); g.fill(); });
 // a cute 3D tooth buddy with a face
 function toothFace(kind) { return canvasTex(128, 128, (g) => { g.clearRect(0, 0, 128, 128); g.fillStyle = "#1a1410";
   if (kind === "scared") { for (const x of [42, 86]) { g.fillStyle = "#fff"; g.beginPath(); g.arc(x, 52, 16, 0, 7); g.fill(); g.strokeStyle = "#1a1410"; g.lineWidth = 4; g.stroke(); g.fillStyle = "#1a1410"; g.beginPath(); g.arc(x, 55, 7, 0, 7); g.fill(); } g.beginPath(); g.ellipse(64, 92, 12, 15, 0, 0, 7); g.fill(); }
@@ -208,6 +227,7 @@ const FLY = V(0.5, 0.72, -0.3);   // flywheel centre (machine-local), turns in t
   const sign = makeBoard(0.5, 0.16, (g, w, h) => { g.fillStyle = "#ffc83a"; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 20); g.fill(); signText(g, "SUGAR SPINNER", w / 2, h / 2 + 4, h * 0.46, "#2a1a10", null); }, { frame: false, glow: 0.7, parent: mach, transparent: true }); sign.position.set(0, 0.52, 0.27);
 }
 const bowlCloud = makeCloud(mach, 0.2, false, 3); bowlCloud.position.set(0, 1.0, 0);
+const ringA = makeRing(mach, 0.46); ringA.position.y = 1.07;
 // hook prop: the giant sugar sack
 const sack = new THREE.Group(); setA.add(sack);
 { const s = mesh(new THREE.SphereGeometry(0.28, 20, 16), MAT.burlap); s.scale.set(0.9, 1.15, 0.7); sack.add(s); withOutline(s, 0.005);
@@ -217,14 +237,18 @@ const sack = new THREE.Group(); setA.add(sack);
 const whCloud = makeCloud(setA, 0.13, true, 7);
 const tooth = makeTooth(setA, 1.0); tooth.position.set(-0.45, 1.78, BACK + 0.16);
 const sugarFx = makePuffs(16, TEX.glowWhite, 0xffffff, THREE.AdditiveBlending); adopt(sugarFx, setA);
-const pinkSmoke = makePuffs(18, TEX.smoke, 0xff9ac8); adopt(pinkSmoke, setA);
+const pinkSmoke = makePuffs(22, TEX.smoke, 0xff9ac8); adopt(pinkSmoke, setA);
+const pinkSmoke2 = makePuffs(22, TEX.smoke, 0xffb8dc); adopt(pinkSmoke2, setA);
+const sweat = makePuffs(12, DROP_TEX, 0xffffff); adopt(sweat, setA);
+const sweatR = makePuffs(8, DROP_TEX, 0xffffff); adopt(sweatR, setA);
+const meltSign = signBoard(setA, 1.0, 0.34, "MELTS! ✨", "#ff4a98", 0.56); meltSign.visible = false;
 const steam = makePuffs(12, TEX.smoke, 0xffffff); adopt(steam, setA);
 const sparkA = makePuffs(16, TEX.glowWhite, 0xffe08a, THREE.AdditiveBlending); adopt(sparkA, setA);
 const pinkSpark = makePuffs(18, TEX.glowWhite, 0xff8ac8, THREE.AdditiveBlending); adopt(pinkSpark, setA);
 const motes = makePuffs(14, TEX.glowWhite, 0xfff4d0, THREE.AdditiveBlending); adopt(motes, setA);
 { const beam = mesh(new THREE.PlaneGeometry(1.6, 3.2), new THREE.MeshBasicMaterial({ map: TEX.glowWarm, color: 0xfff0c0, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending }), false, false);
-  beam.position.set((WX0 + WX1) / 2 - 0.4, 1.1, BACK + 1.3); beam.rotation.set(-0.5, -0.3, -0.4); setA.add(beam); }
-glowSprite(0xfff0c8, 2.2, TEX.glowWarm, setA).position.set((WX0 + WX1) / 2, (WY0 + WY1) / 2, BACK + 0.2);
+  beam.position.set((WX0 + WX1) / 2 - 0.4, 1.1, BACK + 1.3); beam.rotation.set(-0.5, -0.3, -0.4); setA.add(beam); setA.userData.beam = beam; }
+const winGlow = glowSprite(0xfff0c8, 2.2, TEX.glowWarm, setA); winGlow.position.set((WX0 + WX1) / 2, (WY0 + WY1) / 2, BACK + 0.2);
 { const l = new THREE.PointLight(0xffe8c0, 2, 7, 1.4); l.position.set(1.2, 2.6, -0.4); setA.add(l); }
 const machLight = new THREE.PointLight(0xff7ab8, 0, 3, 1.6); machLight.position.set(MACH.x, 1.4, MACH.z + 0.2); setA.add(machLight);
 
@@ -270,10 +294,19 @@ const easel = makeBoard(1.4, 1.05, (g, w, h, st) => {
     signText(g, "FAIRY FLOSS", w * 0.27, h * 0.25, h * 0.08, "#ff8ac8", null); signText(g, "25¢", w * 0.27, h * 0.5, h * 0.22, "#ff8ac8", null);
     signText(g, "FAIR TICKET", w * 0.73, h * 0.25, h * 0.08, "#8ac8ff", null); signText(g, "50¢", w * 0.73, h * 0.5, h * 0.22, "#8ac8ff", null);
     signText(g, "= HALF THE TICKET! 😱", w / 2, h * 0.82, h * 0.085, "#ffe08a", null);
-  } else if (s.startsWith("n")) {
-    signText(g, "BOXES SOLD", w / 2, h * 0.2, h * 0.1, "#ffe08a", null);
-    signText(g, (+s.slice(1)).toLocaleString("en-US"), w / 2, h * 0.55, h * 0.27, "#ff8ac8", null);
-    signText(g, "💰💰💰", w / 2, h * 0.84, h * 0.1, "#ffffff", null);
+  } else if (s.startsWith("r")) {   // odometer: each digit rolls into the next
+    const v = +s.slice(1); signText(g, "BOXES SOLD", w / 2, h * 0.17, h * 0.1, "#ffe08a", null);
+    const cw = w * 0.115, chh = h * 0.36, cy = h * 0.55, slots = [4, 3, "c", 2, 1, 0]; const x0 = w / 2 - (slots.length * cw) / 2;
+    slots.forEach((d, i) => { const x = x0 + i * cw;
+      if (d === "c") { signText(g, ",", x + cw / 2, cy + chh * 0.25, chh * 0.7, "#ff8ac8", null); return; }
+      g.fillStyle = "#14201c"; g.beginPath(); g.roundRect(x + 4, cy - chh / 2, cw - 8, chh, 12); g.fill();
+      const p10 = 10 ** d, xx = v / p10, dig = Math.floor(xx) % 10, fr = xx - Math.floor(xx);
+      const roll = d === 0 ? fr : clamp((fr * p10 - (p10 - 1)), 0, 1);
+      g.save(); g.beginPath(); g.rect(x + 4, cy - chh / 2, cw - 8, chh); g.clip();
+      signText(g, String(dig), x + cw / 2, cy + chh * 0.12 - roll * chh, chh * 0.78, "#ff8ac8", null);
+      signText(g, String((dig + 1) % 10), x + cw / 2, cy + chh * 0.12 + (1 - roll) * chh, chh * 0.78, "#ff8ac8", null);
+      g.restore(); g.strokeStyle = "#ffc83a"; g.lineWidth = 4; g.strokeRect(x + 4, cy - chh / 2, cw - 8, chh); });
+    signText(g, "💰💰💰", w / 2, h * 0.88, h * 0.1, "#ffffff", null);
   } else if (s === "how") {
     signText(g, "THE TRICK", w / 2, h * 0.13, h * 0.08, "#ffe08a", null);
     const cx = w * 0.3, cy = h * 0.52; g.fillStyle = "#d8a840"; g.beginPath(); g.arc(cx, cy, h * 0.12, 0, 7); g.fill();
@@ -297,6 +330,7 @@ const spinHeadB = new THREE.Group();
 { cyl(0.14, 0.26, 0.5, MAT.iron, 0, 0.25, 0, machB, 18); const bw = mesh(new THREE.CylinderGeometry(0.5, 0.36, 0.26, 36, 1, true), M.std(0xd8dce4, { roughness: 0.2, metalness: 0.85, side: THREE.DoubleSide })); bw.position.y = 0.64; machB.add(bw); withOutline(bw, 0.006);
   cyl(0.36, 0.36, 0.02, MAT.steel, 0, 0.52, 0, machB, 36); spinHeadB.position.y = 0.64; machB.add(spinHeadB); cyl(0.09, 0.09, 0.12, MAT.brass, 0, 0, 0, spinHeadB, 18); }
 const machCloudB = makeCloud(machB, 0.24, false, 11); machCloudB.position.set(0, 0.74, 0);
+const ringB = makeRing(machB, 0.46); ringB.position.y = 0.79;
 const bigCloud = makeCloud(setB, 0.3, true, 5);
 const soda = new THREE.Group(); setB.add(soda);
 { const c = cyl(0.11, 0.11, 0.34, M.std(0xe8303a, { roughness: 0.25, metalness: 0.5 }), 0, 0.17, 0, soda, 24); withOutline(c, 0.004); cyl(0.1, 0.11, 0.02, MAT.steel, 0, 0.35, 0, soda, 24);
@@ -324,6 +358,41 @@ const goldB = makePuffs(18, TEX.glowWhite, 0xffd23f, THREE.AdditiveBlending); ad
 const smokeB = makePuffs(10, TEX.smoke, 0xff9ac8); adopt(smokeB, setB);
 const dustB = makePuffs(10, TEX.smoke, 0xe8dcc0); adopt(dustB, setB);
 
+// ================================================================== TAKE C: macro cutaway inside the spinner head
+const setC = new THREE.Group(); scene.add(setC);
+const drum = new THREE.Group(); setC.add(drum);
+const HOLES = 16, DR = 1.0;
+const threads = [];
+{
+  const wall = mesh(new THREE.CylinderGeometry(DR, DR, 0.9, 72, 1, true), M.std(0xd8a840, { roughness: 0.28, metalness: 0.85 })); drum.add(wall); withOutline(wall, 0.01);
+  const innerGlow = mesh(new THREE.CylinderGeometry(DR * 0.96, DR * 0.96, 0.88, 64, 1, true), new THREE.MeshBasicMaterial({ color: 0xff9a6a, side: THREE.BackSide })); drum.add(innerGlow);
+  for (const y of [0.45, -0.45]) { const r = mesh(new THREE.TorusGeometry(DR, 0.05, 10, 72), MAT.brass); r.rotation.x = PI / 2; r.position.y = y; drum.add(r); }
+  const cap = cyl(DR, DR, 0.04, M.std(0xb88a30, { roughness: 0.3, metalness: 0.85 }), 0, 0.47, 0, drum, 72);
+  const molten = mesh(new THREE.SphereGeometry(0.55, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffb070 })); molten.scale.y = 0.5; molten.position.y = -0.2; drum.add(molten);
+  glowSprite(0xff9a5a, 2.6, TEX.glowWarm, drum).position.set(0, 0, 0);
+  const rn = mulberry(77);
+  for (let k = 0; k < HOLES; k++) {
+    const a = k * 2 * PI / HOLES, n = V(Math.sin(a), 0, Math.cos(a));
+    const rim = mesh(new THREE.TorusGeometry(0.06, 0.016, 8, 20), M.std(0x5a3a10, { roughness: 0.4, metalness: 0.7 })); rim.position.copy(n.clone().multiplyScalar(DR + 0.004)); rim.lookAt(n.clone().multiplyScalar(3)); drum.add(rim);
+    const hole = mesh(new THREE.CircleGeometry(0.058, 20), new THREE.MeshBasicMaterial({ color: 0xffc890 })); hole.position.copy(n.clone().multiplyScalar(DR + 0.006)); hole.lookAt(n.clone().multiplyScalar(3)); drum.add(hole);
+    for (let j = 0; j < 3; j++) {   // threads trail behind the spin as they fly out and cool
+      const jy = (rn() - 0.5) * 0.08, ja = (rn() - 0.5) * 0.08, pts = [];
+      for (let i = 0; i <= 14; i++) { const u = i / 14, rr = DR + u * 2.6, an = a + ja - u * (0.9 + rn() * 0.1); pts.push(V(Math.sin(an) * rr, jy - 0.35 * u * u + 0.05 * Math.sin(u * 9 + k), Math.cos(an) * rr)); }
+      const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 70, 0.0055, 4, false);
+      const m = mesh(geo, j === 1 ? FIL_MAT2 : FIL_MAT, false, false); drum.add(m); threads.push({ m, k, j, n: geo.index.count });
+    }
+  }
+}
+const hairStrand = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-2.2, 0.9, 2.0), V(-0.6, 0.6, 2.2), V(0.8, 0.45, 2.1), V(2.4, 0.2, 1.7)]), 60, 0.07, 10, false), M.std(0x6a3a1a, { roughness: 0.6 })); drum.add(hairStrand); withOutline(hairStrand, 0.01);
+const dustC = makePuffs(26, TEX.glowWhite, 0xffc8e8, THREE.AdditiveBlending); adopt(dustC, setC);
+const glowC = makePuffs(10, TEX.glowWarm, 0xff8ac8, THREE.AdditiveBlending); adopt(glowC, setC);
+{ const l = new THREE.PointLight(0xffa070, 6, 6, 1.5); l.position.set(0, 0, 0); drum.add(l); const l2 = new THREE.PointLight(0xff6ad0, 3, 9, 1.2); l2.position.set(1.5, 1.5, 3.5); setC.add(l2); }
+
+// flying coins and dollar bills for the sales counter
+const BILL_TEX = canvasTex(128, 64, (g, w, h) => { g.fillStyle = "#7ad87a"; g.fillRect(0, 0, w, h); g.strokeStyle = "#2a7a3a"; g.lineWidth = 6; g.strokeRect(5, 5, w - 10, h - 10); signText(g, "$", w / 2, h / 2 + 3, h * 0.7, "#1e5a2a", null); });
+const loot = [];
+{ const coinG = new THREE.CylinderGeometry(0.06, 0.06, 0.014, 20), billG = new THREE.PlaneGeometry(0.2, 0.1), billM = new THREE.MeshStandardMaterial({ map: BILL_TEX, roughness: 0.8, side: THREE.DoubleSide }); const rn = mulberry(9);
+  for (let k = 0; k < 30; k++) { const coin = k % 3 !== 2; const m = mesh(coin ? coinG : billG, coin ? MAT.gold : billM); setB.add(m); m.visible = false; loot.push({ m, a: rn(), b: rn(), c: rn(), w: k % 3 }); } }
 // ================================================================== people
 const hero = makeStick({ shirt: 0xfafcff, collar: true, bowtie: 0x2b8eff, buttons: 0x9a9a9a, hat: "quiff", hatColor: 0x8a4a22, shoes: 0x2b8eff, faceBase: { browCol: "#6a3a1a", browW: 13, mustache: true, cute: true }, cute: true });
 addMirror(hero);
@@ -356,176 +425,167 @@ const LAS_B = V(BOOTH.x + 0.7, 0, BOOTH.z - 0.5);
 // the line: from the booth front, out to the right, around the side of the pavilion
 const QUEUE = (() => { const pts = [V(0.25, 0, -0.55), V(1.2, 0, -0.2), V(2.4, 0, -0.5), V(3.3, 0, -1.6), V(3.6, 0, -3.2), V(3.4, 0, -4.8), V(4.6, 0, -6.2), V(6.2, 0, -7.0), V(7.6, 0, -7.4), V(8.4, 0, -8.6), V(8.6, 0, -10.2)]; const curve = new THREE.CatmullRomCurve3(pts); return curve.getSpacedPoints(CROWD_N - 1); })();
 
+
+// sunglasses that snap on at the end, and two rim lights for the twist
+const shades = new THREE.Group(); hero.headG.add(shades); shades.visible = false;
+{ const lm = M.std(0x0a0a10, { roughness: 0.08, metalness: 0.6 });
+  for (const sx of [-1, 1]) { const l = mesh(new THREE.BoxGeometry(0.21, 0.13, 0.03), lm); l.position.set(sx * 0.125, 0, 0.395); l.rotation.y = sx * 0.33; shades.add(l); withOutline(l, 0.006); }
+  box(0.08, 0.025, 0.02, lm, 0, 0.03, 0.41, shades);
+  const gl = glowSprite(0xffffff, 0.12, TEX.glowWhite, shades); gl.position.set(-0.16, 0.035, 0.42); shades.userData.glint = gl; }
+const rimL = new THREE.DirectionalLight(0xff5ad8, 0), rimR = new THREE.DirectionalLight(0x5ad8ff, 0);
+rimL.position.set(BOOTH.x - 2.5, 3.2, BOOTH.z - 4.5); rimR.position.set(BOOTH.x + 2.5, 3.2, BOOTH.z - 4.5);
+for (const l of [rimL, rimR]) { l.target.position.set(BOOTH.x, 1.7, BOOTH.z - 0.5); setB.add(l, l.target); }
+
 // ================================================================== story times
 const L = (n) => LS(n);
 const tSugar1 = wt("sugar", 1), tDown1 = wt("down", 1);
-const tCandy2 = wt("candy", 2), tRots = wt("rots", 2), tInvented2 = wt("invented", 2), tDentist2 = wt("dentist", 2);
+const tCandy2 = wt("candy", 2), tInvented2 = wt("invented", 2), tDentist2 = wt("dentist", 2);
 const tScream = wt("screaming", 3), tMachine3 = wt("machine", 3), tPatients3 = wt("patients", 3);
 const tNash = wt("nashville", 4), t1897 = wt("1897", 4), tNurse = wt("nurse", 4), tGrabs = wt("grabs", 4), tRotten = wt("rotten", 4), tMore = wt("more", 4);
-const tMorr5 = wt("morrison", 5), tLook5 = wt("look", 5), tTrust = wt("trust", 5), tSpin5 = wt("spin", 5);
+const tLook5 = wt("look", 5), tTrust = wt("trust", 5), tSpin5 = wt("spin", 5);
 const tSmoke = wt("smoke", 6), tRun = wt("run", 6);
-const tAcross = wt("across", 7), tLaughs = wt("laughs", 7), tWho = wt("who", 7), tAir = wt("air", 7);
-const tKeeps = wt("keeps", 8), tFaster1 = wt("faster", 8), tFaster2 = wt("faster", 8, "start", 1);
-const tFriend = wt("friend", 9), tGrabs9 = wt("grabs", 9), tCloud9 = wt("cloud", 9), tTastes = wt("tastes", 9);
-const tMelts10 = wt("melts", 10), tChew = wt("chew", 10);
+const tLaughs = wt("laughs", 7), tWho = wt("who", 7), tAir = wt("air", 7);
+const tFaster1 = wt("faster", 8), tFaster2 = wt("faster", 8, "start", 1);
+const tGrabs9 = wt("grabs", 9), tTastes = wt("tastes", 9);
+const tMelts10 = wt("melts", 10);
 const t1904 = wt("1904", 11), tFair11 = wt("fair", 11), tFloss = wt("floss", 11);
 const tCents = wt("cents", 12), tHalf = wt("half", 12), tTicket = wt("ticket", 12);
 const tEveryone = wt("everyone", 13), tFlop = wt("flop", 13);
-const tLine = wt("line", 14), tGrows = wt("grows", 14), tWraps = wt("wraps", 14), tBuilding = wt("building", 14);
-const tSixty = wt("sixtyeight", 15), tBoxes15 = wt("boxes", 15), tJaw = wt("jaw", 15), tFloor = wt("floor", 15);
-const tTrick = wt("trick", 16), tFlings = wt("flings", 16), tHoles = wt("holes", 16), tHair = wt("hair", 16);
-const tGiant = wt("giant", 17), tSoda = wt("soda", 17);
-const tCraziest = wt("craziest", 18);
-const tName = wt("name", 19), tAnother = wt("another", 19), tDentist19 = wt("dentist", 19);
+const tLine = wt("line", 14), tGrows = wt("grows", 14), tBuilding = wt("building", 14);
+const tSixty = wt("sixtyeight", 15), tJaw = wt("jaw", 15), tFloor = wt("floor", 15);
+const tMelts16 = wt("melts", 16), tFlings = wt("flings", 16), tHoles = wt("holes", 16), tThreads = wt("threads", 16), tThinner = wt("thinner", 16), tHair = wt("hair", 16);
+const tSoda = wt("soda", 17);
+const tAnother = wt("another", 19), tDentist19 = wt("dentist", 19);
 const tDentists20 = wt("dentists", 20), tFixed = wt("fixed", 20), tRotted = wt("rotted", 20);
-const tNext = wt("next", 21), tPut21 = wt("put", 21), tAsk = wt("ask", 21), tInvented21 = wt("invented", 21);
-const tSubW = wt("subscribe", 22), tOut = wt("out", 22);
-const tSub = tSubW + 0.1;
+const tPut21 = wt("put", 21), tAsk = wt("ask", 21), tInvented21 = wt("invented", 21);
+const tSub = wt("subscribe", 22) + 0.1;
 const tCut = L(11) - 0.12;
+const tC0 = L(16) - 0.2, tC1 = L(17) - 0.05;              // the macro cutaway
+const tFz0 = tFixed - 0.03, tFz1 = tRotted + 0.3;          // the freeze-zoom on the irony
+const COUNT_T = 1.7;                                       // seconds for the counter to roll to 68,655
 
 // ================================================================== cameras
-const HHA = head(HERO_A, 1.72), NHA = head(NURSE_A, 1.72), RHA = head(RIV_A, 1.72), WHA = head(WHA_A, 1.72);
+// Framing rule: faces sit in the top third (subject placed 0.15 x distance above the aim point), at least 2.2 away,
+// so heads, hats and chins never touch an edge, and the fact pill + captions below never cover a face.
+const KS = (t, subj, D, az, el, fov = 44, frac = 0.15) => ({ t, c: FR(subj.clone().add(V(0, -frac * D, 0)), D, az, el, fov) });
+const KF = (t, headP, D, az, el, fov = 44) => KS(t, headP, Math.max(2.8, D * 1.12), az, el, fov, 0.11);
+const KR = (t, pos, look, fov = 46) => ({ t, c: cam(pos, look, fov) });
+function rig(keys) { keys.sort((a, b) => a.t - b.t); for (let i = 1; i < keys.length; i++) if (keys[i].t < keys[i - 1].t + 0.02) keys[i].t = keys[i - 1].t + 0.02; return makeRig(keys); }
+const HY = 1.95;                                            // head centre of a standing cute character
+const HHA = head(HERO_A, HY), NHA = head(NURSE_A, HY), RHA = head(RIV_A, HY + 0.2), WHA = head(WHA_A, HY);
+const HHB = head(HERO_B, HY), RHB = head(RIV_B, HY + 0.2), LHB = head(LAS_B, HY);
 const BOWL = MACH.clone().add(V(0, 1.05, 0));
 const WIN_C = V((WX0 + WX1) / 2 + 0.05, 1.75, BACK);
-const takeA = makeRig([
-  // hook: he pours a giant sack of sugar into the roaring machine; the nurse shouts
-  K(-0.2, BOWL.clone().add(V(0.15, 0.25, -0.3)), 1.15, 12, 14, 42),
-  K(tDown1 + 0.1, BOWL.clone().add(V(0.0, 0.35, -0.35)), 1.45, 4, 10, 44),
-  // the candy... invented by a dentist
-  K(tCandy2, BOWL.clone().add(V(0, 0.05, 0)), 0.85, 0, 26, 40),
-  K(tInvented2, HHA.clone().add(V(0, 0.05, 0)), 1.25, 6, 6, 42),
-  K(tDentist2 + 0.2, HHA.clone().add(V(0, 0.1, 0)), 0.95, 4, 6, 40),
-  // the screaming machine, his own patients
-  K(L(3) + 0.2, tg(MACH.x + 0.1, 1.3, MACH.z - 0.4), 2.6, 8, 8, 46),
-  K(tMachine3 + 0.1, tg(MACH.x, 1.25, MACH.z - 0.4), 2.2, 4, 6, 46),
-  K(tPatients3 - 0.1, tg(BENCH.x, 1.05, BENCH.z + 0.2), 2.2, 26, 4, 44),
-  K(L(4) + 0.1, tg(BENCH.x + 0.3, 1.1, BENCH.z + 0.2), 2.4, 30, 4, 44),
-  // Nashville 1897; the nurse grabs his collar
-  K(tNash + 0.05, CAL.clone().add(V(0, -0.1, 0)), 1.3, -6, 2, 44),
-  K(t1897 + 0.3, CAL.clone().add(V(-0.2, -0.2, 0)), 1.6, -4, 2, 44),
-  K(tGrabs, HHA.clone().lerp(NHA, 0.5).add(V(0, -0.2, 0)), 2.3, 4, 4, 44),
-  K(tRotten, HHA.clone().lerp(NHA, 0.5).add(V(0, -0.15, 0)), 2.15, -6, 4, 44),
-  K(tMore + 0.2, HHA.clone().lerp(NHA, 0.5).add(V(0, -0.12, 0)), 1.95, -8, 4, 44),
-  // he doesn't look up: trust the spin
-  K(tLook5, HHA.clone().add(V(0, -0.2, 0)), 1.35, -8, 10, 42),
-  K(tSpin5 + 0.2, HHA.clone().add(V(0, -0.12, 0)), 1.0, -4, 8, 40),
-  // sweet smoke, the patients run
-  K(L(6) + 0.1, tg(MACH.x - 0.8, 1.35, MACH.z - 0.8), 3.4, 14, 8, 48),
-  K(tRun + 0.1, tg(MACH.x - 1.0, 1.25, MACH.z - 0.6), 3.6, 18, 8, 48),
-  // across the street: fly through the window to the candy maker
-  KC(L(7) + 0.05, V(WIN_C.x - 0.6, 1.8, 1.2), V(WIN_C.x, 1.75, BACK - 1), 46),
-  KC(tLaughs - 0.25, V(WIN_C.x - 0.05, 1.78, BACK - 0.4), RHA.clone().add(V(0, -0.15, 0)), 44),
-  K(tLaughs + 0.2, RHA.clone().add(V(0, -0.15, 0)), 1.9, 0, 4, 44),
-  K(tWho, RHA.clone().add(V(0, -0.1, 0)), 1.35, -4, 4, 42),
-  K(tAir + 0.1, RHA.clone().add(V(0, -0.08, 0)), 1.15, -2, 4, 40),
-  // back inside: faster, faster
-  KC(L(8) - 0.05, V(WIN_C.x + 0.1, 1.78, BACK - 0.5), HHA.clone().add(V(0, -0.3, 0)), 44),
-  KC(tKeeps, V(WIN_C.x - 0.4, 1.8, BACK + 0.6), HHA.clone().add(V(0, -0.35, 0)), 44),
-  K(tFaster1, HHA.clone().add(V(0, -0.45, 0)), 1.6, 16, 10, 44),
-  K(tFaster2 + 0.3, HHA.clone().add(V(0, -0.45, 0)), 1.25, 12, 10, 42),
-  // his friend tastes the first cloud
-  K(L(9) + 0.2, HHA.clone().lerp(WHA, 0.55).add(V(0, -0.3, 0)), 2.0, 6, 6, 44),
-  K(tTastes, WHA.clone().add(V(-0.1, -0.2, 0)), 1.5, -10, 4, 42),
-  K(tMelts10, WHA.clone().add(V(-0.05, -0.1, 0)), 1.35, -18, 4, 40),
-  K(L(11) + 0.3, WHA.clone().add(V(-0.05, -0.08, 0)), 1.25, -20, 4, 40),
+const mid = (a, b, u = 0.5) => a.clone().lerp(b, u);
+const takeA = rig([
+  // hook: whip-zoom onto the sack slamming down on the roaring machine
+  KR(-0.25, BOWL.clone().add(V(2.4, 2.3, 2.6)), BOWL.clone().add(V(0, 0.4, 0)), 58),
+  KR(0.24, BOWL.clone().add(V(0.6, 0.95, 2.4)), BOWL.clone().add(V(0.1, 0.62, -0.1)), 44),
+  KR(tDown1 + 0.1, BOWL.clone().add(V(0.3, 0.95, 2.8)), BOWL.clone().add(V(0.05, 0.7, -0.2)), 46),
+  KR(tCandy2, BOWL.clone().add(V(0, 0.95, 1.35)), BOWL.clone().add(V(0, 0.05, 0)), 40),
+  KF(tInvented2, HHA, 2.6, 6, 6), KF(tDentist2 + 0.2, HHA, 2.3, 4, 6, 42),
+  KS(L(3) + 0.2, tg(MACH.x + 0.1, 1.7, MACH.z - 0.4), 4.8, 8, 8, 46), KS(tMachine3 + 0.1, tg(MACH.x, 1.7, MACH.z - 0.4), 4.3, 4, 6, 46),
+  KF(tPatients3 - 0.1, tg(BENCH.x, 1.66, BENCH.z + 0.1), 3.6, 26, 4), KF(L(4) + 0.1, tg(BENCH.x + 0.3, 1.66, BENCH.z + 0.1), 3.8, 30, 4),
+  KS(tNash + 0.05, CAL, 2.4, -6, 2), KS(t1897 + 0.3, CAL, 2.7, -4, 2),
+  KF(tGrabs, mid(HHA, NHA), 3.6, 4, 4), KF(tRotten, mid(HHA, NHA), 3.3, -6, 4), KF(tMore + 0.2, mid(HHA, NHA), 3.0, -8, 4),
+  KF(tLook5, HHA, 2.6, -8, 10, 42), KF(tSpin5 + 0.2, HHA, 2.3, -4, 8, 40),
+  KS(L(6) + 0.1, tg(MACH.x - 0.8, 1.6, MACH.z - 0.8), 6.4, 14, 8, 48), KS(tRun + 0.1, tg(MACH.x - 1.0, 1.5, MACH.z - 0.6), 6.8, 18, 8, 48),
+  // across the street, through the window: the smug candy maker, who then gets the shock of his life
+  KR(L(7) + 0.05, V(WIN_C.x - 0.6, 1.85, 1.2), V(WIN_C.x, 1.75, BACK - 1)),
+  KR(tLaughs - 0.25, V(WIN_C.x - 0.05, 1.85, BACK - 0.4), RHA.clone().add(V(0, -0.5, 0)), 44),
+  KF(tLaughs + 0.2, RHA, 3.6, 0, 4), KF(tWho, RHA, 2.9, -4, 4), KF(tAir + 0.1, RHA, 2.5, -2, 4, 42), KF(L(8) + 0.32, RHA, 2.3, 0, 4, 42),
+  KR(L(8) + 0.8, V(WIN_C.x + 0.1, 1.85, BACK - 0.5), HHA.clone().add(V(0, -0.6, 0)), 44),
+  KF(tFaster1, HHA, 3.0, 16, 10), KF(tFaster2 + 0.3, HHA, 2.6, 12, 10, 42),
+  KF(L(9) + 0.2, mid(HHA, WHA, 0.55), 3.8, 6, 6), KF(tTastes, WHA, 2.8, -10, 4, 42), KF(tMelts10, WHA, 2.5, -18, 4, 40), KF(L(11) + 0.3, WHA, 2.3, -20, 4, 40),
 ]);
-const HHB = head(HERO_B, 1.72), RHB = head(RIV_B, 1.72), LHB = head(LAS_B, 1.72);
-const takeB = makeRig([
-  // 1904: crane down from the fair to the booth
-  K(L(11) - 0.2, tg(0, 3.4, -5.5), 6.5, -6, 16, 50),
-  K(tFair11 + 0.2, tg(0, 2.2, -2.0), 4.4, -2, 8, 48),
-  K(tFloss + 0.1, tg(BOOTH.x, 2.6, BOOTH.z + 0.3), 2.4, 0, 2, 44),
-  // 25c a box, half a ticket
-  K(L(12) + 0.1, EASEL.clone(), 2.88, 20, 2, 44),
-  K(tTicket, EASEL.clone(), 2.44, 20, 2, 44),
-  // everyone says it'll flop
-  K(L(13), RHB.clone().add(V(0.2, -0.2, 0)), 1.7, -10, 4, 44),
-  K(tFlop + 0.2, RHB.clone().add(V(0.15, -0.15, 0)), 1.35, -8, 4, 42),
-  // the line starts, grows, wraps around the building
-  K(tLine, tg(1.2, 1.3, -1.0), 3.2, 14, 8, 46),
-  K(tGrows, tg(2.2, 1.2, -2.5), 5.2, 26, 16, 48),
-  K(tBuilding, tg(3.2, 1.0, -4.5), 9.0, 30, 30, 50),
-  // 68,000 boxes; the jaw on the floor
-  K(tSixty, EASEL.clone(), 2.50, 20, 2, 44),
-  K(tJaw - 0.1, RHB.clone().add(V(0, -0.35, 0)), 1.6, -6, 6, 44),
-  K(tFloor + 0.1, RHB.clone().add(V(0, -1.0, 0.2)), 1.75, -6, 18, 44),
-  // the trick: board diagram + the spinning head
-  K(L(16) + 0.1, EASEL.clone(), 2.50, 20, 2, 44),
-  K(tFlings, EASEL.clone(), 2.31, 20, 2, 44),
-  K(tHair + 0.3, EASEL.clone(), 2.25, 20, 2, 44),
-  // one giant cloud vs a can of soda
-  K(L(17) + 0.1, HHB.clone().add(V(-0.1, -0.3, 0.2)), 1.9, 4, 6, 44),
-  K(tSoda + 0.1, HHB.clone().add(V(0.0, -0.35, 0.25)), 1.7, 2, 6, 44),
-  // whisper: the craziest part
-  K(L(18), HHB.clone().add(V(0, -0.05, 0)), 1.5, 0, 4, 42),
-  K(L(19) - 0.1, HHB.clone().add(V(0, -0.02, 0)), 0.95, 0, 4, 38),
-  // another dentist
-  K(tAnother, HHB.clone().lerp(LHB, 0.5).add(V(0, -0.15, 0)), 1.9, 0, 4, 44),
-  K(tDentist19 + 0.2, HHB.clone().lerp(LHB, 0.5).add(V(0, -0.1, 0)), 1.7, 0, 4, 44),
-  K(tFixed, HHB.clone().lerp(LHB, 0.5).add(V(0, -0.15, 0)), 1.6, 0, 6, 44),
-  // next time your dentist says...
-  K(L(21) + 0.2, HHB.clone().add(V(0, -0.1, 0)), 1.35, -4, 4, 42),
-  K(tInvented21, HHB.clone().add(V(0, -0.05, 0)), 1.05, -2, 4, 40),
-  // SUBSCRIBE
-  K(L(22) - 0.25, HHB.clone().add(V(0.05, -0.45, 0.2)), 1.6, 0, 10, 44),
-  K(tSub, HHB.clone().add(V(0.05, -0.5, 0.25)), 1.75, 0, 12, 46),
-  K(DUR + 0.5, HHB.clone().add(V(0.05, -0.45, 0.25)), 2.1, 0, 12, 48),
+const BC = tg(BOOTH.x, 1.9, BOOTH.z);
+const takeB = rig([
+  // 1904: a fast orbit around the booth that lands on the FAIRY FLOSS sign
+  KS(L(11) - 0.2, BC, 5.2, -80, 18, 50), KS(L(11) + 0.35, BC, 4.8, -50, 13, 48), KS(tFair11, BC, 4.6, -22, 9, 46),
+  KS(tFloss + 0.1, tg(BOOTH.x, 2.5, BOOTH.z + 0.3), 4.2, 0, 3, 44),
+  KS(L(12) + 0.1, EASEL, 3.2, 20, 2), KS(tTicket, EASEL, 2.9, 20, 2),
+  KF(L(13), RHB, 3.1, -10, 4), KF(tFlop + 0.2, RHB, 2.6, -8, 4),
+  KS(tLine, tg(1.2, 1.7, -1.0), 5.4, 14, 8, 46), KS(tGrows, tg(2.2, 1.6, -2.5), 8.4, 26, 16, 48), KS(tBuilding, tg(3.2, 1.3, -4.5), 13, 30, 30, 50),
+  KS(tSixty, EASEL, 3.5, 20, 2, 46), KS(tSixty + COUNT_T, EASEL, 3.2, 20, 2, 46),
+  KF(tJaw - 0.1, RHB, 3.1, -6, 6), KS(tFloor + 0.1, tg(RIV_B.x, 1.2, RIV_B.z), 4.6, -6, 10, 46, 0), KS(L(16), tg(RIV_B.x, 1.2, RIV_B.z), 4.8, -4, 10, 46, 0),
+  // back from the macro shot: one giant cloud vs a can of soda
+  KF(L(17) + 0.05, HHB, 3.1, 4, 6), KF(tSoda + 0.1, HHB, 2.8, 2, 6),
+  KF(L(18), HHB, 2.6, 0, 4, 42), KF(L(19) - 0.1, HHB, 2.25, 0, 4, 40),
+  KF(tAnother, mid(HHB, LHB), 3.5, 0, 4), KF(tDentist19 + 0.2, mid(HHB, LHB), 3.25, 0, 4), KF(tFz0, mid(HHB, LHB), 3.1, 0, 6), KF(tFz1 + 0.2, mid(HHB, LHB), 3.0, 0, 6),
+  KF(L(21) + 0.2, HHB, 2.6, -4, 4, 42), KF(tAsk, HHB, 2.35, -2, 4, 40), KF(tInvented21 + 0.3, HHB, 2.3, 0, 4, 40),
+  KF(L(22) - 0.25, HHB, 3.1, 0, 10), KF(tSub, HHB, 3.3, 0, 12, 46), KF(DUR + 0.5, HHB, 3.7, 0, 12, 48),
 ]);
-const moodA = moodTrack([[0, "office97"], [L(7) - 0.1, "office97"], [L(7) + 0.5, "street97"], [L(8) - 0.3, "street97"], [L(8) + 0.4, "office97"], [DUR + 1, "office97"]]);
-const moodB = moodTrack([[0, "fair04"], [L(18) - 0.2, "fair04"], [L(18) + 0.3, "fairDim"], [L(19), "fairDim"], [L(19) + 0.4, "fair04"], [DUR + 1, "fair04"]]);
+// macro cutaway: keys in the drum's own frame (the camera rides with the spin, so the world sweeps past)
+const takeC = rig([
+  KR(tC0 - 0.05, V(0, 1.9, 4.6), V(0, 0, 0), 46), KR(tMelts16, V(0.6, 1.0, 3.5), V(0, 0.05, 0), 46),
+  KR(tFlings, V(0.15, 0.32, 2.2), V(0, 0, DR), 44), KR(tHoles, V(0.02, 0.01, 1.24), V(0, 0, 0.9), 40),
+  KR(tHoles + 0.3, V(0, 0, 0.7), V(0, 0, 0), 40), KR(tThreads + 0.05, V(0.95, 0.5, 2.7), V(0.2, -0.1, 1.45), 44),
+  KR(tHair, V(1.3, 0.9, 3.7), V(0.1, -0.15, 1.5), 46), KR(tC1 + 0.2, V(1.6, 1.2, 4.4), V(0, -0.2, 1.4), 48),
+]);
+const moodA = moodTrack([[0, "office97"], [L(7) - 0.1, "office97"], [L(7) + 0.5, "street97"], [L(8) + 0.4, "street97"], [L(8) + 0.9, "office97"], [DUR + 1, "office97"]]);
+const moodB = moodTrack([[0, "fair04"], [L(18) - 0.2, "fair04"], [L(18) + 0.3, "fairDim"], [L(21), "fairDim"], [L(21) + 0.5, "fair04"], [DUR + 1, "fair04"]]);
 
 function hideAll() { ALL.forEach((c) => (c.root.visible = false)); }
+let CAMSEG = "A";
 
 // ================================================================== take A frame
 function frameA(t) {
-  hideAll();
-  [sugarFx, pinkSmoke, steam, sparkA, pinkSpark, motes].forEach(hide);
-  // machine: on from the start, screaming; faster from line 8
+  CAMSEG = "A"; hideAll(); shades.visible = false;
+  [sugarFx, pinkSmoke, pinkSmoke2, steam, sparkA, pinkSpark, motes, sweat, sweatR].forEach(hide);
+  meltSign.visible = false;
+  { const outside = t > L(7) + 0.2 && t < L(8) + 0.9; winGlow.visible = setA.userData.beam.visible = !outside; }
   const speed = t < L(8) ? 1 : 1 + 1.5 * sstep(tFaster1 - 0.2, tFaster2 + 0.3, t);
   const ang = t * 9 * speed;
-  spinHead.rotation.y = ang * 2; flywheel.rotation.x = -ang;
-  const sh = 0.006 * speed; mach.position.set(MACH.x + sh * Math.sin(t * 61), 0, MACH.z + sh * Math.cos(t * 53));
-  const grow = 0.45 + 0.55 * sstep(L(2), L(6), t);
-  bowlCloud.scale.setScalar(grow * (1 + 0.04 * Math.sin(t * 7))); bowlCloud.userData.inner.rotation.y = ang * 0.3;
-  bowlCloud.visible = !(t > tGrabs9 - 0.1 && t < tGrabs9 + 0.3) || true;
-  machLight.intensity = 1.2 + 0.4 * Math.sin(t * 13);
+  spinHead.rotation.y = ang * 2; flywheel.rotation.x = -ang; ringA.rotation.z = ang * 0.6; ringA.scale.setScalar(1 + 0.06 * Math.sin(t * 11));
+  // the machine rattles harder once the nurse is yelling and when he goes faster
+  const vib = (t > L(3) - 0.2 ? 0.016 : 0.008) * speed;
+  mach.position.set(MACH.x + vib * Math.sin(t * 61), 0, MACH.z + vib * Math.cos(t * 53)); mach.rotation.z = vib * 0.8 * Math.sin(t * 47);
+  bowlCloud.scale.setScalar((0.5 + 0.55 * sstep(L(2), L(6), t)) * (1 + 0.04 * Math.sin(t * 7))); spinCloud(bowlCloud, t * speed, 2);
+  machLight.intensity = 1.4 + 0.5 * Math.sin(t * 13);
   burst(steam, t, -1, MACH.clone().add(V(-0.38, 1.3, -0.2)), { life: 1.2, spread: 0.12, rise: 0.6, size: 0.12, op: 0.35, stagger: 0.12 });
-  burst(pinkSpark, t, -1, BOWL.clone().add(V(0, 0.05, 0)), { life: 0.9, spread: 0.45, rise: 0.25, size: 0.04, op: 0.9, stagger: 0.07 });
-  if (t > L(6) - 0.1 && t < L(7) + 0.5) burst(pinkSmoke, t, L(6) - 0.1, BOWL.clone().add(V(0, 0.15, 0)), { life: 1.8, spread: 1.0, rise: 1.0, size: 0.35, op: 0.55, stagger: 0.08 });
-  burst(motes, t, -5, WIN_C.clone().add(V(-0.4, -0.6, 1.2)), { life: 6, spread: 1.4, rise: 0.15, size: 0.025, op: 0.6, stagger: 0.37 });
+  loopBurst(pinkSpark, t, -1, 1.6, BOWL.clone().add(V(0, 0.05, 0)), { life: 0.9, spread: 0.5, rise: 0.3, size: 0.04, op: 0.9, stagger: 0.7 });
+  // dense sweet smoke rolling out of the bowl from the screaming line through the patients' escape
+  if (t > L(3) && t < L(8) + 0.5) { const big = t > L(6) - 0.2 ? 1.5 : 1;
+    loopBurst(pinkSmoke, t, L(3), 2.2, BOWL.clone().add(V(0, 0.15, 0)), { life: 1.7, spread: 0.9 * big, rise: 0.9 * big, size: 0.32 * big, op: 0.5, stagger: 0.5 });
+    loopBurst(pinkSmoke2, t, L(3) + 1.1, 2.2, BOWL.clone().add(V(0.1, 0.1, 0.1)), { life: 1.7, spread: 0.8 * big, rise: 1.0 * big, size: 0.3 * big, op: 0.45, stagger: 0.5 }); }
+  loopBurst(motes, t, -5, 6, WIN_C.clone().add(V(-0.4, -0.6, 1.2)), { life: 6, spread: 1.4, rise: 0.15, size: 0.025, op: 0.6, stagger: 0.37 });
 
   // ------------------------------------------------ hero (behind the machine)
-  poseAt(hero, HERO_A, 0);
-  const fly = mach.localToWorld(FLY.clone().add(V(0.09, 0.18 * Math.sin(-ang + PI / 2) * 0 + 0, 0)));
+  const yank = t > tGrabs - 0.05 && t < L(5);
+  const tug = yank ? Math.sin((t - tGrabs) * 17) : 0;
+  poseAt(hero, HERO_A.clone().add(V(-0.07 * Math.max(0, tug), 0, 0)), 0);
   const handle = mach.localToWorld(V(FLY.x + 0.09, FLY.y + 0.18 * Math.sin(ang), FLY.z + 0.18 * Math.cos(ang)));
-  let rh = toL(hero, handle), lh = [-0.25, 1.0, 0.3], f = { eyes: "dot", mouth: "smile", brow: 0.2, look: { x: 0, y: -0.4 } }, lean = 0.12, nod = 0.1, turn = 0;
+  let rh = toL(hero, handle), lh = [-0.25, 1.0, 0.3], f = { eyes: "dot", mouth: "smile", brow: 0.2, look: { x: 0, y: -0.4 } }, lean = 0.12, nod = 0.1, turn = 0, tilt = 0;
   sack.visible = false; whCloud.visible = false;
   if (t < L(2) + 0.15) {
-    // pouring the giant sack over the bowl
-    const tip = 0.9 + 0.15 * Math.sin(t * 6);
-    sack.visible = true; sack.position.copy(BOWL).add(V(0.15, 0.55, -0.15)); sack.rotation.set(0, 0, tip);
+    // the giant sack slams down on the bowl, squashes, then pours
+    const drop = clamp((t + 0.25) / 0.47), land = 0.22;
+    const y = t < land ? lerp(1.7, 0.55, drop * drop) : 0.55 + 0.05 * Math.exp(-8 * (t - land)) * Math.sin((t - land) * 30);
+    const tip = t < land + 0.1 ? 0.25 : lerp(0.25, 0.95, sstep(land + 0.1, land + 0.45, t)) + 0.12 * Math.sin(t * 6);
+    sack.visible = true; sack.position.copy(BOWL).add(V(0.15, y, -0.15)); sack.rotation.set(0, 0, tip);
+    const sq = t > land && t < land + 0.25 ? 1 - 0.22 * Math.sin(PI * (t - land) / 0.25) : 1; sack.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
     rh = toL(hero, sack.position.clone().add(V(0.22, 0.05, 0))); lh = toL(hero, sack.position.clone().add(V(-0.15, 0.2, 0)));
-    burst(sugarFx, t, -1, BOWL.clone().add(V(0, 0.35, -0.1)), { life: 0.5, spread: 0.06, rise: -0.4, size: 0.05, op: 1, stagger: 0.03 });
+    if (t > land + 0.1) burst(sugarFx, t, land + 0.1, BOWL.clone().add(V(0, 0.35, -0.1)), { life: 0.5, spread: 0.06, rise: -0.4, size: 0.05, op: 1, stagger: 1.2 });
+    if (t > land && t < land + 0.6) burst(sparkA, t, land, BOWL.clone().add(V(0.1, 0.4, -0.1)), { life: 0.5, spread: 0.6, rise: 0.25, size: 0.05, op: 1, stagger: 0.1 });
     f = { eyes: "squint", mouth: "tongue", brow: -0.3, look: { x: 0, y: -0.6 } }; lean = 0.2;
     if (t > tDown1 - 0.1) f = { eyes: "wide", mouth: "o", brow: 1.0, look: { x: -0.6, y: 0 } };
   } else if (t < L(4)) {
-    // proud: the dentist with his machine
     f = t < L(3) ? { eyes: "happy", mouth: "grin", brow: 0.6 } : { eyes: "dot", mouth: "grin", brow: 0.5, look: { x: -0.5, y: -0.3 } };
     lh = t < L(3) ? [-0.32, 1.45, 0.3] : [-0.25, 1.0, 0.3]; nod = 0;
   } else if (t < L(6)) {
-    // the nurse yanks his collar; he keeps cranking and never looks up
-    const yank = t > tGrabs - 0.05 && t < L(5);
-    lean = yank ? 0.25 + 0.05 * Math.sin(t * 30) : 0.15; turn = yank ? -0.25 : 0;
-    f = t > L(5) ? { eyes: "smug", mouth: t > tTrust - 0.1 && t < tSpin5 + 0.4 ? "talkB" : "smirk", brow: 0.4, look: { x: 0, y: -0.6 } } : { eyes: "squint", mouth: "flat", brow: 0, look: { x: 0, y: -0.6 } };
+    // the nurse yanks his collar back and forth; he keeps cranking and never looks up
+    lean = yank ? 0.22 + 0.16 * tug : 0.15; turn = yank ? -0.35 : 0; tilt = yank ? 0.12 * tug : 0;
+    f = t > L(5) ? { eyes: "smug", mouth: t > tTrust - 0.1 && t < tSpin5 + 0.4 ? "talkB" : "smirk", brow: 0.4, look: { x: 0, y: -0.6 } } : { eyes: "squint", mouth: "teeth", brow: -0.4, look: { x: 0, y: -0.6 } };
+    if (yank) loopBurst(sweat, t, tGrabs, 0.75, hero.headG.localToWorld(V(0, 0.25, 0)), { life: 0.7, spread: 0.55, rise: 0.45, gravity: 1.1, size: 0.09, op: 1, stagger: 0.25 });
   } else if (t < L(9)) {
     f = t < L(8) ? { eyes: "happy", mouth: "grin", brow: 0.5 } : { eyes: "squint", mouth: "tongue", brow: -0.4, look: { x: 0.2, y: -0.5 } };
     lean = t > L(8) ? 0.25 : 0.12; nod = t > L(8) ? 0.15 : 0;
-    if (t > tFaster1 - 0.1) burst(sparkA, t, tFaster1 - 0.1, handle, { life: 0.6, spread: 0.2, rise: 0.2, size: 0.05, op: 1, stagger: 0.15 });
+    if (t > tFaster1 - 0.1) loopBurst(sparkA, t, tFaster1 - 0.1, 0.7, handle, { life: 0.6, spread: 0.25, rise: 0.2, size: 0.05, op: 1, stagger: 0.15 });
   } else {
     f = { eyes: "happy", mouth: "grin", brow: 0.6, look: { x: 0.6, y: 0 } }; turn = 0.25;
     lh = t > tGrabs9 - 0.2 && t < tTastes ? toL(hero, BOWL.clone().add(V(0.15, 0.15, 0.1))) : [-0.25, 1.0, 0.3];
   }
-  hero.pose(P({ rh, lh, lean, nod, turn })); face(hero, t, 0.3, f);
+  hero.pose(P({ rh, lh, lean, nod, turn, tilt })); face(hero, t, 0.3, f);
 
   // ------------------------------------------------ nurse
   if (t > L(3) - 0.5) {
@@ -533,12 +593,12 @@ function frameA(t) {
     const away = sstep(L(6) - 0.2, L(7) - 0.1, t);
     let np = vl(from, NURSE_A, inA); if (away > 0) np = vl(NURSE_A, V(NURSE_A.x - 3.5, 0, NURSE_A.z + 2.5), away);
     const nry = away > 0 ? facing(NURSE_A, V(NURSE_A.x - 3.5, 0, 2.0)) : inA < 1 ? facing(from, NURSE_A) : 0.3;
-    poseAt(nurse, np, nry);
+    poseAt(nurse, np.clone().add(V(-0.05 * Math.max(0, tug), 0, 0)), nry);
     nurse.root.visible = t > tNurse - 0.6 && away < 0.98;
     const collar = hero.root.localToWorld(V(-0.08, 1.42, 0.12));
     const grab = t > tGrabs - 0.1 && t < L(5) + 0.3;
     if (inA < 1 || away > 0) nurse.pose({ ...walkPose(t * 15, 1.2), lean: 0.1 });
-    else nurse.pose(P({ rh: grab ? toL(nurse, collar) : [0.25, 1.0, 0.3], lh: grab ? toL(nurse, collar.clone().add(V(0, 0.05, 0.08))) : [-0.25, 1.1, 0.3], lean: grab ? 0.2 + 0.06 * Math.sin(t * 30) : 0.05 }));
+    else nurse.pose(P({ rh: grab ? toL(nurse, collar) : [0.25, 1.0, 0.3], lh: grab ? toL(nurse, collar.clone().add(V(0, 0.05, 0.08))) : [-0.25, 1.1, 0.3], lean: grab ? 0.28 - 0.14 * tug : 0.05, nod: grab ? -0.1 : 0 }));
     face(nurse, t, 0.6, grab ? { eyes: "squint", mouth: Math.floor(t * 9) % 2 ? "shout" : "wavy", brow: -1.0, look: { x: 0.6, y: 0 } } : t > L(5) + 0.3 ? { eyes: "wide", mouth: "o", brow: 1.0, look: { x: 0.4, y: 0.3 } } : { eyes: "dot", mouth: "frown", brow: -0.5, look: { x: 0.6, y: 0 } });
   }
   // ------------------------------------------------ patients: sit, gasp, run
@@ -549,13 +609,18 @@ function frameA(t) {
       face(p, t, k * 0.4 + 0.2, t > tScream ? { eyes: "wide", mouth: "o", brow: 1.0, look: { x: 0.6, y: 0 } } : { eyes: "squint", mouth: "frown", brow: -0.6 }); }
     else { const ps = vl(PAT[k], OUT, run); poseAt(p, ps, facing(PAT[k], OUT)); p.pose({ ...walkPose(t * 18 + k, 1.4), lean: 0.2 }); face(p, t, 0.2, { eyes: "wide", mouth: "shout", brow: 1.0 }); }
   });
-  // ------------------------------------------------ the candy maker across the street
+  // ------------------------------------------------ the candy maker: laughs, smug, then SHOCKED as pink sugar blows across the street
   poseAt(rival, RIV_A, 0);
-  { const laugh = t > tLaughs - 0.1 && t < L(8);
-    const bob = laugh ? 0.03 * Math.abs(Math.sin(t * 13)) : 0;
-    rival.pose(P({ hipY: 0.78 - bob, rh: laugh ? [0.15, 0.85, 0.3] : [0.3, 1.0, 0.1], lh: laugh ? [-0.55, 1.35, 0.25] : [-0.3, 1.0, 0.1], lean: laugh ? -0.12 : 0, nod: laugh ? -0.15 : 0 }));
-    face(rival, t, 0.8, laugh ? { eyes: "happy", mouth: "big", brow: 0.6 } : t > tWho - 0.1 ? { eyes: "smug", mouth: "smirk", brow: 0.7 } : { eyes: "dot", mouth: "smirk", brow: 0.4 }); }
-  // ------------------------------------------------ John Wharton walks in and tastes a cloud
+  { const laugh = t > tLaughs - 0.1 && t < tWho - 0.05, smug = t >= tWho - 0.05 && t < L(8) + 0.05, shock = t >= L(8) + 0.05;
+    const bob = laugh ? 0.03 * Math.abs(Math.sin(t * 13)) : 0, jump = shock ? 0.12 * Math.exp(-6 * (t - L(8) - 0.05)) * Math.abs(Math.sin((t - L(8)) * 14)) : 0;
+    rival.root.position.y = jump;
+    const cheek = (s) => toL(rival, rival.headG.localToWorld(V(s * 0.34, -0.12, 0.2)));
+    rival.pose(P({ hipY: 0.78 - bob, rh: laugh ? [0.15, 0.85, 0.3] : smug ? [-0.18, 1.18, 0.24] : shock ? cheek(1) : [0.3, 1.0, 0.1], lh: laugh ? [-0.55, 1.35, 0.25] : smug ? [0.18, 1.12, 0.26] : shock ? cheek(-1) : [-0.3, 1.0, 0.1],
+      lean: laugh ? -0.12 : smug ? -0.06 : shock ? -0.18 : 0, nod: laugh ? -0.15 : smug ? -0.08 : 0, tilt: smug ? 0.16 : 0 }));
+    face(rival, t, 0.8, laugh ? { eyes: "happy", mouth: "big", brow: 0.6 } : smug ? { eyes: "smug", mouth: "smug", brow: 1.0 } : shock ? { eyes: "wide", mouth: "big", brow: 1.0 } : { eyes: "dot", mouth: "smirk", brow: 0.4 });
+    if (shock && t < L(8) + 1.2) { burst(pinkSmoke2, t, L(8) - 0.25, RIV_A.clone().add(V(-1.4, 1.6, 1.2)), { life: 1.0, spread: 1.4, rise: 0.4, size: 0.4, op: 0.55, stagger: 0.3 });
+      burst(sweatR, t, L(8) + 0.05, rival.headG.localToWorld(V(0, 0.3, 0)), { life: 0.7, spread: 0.6, rise: 0.5, gravity: 1.2, size: 0.1, op: 1, stagger: 0.2 }); } }
+  // ------------------------------------------------ John Wharton walks in and tastes a cloud: it MELTS
   if (t > L(8) + 0.5) {
     const inW = sstep(L(8) + 0.5, L(9) + 0.3, t), from = V(WHA_A.x + 2.4, 0, WHA_A.z + 1.6);
     const wp = vl(from, WHA_A, inW); poseAt(wharton, wp, inW < 1 ? facing(from, WHA_A) : -0.45);
@@ -563,84 +628,96 @@ function frameA(t) {
     const mouth = mouthW(wharton);
     if (inW < 1) { wharton.pose({ ...walkPose(t * 15, 1.1), lean: 0.08 }); face(wharton, t, 0.5, { eyes: "dot", mouth: "smile", brow: 0.3 }); }
     else {
-      const cp = take <= 0 ? null : t < tTastes - 0.2 ? vl(BOWL.clone().add(V(0.1, 0.12, 0)), wharton.root.localToWorld(V(0.25, 1.35, 0.35)), take) : vl(wharton.root.localToWorld(V(0.25, 1.35, 0.35)), mouth.clone().add(V(0.06, -0.02, 0.12)), sstep(tTastes - 0.2, tTastes + 0.1, t));
-      if (cp) { whCloud.visible = true; whCloud.position.copy(cp).add(V(0, 0.1, 0)); whCloud.scale.setScalar(t > tTastes + 0.2 ? 0.75 : 1); }
+      const hold = wharton.root.localToWorld(V(0.32, 1.3, 0.35));
+      const cp = take <= 0 ? null : t < tTastes - 0.2 ? vl(BOWL.clone().add(V(0.1, 0.12, 0)), hold, take) : vl(hold, mouth.clone().add(V(0.1, -0.12, 0.12)), sstep(tTastes - 0.2, tTastes + 0.1, t) * (t < tMelts10 ? 1 : 1 - sstep(tMelts10, tMelts10 + 0.4, t)));
+      if (cp) { whCloud.visible = true; whCloud.position.copy(cp).add(V(0, 0.08, 0)); whCloud.scale.setScalar(t > tTastes + 0.2 ? 0.75 : 1); spinCloud(whCloud, t); }
       const ecstatic = t > tMelts10 - 0.2;
       wharton.pose(P({ rh: cp ? toL(wharton, cp.clone().add(V(0, -0.08, 0))) : [0.3, 1.0, 0.1], lh: ecstatic ? [-0.4, 1.6, 0.3] : [-0.28, 1.0, 0.2], lean: ecstatic ? -0.1 : 0.05, nod: ecstatic ? -0.15 : 0 }));
       face(wharton, t, 0.5, ecstatic ? { eyes: "happy", mouth: "big", brow: 0.9, blush: true } : t > tTastes ? { eyes: "closed", mouth: "o", brow: 0.6 } : { eyes: "wide", mouth: "smile", brow: 0.6, look: { x: -0.6, y: -0.3 } });
-      if (ecstatic) burst(sparkA, t, tMelts10 - 0.2, mouth.clone().add(V(0, 0.1, 0.1)), { life: 0.9, spread: 0.5, rise: 0.3, size: 0.06, op: 1, stagger: 0.25 });
+      if (ecstatic) { loopBurst(sparkA, t, tMelts10 - 0.2, 0.8, mouth.clone().add(V(0, 0.15, 0.1)), { life: 0.9, spread: 0.7, rise: 0.4, size: 0.07, op: 1, stagger: 0.3 });
+        loopBurst(pinkSpark, t, tMelts10 - 0.1, 0.9, mouth.clone().add(V(0.1, 0.25, 0.1)), { life: 0.9, spread: 0.8, rise: 0.5, size: 0.06, op: 1, stagger: 0.3 });
+      }
     }
   }
-  // tooth buddy on the shelf: happy, then scared of all that sugar
   { const sc = t > tScream - 0.1; tooth.userData.face.material = sc ? TFM.scared : TFM.happy; tooth.position.y = 1.78 + (sc ? 0.006 * Math.sin(t * 40) : 0.02 * Math.abs(Math.sin(t * 4))); }
   const c0 = takeA(t);
   let c = { pos: c0.pos, look: c0.look, fov: c0.fov };
-  [[tSugar1, 0.05], [tDown1, 0.08], [tDentist2, 0.07], [tScream, 0.06], [tPatients3, 0.05], [t1897, 0.05], [tGrabs, 0.07], [tMore, 0.06], [tSpin5, 0.06], [tSmoke, 0.05], [tLaughs, 0.06], [tAir, 0.05], [tFaster1, 0.06], [tFaster2, 0.08], [tTastes, 0.05], [tMelts10, 0.07]].forEach(([tp, a]) => (c = pulse(c, t, tp - 0.04, a)));
+  [[0.22, 0.1], [tDown1, 0.08], [tDentist2, 0.07], [tScream, 0.06], [tPatients3, 0.05], [t1897, 0.05], [tGrabs, 0.08], [tMore, 0.06], [tSpin5, 0.06], [tSmoke, 0.05], [tLaughs, 0.06], [tAir, 0.05], [L(8) + 0.05, 0.1], [tFaster1, 0.06], [tFaster2, 0.08], [tTastes, 0.05], [tMelts10, 0.08]].forEach(([tp, a]) => (c = pulse(c, t, tp - 0.04, a)));
   return { ...c, mood: moodA(t), center: V(2.0, 0, -2.5), shadow: 11 };
 }
 
 // ================================================================== take B frame
-function frameB(t) {
+const inFreeze = (t) => t > tFz0 && t < tFz1;
+function frameB(tr) {
+  CAMSEG = "B";
+  const t = inFreeze(tr) ? tFz0 : tr;              // the freeze-zoom: the world stops, the camera keeps pushing
   hideAll();
-  [confetti, pinkB, goldB, smokeB, dustB].forEach(hide);
+  [confetti, pinkB, goldB, smokeB, dustB].forEach(hide); loot.forEach((l) => (l.m.visible = false));
   ticketSign.visible = nameSign.visible = subSign.visible = false; subDome.position.y = 0.05;
   const ang = t * 12;
-  spinHeadB.rotation.y = ang; machCloudB.scale.setScalar(1 + 0.05 * Math.sin(t * 6)); machCloudB.userData.inner.rotation.y = ang * 0.2;
-  burst(pinkB, t, -1, machB.position.clone().add(V(0, 0.45, 0)), { life: 0.9, spread: 0.3, rise: 0.2, size: 0.04, op: 0.9, stagger: 0.07 });
-  // board states
-  const n = Math.round(68655 * easeOut(clamp((t - tSixty + 0.1) / 1.6)));
-  redrawBoard(easel, t < L(14) ? "price" : t < L(16) ? "n" + (Math.round(n / 137) * 137 === n ? n : n - (n % 37)) : t < L(17) ? "how" : "soda");
-  if (t > tSixty && t < tSixty + 2.0) burst(goldB, t, tSixty, EASEL.clone().add(V(0, 0, 0.2)), { life: 0.9, spread: 0.7, rise: 0.3, size: 0.07, op: 1, stagger: 0.12 });
+  spinHeadB.rotation.y = ang; ringB.rotation.z = ang * 0.5; machCloudB.scale.setScalar(1 + 0.05 * Math.sin(t * 6)); spinCloud(machCloudB, t);
+  loopBurst(pinkB, t, -1, 1.6, machB.position.clone().add(V(0, 0.45, 0)), { life: 0.9, spread: 0.3, rise: 0.2, size: 0.04, op: 0.9, stagger: 0.7 });
+  // rim lights swell in for the twist
+  const rim = sstep(L(18) - 0.2, L(18) + 0.4, t) * (1 - sstep(L(21) + 0.3, L(21) + 0.9, t));
+  rimL.intensity = 7.5 * rim; rimR.intensity = 5.5 * rim;
+  // the counter rolls to 68,655 with coins and bills flying
+  const n = 68655 * easeOut(clamp((t - tSixty + 0.05) / COUNT_T));
+  redrawBoard(easel, t < L(14) ? "price" : t < tSixty - 0.05 ? "r0" : t < L(17) ? "r" + n.toFixed(2) : "soda");
+  if (t > tSixty && t < tSixty + COUNT_T + 1.4) {
+    const o = EASEL.clone().add(V(0.15, 0.1, 0.35));
+    loot.forEach((l, i) => { const t0 = tSixty + l.w * 0.55 + l.c * 0.3, u = t - t0; if (u < 0 || u > 1.25) return;
+      l.m.visible = true; l.m.position.set(o.x + (l.a - 0.35) * 2.0 * u, o.y + (1.6 + l.b * 1.2) * u - 2.6 * u * u, o.z + (0.4 + l.c * 0.9) * u);
+      l.m.rotation.set(u * (6 + l.a * 8), u * (4 + l.b * 6), u * 3); });
+    if (t > tSixty + COUNT_T - 0.1) burst(goldB, t, tSixty + COUNT_T - 0.1, EASEL.clone().add(V(0, 0.05, 0.2)), { life: 0.8, spread: 0.8, rise: 0.3, size: 0.09, op: 1, stagger: 0.15 });
+  }
 
   // ------------------------------------------------ hero behind the counter
   poseAt(hero, HERO_B, 0);
   let rh = [0.25, 1.0, 0.3], lh = [-0.25, 1.0, 0.3], f = { eyes: "happy", mouth: "grin", brow: 0.5 }, lean = 0.05, nod = 0, turn = 0;
-  bigCloud.visible = false; soda.visible = false; brush.visible = drill.visible = false;
+  bigCloud.visible = false; soda.visible = false; brush.visible = drill.visible = false; shades.visible = false;
   if (t < L(14)) {
-    // handing out clouds; waves
-    const hand = hero.root.localToWorld(V(0.3, 1.25 + 0.05 * Math.sin(t * 5), 0.55));
-    bigCloud.visible = true; bigCloud.scale.setScalar(0.55); bigCloud.position.copy(hand).add(V(0, 0.15, 0));
+    const hand = hero.root.localToWorld(V(0.42, 1.2 + 0.05 * Math.sin(t * 5), 0.45));
+    bigCloud.visible = true; bigCloud.scale.setScalar(0.55); bigCloud.position.copy(hand).add(V(0, 0.15, 0)); spinCloud(bigCloud, t);
     rh = toL(hero, hand); lh = [-0.35, 1.5 + 0.08 * Math.sin(t * 9), 0.25];
   } else if (t < L(17)) {
     f = t > tSixty ? { eyes: "happy", mouth: "big", brow: 0.8 } : { eyes: "wide", mouth: "grin", brow: 0.8, look: { x: 0.6, y: 0 } };
     rh = [0.35, 1.55 + 0.06 * Math.sin(t * 10), 0.25]; lh = [-0.35, 1.55 + 0.06 * Math.sin(t * 10 + 1), 0.25];
   } else if (t < L(18)) {
-    // a giant cloud next to a can of soda
-    const hand = hero.root.localToWorld(V(-0.25, 1.4, 0.5));
-    bigCloud.visible = true; bigCloud.scale.setScalar(1.25); bigCloud.position.copy(hand).add(V(0, 0.35, 0));
-    soda.visible = true; soda.position.set(HERO_B.x + 0.35, CTOP + 0.07, BOOTH.z + 0.15);
+    // a giant cloud held low beside him, next to a can of soda
+    const hand = hero.root.localToWorld(V(-0.42, 1.05, 0.45));
+    bigCloud.visible = true; bigCloud.scale.setScalar(1.15); bigCloud.position.copy(hand).add(V(0, 0.32, 0)); spinCloud(bigCloud, t);
+    soda.visible = true; soda.position.set(HERO_B.x + 0.38, CTOP + 0.07, BOOTH.z + 0.15);
     lh = toL(hero, hand); rh = t > tSoda - 0.2 ? toL(hero, soda.position.clone().add(V(0.12, 0.3, 0.05))) : [0.25, 1.0, 0.3];
-    f = t > L(18) ? { eyes: "squint", mouth: "smirk", brow: 0.6, look: { x: 0, y: 0 } } : { eyes: "happy", mouth: "grin", brow: 0.5 };
-    nod = t > L(18) ? 0.08 : 0; lean = t > L(18) ? 0.12 : 0.05;
+  } else if (t < L(19)) {
+    f = { eyes: "squint", mouth: "smirk", brow: 0.6 }; nod = 0.08; lean = 0.12;
   } else if (t < L(21)) {
-    // two dentists: brush and drill, grinning
     f = t > tDentists20 ? { eyes: "smug", mouth: "grin", brow: 0.7, look: { x: 0.4, y: 0 } } : { eyes: "wide", mouth: "o", brow: 0.9, look: { x: 0.7, y: 0 } };
     turn = 0.2;
-    if (t > tDentists20 - 0.2) { brush.visible = true; const hp = hero.root.localToWorld(V(-0.3, 1.45, 0.35)); brush.position.copy(hp); brush.rotation.set(0, 0, 0.3 + 0.1 * Math.sin(t * 8)); lh = toL(hero, hp.clone().add(V(0, -0.1, 0))); }
+    if (t > tDentists20 - 0.2) { brush.visible = true; const hp = hero.root.localToWorld(V(-0.34, 1.3, 0.35)); brush.position.copy(hp); brush.rotation.set(0, 0, 0.3 + 0.1 * Math.sin(t * 8)); lh = toL(hero, hp.clone().add(V(0, -0.1, 0))); }
   } else {
-    // to camera: wink, point; then slap SUBSCRIBE
+    // dark sunglasses snap on at "ask"; then one clean SUBSCRIBE slap
+    const snap = easeOut(clamp((t - tAsk + 0.05) / 0.14));
+    if (t > tAsk - 0.25) { shades.visible = true; shades.position.set(0, lerp(0.75, 0.035, snap), lerp(0.05, 0, snap)); shades.userData.glint.material.opacity = t > tAsk + 0.1 && t < tAsk + 0.5 ? Math.sin(PI * (t - tAsk - 0.1) / 0.4) : 0; }
     const reach = sstep(tSub - 0.35, tSub - 0.03, t), press = t > tSub ? Math.max(0, 1 - (t - tSub) / 0.25) : 0;
     subDome.position.y = 0.05 - 0.035 * press;
     const bw = subBtn.position.clone().add(V(0, 0.12 - 0.04 * press, 0));
-    rh = reach > 0 ? toL(hero, vl(hero.root.localToWorld(V(0.25, 1.0, 0.3)), bw, reach)) : t > tAsk - 0.1 ? [0.18, 1.45, 0.55] : [0.25, 1.0, 0.3];
+    rh = reach > 0 ? toL(hero, vl(hero.root.localToWorld(V(0.25, 1.0, 0.3)), bw, reach)) : t > tAsk - 0.3 && t < tAsk + 0.1 ? toL(hero, hero.headG.localToWorld(V(0.3, 0.1, 0.3))) : [0.25, 1.0, 0.3];
     lean = 0.08 + 0.2 * reach;
-    f = t > tSub ? { eyes: "happy", mouth: "grin", brow: 0.6 } : t > tInvented21 - 0.1 ? { eyes: "wink", mouth: "grin", brow: 0.6, blush: true } : t > tPut21 - 0.1 ? { eyes: "smug", mouth: "smirk", brow: 0.6 } : { eyes: "dot", mouth: "smile", brow: 0.3 };
+    f = t > tSub ? { eyes: "happy", mouth: "grin", brow: 0.6 } : t > tAsk ? { eyes: "dot", mouth: "smirk", brow: 0.6 } : t > tPut21 - 0.1 ? { eyes: "smug", mouth: "smirk", brow: 0.6 } : { eyes: "dot", mouth: "smile", brow: 0.3 };
     if (t > tSub) burst(confetti, t, tSub, subBtn.position.clone().add(V(0, 0.15, 0)), { life: 0.9, spread: 0.6, rise: 0.7, size: 0.08, op: 1, stagger: 0.3 });
   }
   hero.pose(P({ rh, lh, lean, nod, turn })); face(hero, t, 0.3, f);
-  // Wharton helps at the counter (until the crowd shows)
+  // the button only exists for the end card, and leaves once the SUBSCRIBED sign is up
+  { const pin = popIn(t, L(22) - 0.35, 0.3) * (1 - sstep(tSub + 0.45, tSub + 0.7, t)); subBtn.visible = pin > 0.01; subBtn.scale.setScalar(Math.max(0.01, pin)); }
   poseAt(wharton, WHA_B, 0.25);
   wharton.pose(P({ rh: [0.25, 1.15 + 0.05 * Math.sin(t * 7), 0.4], lh: [-0.25, 1.0, 0.3], lean: 0.05 }));
   face(wharton, t, 0.5, t > tSixty && t < L(16) ? { eyes: "happy", mouth: "big", brow: 0.8 } : { eyes: "happy", mouth: "smile", brow: 0.4 });
   if (t > L(19) - 0.3) wharton.root.visible = false;
   // ------------------------------------------------ the candy maker: thumbs down, then the jaw on the floor
   poseAt(rival, RIV_B, 0.6);
-  { const jawT = tJaw - 0.05;
-    const doubt = t > L(13) - 0.2 && t < L(14) + 0.6;
-    const shocked = t > tSixty - 0.1;
-    rival.pose(P({ rh: doubt ? [0.32, 1.15, 0.35] : shocked ? [0.38, 1.5, 0.2] : [0.3, 1.0, 0.1], lh: shocked ? [-0.38, 1.5, 0.2] : [-0.3, 1.0, 0.1], lean: shocked ? -0.1 : 0.02 }));
-    face(rival, t, 0.8, t > jawT ? { eyes: "wide", mouth: "big", brow: 1.0 } : shocked ? { eyes: "wide", mouth: "o", brow: 1.0 } : doubt ? { eyes: "smug", mouth: "smirk", brow: 0.7 } : { eyes: "squint", mouth: "smirk", brow: 0.4, look: { x: 0.6, y: 0 } });
-    if (doubt) { showPop(ticketSign, t, tEveryone, 0.55); ticketSign.position.copy(RHB).add(V(0.25, 0.42, 0.2)); ticketSign.rotation.z = 0.08 * Math.sin(t * 3); }
+  { const jawT = tJaw - 0.05, doubt = t > L(13) - 0.2 && t < L(14) + 0.6, shocked = t > tSixty - 0.1;
+    rival.pose(P({ rh: doubt ? [0.32, 1.15, 0.35] : shocked ? [0.38, 1.5, 0.2] : [0.3, 1.0, 0.1], lh: shocked ? [-0.38, 1.5, 0.2] : [-0.3, 1.0, 0.1], lean: shocked ? -0.12 : 0.02 }));
+    face(rival, t, 0.8, t > jawT ? { eyes: "wide", mouth: "big", brow: 1.0 } : shocked ? { eyes: "wide", mouth: "o", brow: 1.0 } : doubt ? { eyes: "smug", mouth: "smug", brow: 0.9 } : { eyes: "squint", mouth: "smirk", brow: 0.4, look: { x: 0.6, y: 0 } });
     jaw.visible = t > jawT && t < L(17);
     if (jaw.visible) { const m0 = mouthW(rival); const u = t - jawT, fall = 0.45; let y;
       if (u < fall) y = lerp(m0.y - 0.05, 0.1, (u / fall) ** 2); else { const v = u - fall; y = 0.1 + Math.abs(Math.sin(v * 9)) * 0.18 * Math.exp(-4 * v); }
@@ -651,12 +728,11 @@ function frameB(t) {
   if (t > tAnother - 0.35) {
     const inL = sstep(tAnother - 0.35, tAnother + 0.05, t);
     poseAt(lascaux, vl(V(LAS_B.x + 1.6, 0, LAS_B.z), LAS_B, inL), -0.3);
-    const tools = t > tDentists20 - 0.2;
-    const dp = lascaux.root.localToWorld(V(0.32, 1.4, 0.35));
+    const tools = t > tDentists20 - 0.2, dp = lascaux.root.localToWorld(V(0.36, 1.25, 0.35));
     if (tools) { drill.visible = true; drill.position.copy(dp); drill.rotation.set(0, -0.3, 0.4 + 0.05 * Math.sin(t * 40)); }
     lascaux.pose(P({ rh: tools ? toL(lascaux, dp.clone().add(V(-0.05, -0.02, 0))) : [0.32, 1.55, 0.3], lh: [-0.32, 1.55, 0.3], lean: 0.02 }));
     face(lascaux, t, 0.9, tools ? { eyes: "smug", mouth: "grin", brow: 0.7, look: { x: -0.5, y: 0 } } : { eyes: "happy", mouth: "big", brow: 0.8 });
-    if (t < tDentists20 - 0.2) { showPop(nameSign, t, tAnother - 0.1, 0.55); nameSign.position.copy(LHB).add(V(0, 0.5, 0.25)); }
+    if (t < tDentists20 - 0.2) { showPop(nameSign, t, tAnother - 0.1, 0.55); nameSign.position.copy(LHB).add(V(0.35, 0.72, 0.25)); }
     if (t > tAnother - 0.1 && t < tAnother + 0.9) burst(goldB, t, tAnother - 0.1, LHB.clone().add(V(0, 0.2, 0.1)), { life: 0.8, spread: 0.6, rise: 0.3, size: 0.07, op: 1, stagger: 0.25 });
   }
   toothB.position.set(BOOTH.x + 0.75, CTOP + 0.07, BOOTH.z + 0.25); toothB.rotation.y = -0.3;
@@ -674,51 +750,119 @@ function frameB(t) {
     c.pose(P({ hipY: 0.78 - 0.02 * Math.abs(Math.sin(t * 5 + k)), rh: cheer ? [0.35, 1.6, 0.2] : [0.3, 1.0, 0.1], lh: cheer ? [-0.35, 1.6, 0.2] : [-0.3, 1.0, 0.1], turn: 0.1 * Math.sin(t * 1.3 + k) }));
     if (k % 4 === (Math.floor(t * 3) % 4)) face(c, t, k * 0.3, cheer ? { eyes: "happy", mouth: "big", brow: 0.6 } : { eyes: k % 3 ? "dot" : "happy", mouth: "smile", brow: 0.3 });
   });
-  const c0 = takeB(t);
+  const c0 = takeB(tr);
   let c = { pos: c0.pos, look: c0.look, fov: c0.fov };
-  [[t1904, 0.06], [tFloss, 0.06], [tCents, 0.05], [tHalf, 0.05], [tFlop, 0.07], [tLine, 0.04], [tGrows, 0.04], [tSixty, 0.07], [tJaw, 0.06], [tFloor, 0.08], [tHoles, 0.05], [tSoda, 0.06], [tAnother, 0.07], [tRotted, 0.06], [tInvented21, 0.06], [tSub, 0.08]].forEach(([tp, a]) => (c = pulse(c, t, tp - 0.04, a)));
-  if (t > tSub - 0.2) { showPop(subSign, t, tSub + 0.05, 0.38); subSign.position.copy(HHB).add(V(0, 0.62, 0.75)); subSign.lookAt(c0.pos); }
+  if (inFreeze(tr)) c.fov *= 1 - 0.24 * easeOut(clamp((tr - tFz0) / 0.35));
+  [[t1904, 0.06], [tFloss, 0.06], [tCents, 0.06], [tHalf, 0.05], [tFlop, 0.07], [tLine, 0.04], [tGrows, 0.04], [tSixty, 0.07], [tSixty + COUNT_T, 0.08], [tJaw, 0.06], [tFloor, 0.08], [tSoda, 0.06], [tAnother, 0.08], [tAsk, 0.07], [tSub, 0.08]].forEach(([tp, a]) => (c = pulse(c, tr, tp - 0.04, a)));
   return { ...c, mood: moodB(t), center: V(1.5, 0, -3.0), shadow: 13 };
 }
 
-// ================================================================== thumbnail + fact cards
+// ================================================================== take C frame: through the spinner holes
+function frameC(t) {
+  CAMSEG = "C"; hideAll();
+  [dustC, glowC].forEach(hide);
+  drum.rotation.y = t * 1.3; drum.updateMatrixWorld(true);
+  for (const th of threads) { const u = clamp((t - tFlings + 0.1 - (th.k % 4) * 0.05 - th.j * 0.08) / 1.5); th.m.visible = u > 0.01; th.m.geometry.setDrawRange(0, Math.floor(th.n * easeOut(u) / 6) * 6); }
+  const hs = sstep(tHair - 0.35, tHair + 0.15, t); hairStrand.visible = hs > 0.01; hairStrand.position.set(lerp(-3.5, 0, hs), 0, 0.15);
+  loopBurst(dustC, t, tC0 - 3, 3, V(0, 0, 2.2), { life: 3, spread: 3, rise: 0.4, size: 0.04, op: 0.8, stagger: 0.9 });
+  loopBurst(glowC, t, tC0 - 2, 2, V(0, -0.3, 0), { life: 2, spread: 1.4, rise: 0.8, size: 0.6, op: 0.25, stagger: 0.7 });
+  const c0 = takeC(t);
+  const pos = c0.pos.clone().applyMatrix4(drum.matrixWorld), look = c0.look.clone().applyMatrix4(drum.matrixWorld);
+  let c = { pos, look, fov: c0.fov };
+  [[tMelts16, 0.05], [tHoles, 0.06], [tThinner, 0.05], [tHair, 0.07]].forEach(([tp, a]) => (c = pulse(c, t, tp - 0.04, a)));
+  return { ...c, mood: "macro", center: V(0, 0, 0), shadow: 6 };
+}
+
+// ================================================================== overlays: hook impact, macro labels, freeze, fact pill
 const THUMB = new URLSearchParams(location.search).has("thumb");
+const CLIPCHECK = false;
 function thumbText() {
   const g = octx; g.save(); g.textAlign = "center"; g.lineJoin = "round";
   const line = (txt, y, size, fill, stroke = "#14110f", sw = 0.2, rot = 0) => { g.save(); g.translate(W / 2, y); g.rotate(rot); g.font = `700 ${size}px Fredoka, sans-serif`; g.lineWidth = size * sw; g.strokeStyle = stroke; g.strokeText(txt, 0, 0); g.fillStyle = fill; g.fillText(txt, 0, 0); g.restore(); };
-  line("WHY", H * 0.085, 120, "#ffffff");
-  line("COTTON CANDY", H * 0.165, 132, "#ff8ac8");
-  line("EXISTS 🍭", H * 0.245, 120, "#ffd23f", "#14110f", 0.2, -0.03);
+  line("WHY", H * 0.085, 120, "#ffffff"); line("COTTON CANDY", H * 0.165, 132, "#ff8ac8"); line("EXISTS 🍭", H * 0.245, 120, "#ffd23f", "#14110f", 0.2, -0.03);
   g.restore();
 }
+const toScreen = (p) => { const v = p.clone().project(camera); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, z: v.z }; };
+function impactLines(t, t0, centre, dur = 0.45) {
+  const u = (t - t0) / dur; if (u < 0 || u > 1) return;
+  const g = octx, rn = mulberry(Math.floor(t0 * 100)); g.save(); g.translate(centre.x, centre.y); g.globalAlpha = 1 - u;
+  for (let k = 0; k < 22; k++) { const a = k * 2 * PI / 22 + (rn() - 0.5) * 0.15, r0 = 260 + rn() * 120 + u * 140, r1 = r0 + 160 + rn() * 220, w = 10 + rn() * 14;
+    g.beginPath(); g.moveTo(Math.cos(a - 0.02) * r0, Math.sin(a - 0.02) * r0); g.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); g.lineTo(Math.cos(a + 0.02) * r0, Math.sin(a + 0.02) * r0); g.closePath();
+    g.fillStyle = "#ffffff"; g.strokeStyle = "#14110f"; g.lineWidth = 5; g.fill(); g.stroke(); void w; }
+  g.restore();
+}
+function chip(txt, x, y, t, t0, col = "#ff4a98", rot = 0) {
+  const p = popIn(t, t0, 0.25); if (p <= 0.01) return;
+  const g = octx; g.save(); g.translate(x, y); g.rotate(rot); g.scale(p, p); g.font = "700 58px Fredoka, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  const w = g.measureText(txt).width + 70; g.fillStyle = "rgba(20,17,15,0.35)"; g.beginPath(); g.roundRect(-w / 2 + 6, -46 + 8, w, 92, 46); g.fill();
+  g.fillStyle = col; g.strokeStyle = "#14110f"; g.lineWidth = 7; g.beginPath(); g.roundRect(-w / 2, -46, w, 92, 46); g.fill(); g.stroke();
+  g.fillStyle = "#ffffff"; g.fillText(txt, 0, 4); g.restore();
+}
 const FACTS = [
-  [t1897 - 0.1, "Dr. William Morrison + candy", "maker John C. Wharton, Tennessee"],
-  [L(11) + 0.4, "1904 St. Louis World's Fair:", "sold as \"Fairy Floss\""],
-  [tSixty + 0.2, "68,655 boxes sold", "at 25¢ each!"],
-  [L(17) + 0.2, "1 serving ≈ 28 g of sugar,", "a can of soda ≈ 39 g"],
-  [tAnother, "Dentist Josef Lascaux named it", "\"cotton candy\" in the 1920s"],
-  [L(21) + 0.3, "Brush after sweets! 🪥", "Cotton candy day: December 7"],
+  [t1897 - 0.1, "1897 · Dr. William Morrison + John C. Wharton"],
+  [L(12) + 0.15, "1904 World's Fair · sold as \"Fairy Floss\""],
+  [tSixty + COUNT_T + 0.1, "68,655 boxes sold at 25¢ each!"],
+  [L(17) + 0.2, "1 serving ≈ 28 g sugar · a soda ≈ 39 g"],
+  [tAnother + 0.1, "Dentist Josef Lascaux named it in the 1920s"],
 ];
-function factCards(t) {
+const PILL_Y = Math.round(H * 0.628);
+function factPill(t) {
   for (let i = 0; i < FACTS.length; i++) {
-    const [t0, a, b] = FACTS[i], t1 = Math.min(t0 + 3.2, (FACTS[i + 1] || [1e9])[0] - 0.1, DUR - 0.3);
+    const [t0, txt] = FACTS[i]; let t1 = Math.min(t0 + 3.0, (FACTS[i + 1] || [1e9])[0] - 0.1, L(22) - 0.3); if (t0 < tC0 && t1 > tC0 - 0.1) t1 = tC0 - 0.1;
     if (t < t0 || t > t1) continue;
-    const p = popIn(t, t0, 0.3), out = 1 - sstep(t1 - 0.25, t1, t); const k = Math.max(0.01, p) * out; if (k <= 0.01) continue;
-    const g = octx; g.save(); g.translate(W / 2, H * 0.715); g.scale(k, k); g.rotate(-0.02 + 0.01 * Math.sin(t * 3));
-    const bw = W * 0.86, bh = 190; g.fillStyle = "rgba(20,17,15,0.35)"; g.beginPath(); g.roundRect(-bw / 2 + 8, -bh / 2 + 10, bw, bh, 40); g.fill();
-    const gr = g.createLinearGradient(0, -bh / 2, 0, bh / 2); gr.addColorStop(0, "#fff36a"); gr.addColorStop(1, "#ffc21a"); g.fillStyle = gr; g.strokeStyle = "#14110f"; g.lineWidth = 9; g.beginPath(); g.roundRect(-bw / 2, -bh / 2, bw, bh, 40); g.fill(); g.stroke();
-    g.fillStyle = "#ff3a6a"; g.beginPath(); g.roundRect(-bw / 2 + 22, -bh / 2 - 34, 230, 66, 24); g.fill(); g.stroke();
-    g.font = "700 44px Fredoka, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#ffffff"; g.fillText("💡 FACT", -bw / 2 + 137, -bh / 2 + 2);
-    g.fillStyle = "#14110f"; g.font = "700 50px Fredoka, sans-serif"; g.fillText(a, 0, -22); g.fillText(b, 0, 46); g.restore();
+    const k = Math.max(0.01, popIn(t, t0, 0.25)) * (1 - sstep(t1 - 0.2, t1, t)); if (k <= 0.01) continue;
+    const g = octx; g.save(); let size = 40; g.font = `700 ${size}px Fredoka, sans-serif`;
+    while (g.measureText(txt).width > W * 0.74 && size > 28) { size -= 2; g.font = `700 ${size}px Fredoka, sans-serif`; }
+    const tw = g.measureText(txt).width, bw = tw + 120, bh = 76;
+    g.translate(W / 2, PILL_Y); g.scale(k, k);
+    g.fillStyle = "rgba(20,17,15,0.3)"; g.beginPath(); g.roundRect(-bw / 2 + 4, -bh / 2 + 6, bw, bh, bh / 2); g.fill();
+    const gr = g.createLinearGradient(0, -bh / 2, 0, bh / 2); gr.addColorStop(0, "#fff36a"); gr.addColorStop(1, "#ffc21a");
+    g.fillStyle = gr; g.strokeStyle = "#14110f"; g.lineWidth = 5; g.beginPath(); g.roundRect(-bw / 2, -bh / 2, bw, bh, bh / 2); g.fill(); g.stroke();
+    g.fillStyle = "#ff3a6a"; g.beginPath(); g.arc(-bw / 2 + bh / 2, 0, bh / 2 - 8, 0, 7); g.fill();
+    g.textAlign = "center"; g.textBaseline = "middle"; g.font = "700 34px Fredoka, sans-serif"; g.fillStyle = "#fff"; g.fillText("💡", -bw / 2 + bh / 2, 2);
+    g.font = `700 ${size}px Fredoka, sans-serif`; g.fillStyle = "#14110f"; g.fillText(txt, bh / 2 - 20, 3); g.restore();
   }
 }
-const thumbSeg = { t0: -1, t1: 1e9, show: [setB], flash: 0, push: 0, setup: () => { const c = frameB(L(12) + 0.6); return { ...c, ...FR(HHB.clone().add(V(0.15, 0.55, 0)), 3.4, 10, -4, 46) }; } };
+function freezeFx(t) {
+  if (!inFreeze(t)) return;
+  const u = (t - tFz0) / (tFz1 - tFz0), g = octx;
+  g.save(); g.filter = "saturate(0.55) contrast(1.12)"; g.drawImage(out, 0, 0); g.filter = "none";
+  const vg = g.createRadialGradient(W / 2, H * 0.38, W * 0.3, W / 2, H * 0.45, H * 0.62); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(20,0,20,0.6)"); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  if (u < 0.12) { g.fillStyle = `rgba(255,255,255,${0.5 * (1 - u / 0.12)})`; g.fillRect(0, 0, W, H); }
+  g.restore();
+  chip("🍭 MADE IT  →  FIXED IT 🦷", W / 2, H * 0.045, t, tFz0 + 0.05, "#8a4ac8", -0.03);
+  chip("IRONY! 😂", W * 0.76, H * 0.105, t, tFz0 + 0.35, "#e82020", 0.06);
+}
+function clipCheck() {
+  for (const ch of ALL) { if (!ch.root.visible) continue;
+    const hc = ch.headG.getWorldPosition(new THREE.Vector3()), s = toScreen(hc); if (s.z > 1 || s.x < -200 || s.x > W + 200 || s.y < -200 || s.y > H + 200) continue;
+    const top = toScreen(hc.clone().add(V(0, 0.62, 0))), dist = camera.position.distanceTo(hc);
+    const bad = top.y < H * 0.02 || s.x < W * 0.06 || s.x > W * 0.94, band = dist < 6 && s.y > H * 0.58 && s.y < H * 0.75;
+    if (bad || band) { octx.save(); octx.strokeStyle = bad ? "#ff0000" : "#ff9900"; octx.lineWidth = 10; octx.strokeRect(s.x - 60, s.y - 60, 120, 120); octx.restore(); } }
+}
+function post(t) {
+  if (CAMSEG === "A") { const sp = toScreen(BOWL.clone().add(V(0.15, 0.55, -0.15))); impactLines(t, 0.2, sp); impactLines(t, tDown1 - 0.05, sp, 0.35); }
+  if (CAMSEG === "C") {
+    if (t > tHoles + 0.15 && t < tThreads) { const k = Math.sin(PI * clamp((t - tHoles - 0.15) / (tThreads - tHoles - 0.15))); octx.fillStyle = `rgba(255,200,230,${0.7 * k})`; octx.fillRect(0, 0, W, H); }
+    if (t < tHoles + 0.1) chip("🔥 HOT SUGAR", W * 0.32, H * 0.1, t, tMelts16, "#ff7a2a", -0.04);
+    if (t > tHoles - 0.2) chip("🕳️ TINY HOLES", W * 0.66, H * 0.1, t, tHoles - 0.15, "#2b8eff", 0.03);
+    if (t > tThinner - 0.1) chip("🧵 THINNER THAN A HAIR!", W / 2, H * 0.19, t, tThinner - 0.05, "#ff4a98", -0.02);
+  }
+  if (CAMSEG === "A" && t > tMelts10 - 0.05 && t < L(11) - 0.15) chip("MELTS! ✨", W * 0.3, H * 0.09, t, tMelts10, "#ff4a98", -0.05);
+  if (CAMSEG === "B" && t > tEveryone - 0.05 && t < L(14) + 0.3) chip("IT'LL FLOP! 👎", W * 0.5, H * 0.09, t, tEveryone, "#d8241a", 0.04);
+  if (CAMSEG === "B" && t > tSub) chip("SUBSCRIBED! 🔔", W / 2, H * 0.1, t, tSub + 0.05, "#e82020", -0.03);
+  freezeFx(t); factPill(t);
+  if (CLIPCHECK) clipCheck();
+}
+const thumbSeg = { t0: -1, t1: 1e9, show: [setB], flash: 0, push: 0, setup: () => { const c = frameB(L(12) + 0.6); return { ...c, ...FR(HHB.clone().add(V(0.15, 0.6, 0)), 3.4, 10, -4, 46) }; } };
 
 installFrames({
   segments: THUMB ? [thumbSeg] : [
     { t0: -1, t1: tCut + 0.12, show: [setA], setup: (t) => frameA(t), push: 0 },
-    { t0: tCut, t1: DUR + 1, show: [setB], setup: (t) => frameB(t), push: 0, flash: 0.5 },
+    { t0: tCut, t1: tC0 + 0.15, show: [setB], setup: (t) => frameB(t), push: 0, flash: 0.5 },
+    { t0: tC0, t1: tC1 + 0.15, show: [setC], setup: (t) => frameC(t), push: 0, flash: 0.6 },
+    { t0: tC1, t1: DUR + 1, show: [setB], setup: (t) => frameB(t), push: 0, flash: 0.5 },
   ],
-  allSets: [setA, setB], flash: true, sat: 1.18, post: THUMB ? thumbText : factCards,
-  warm: THUMB || new URLSearchParams(location.search).has("nowarm") ? [] : [0.3, 2.5, 4.5, 7, 9.5, 11.5, 14, 16.5, 18.5, 20.5, 23, 25.5, 27.5, 29.5, 31.5, 34, 36.5, 39, 41.5, 44, 46.5, 49, 51.5, 54, 56.5, 59, 61.5, 63.5],
+  allSets: [setA, setB, setC], flash: true, sat: 1.18, post: THUMB ? thumbText : post,
+  warm: THUMB || new URLSearchParams(location.search).has("nowarm") ? [] : [0.3, 2.5, 4.5, 7, 9.5, 11.5, 14, 16.5, 18.5, 20.5, 23, 25.5, 27.5, 29.5, 31.5, 34, 36.5, 39, 42.5, 44.5, 46.5, 49, 51.5, 54, 56.5, 59, 61.5],
 });

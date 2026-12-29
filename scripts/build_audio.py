@@ -334,6 +334,7 @@ def main():
         "voice": voice,
         "caption_y": PROJECT.get("caption_y"),
         "caption_maxw": PROJECT.get("caption_maxw"),
+        "caption_active": PROJECT.get("caption_active"),
         "lines": [dict(sp, text=lines[sp["line"] - 1]) for sp in spans],
         "words": [{k: w[k] for k in ("line", "text", "key", "start", "end", "accent")} for w in words],
         "cues": cues,

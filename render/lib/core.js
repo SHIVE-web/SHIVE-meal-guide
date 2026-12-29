@@ -532,20 +532,25 @@ export function drawCaption(t) {
   if (!c) return;
   const k = popIn(t, c.start - 0.05, 0.12);
   let size = CAP_SIZE; octx.font = `700 ${size}px Fredoka`;
-  const parts = c.words.map((w) => ({ txt: capClean(w.text), acc: w.accent }));
+  const parts = c.words.map((w) => ({ txt: capClean(w.text), acc: w.accent, w }));
   const full = parts.map((p) => p.txt).join(" ");
   while (octx.measureText(full).width > W * CAP_MAXW && size > CAP_MIN) { size -= 4; octx.font = `700 ${size}px Fredoka`; }
-  const total = octx.measureText(full).width;
+  const SPK = TL.caption_active ? 1.4 : 1;
+  const total = octx.measureText(full).width + (parts.length - 1) * (SPK - 1) * octx.measureText(" ").width;
   octx.save(); octx.translate(W / 2, CAP_Y); octx.scale(0.86 + 0.14 * k, 0.86 + 0.14 * k);
   let x = -total / 2;
   octx.textBaseline = "middle"; octx.textAlign = "left"; octx.lineJoin = "round";
   for (const p of parts) {
     const wpx = octx.measureText(p.txt).width;
+    // active-word pop (opt-in): the word being spoken grows, lifts and turns yellow
+    const on = TL.caption_active && c.words.length > 1 && t >= p.w.start - 0.03 && t < p.w.end + 0.05;
+    const ws = TL.caption_active ? (on ? 1 + 0.12 * popIn(t, p.w.start - 0.03, 0.1) : 0.96) : 1;
+    octx.save(); octx.translate(x + wpx / 2, on ? -size * 0.05 : 0); octx.scale(ws, ws); const xx = -wpx / 2;
     octx.save(); octx.shadowColor = "rgba(0,0,0,0.5)"; octx.shadowBlur = 14; octx.shadowOffsetY = 6;
-    octx.lineWidth = size * 0.22; octx.strokeStyle = "#111"; octx.strokeText(p.txt, x, 0); octx.restore();
-    octx.lineWidth = size * 0.22; octx.strokeStyle = "#111"; octx.strokeText(p.txt, x, 0);
-    octx.fillStyle = p.acc ? "#ffd23f" : "#ffffff"; octx.fillText(p.txt, x, 0);
-    x += wpx + octx.measureText(" ").width;
+    octx.lineWidth = size * 0.22; octx.strokeStyle = "#111"; octx.strokeText(p.txt, xx, 0); octx.restore();
+    octx.lineWidth = size * 0.22; octx.strokeStyle = "#111"; octx.strokeText(p.txt, xx, 0);
+    octx.fillStyle = on || p.acc ? "#ffd23f" : "#ffffff"; octx.fillText(p.txt, xx, 0); octx.restore();
+    x += wpx + SPK * octx.measureText(" ").width;
   }
   octx.restore();
 }
