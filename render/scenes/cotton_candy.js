@@ -712,7 +712,7 @@ function factCards(t) {
     g.fillStyle = "#14110f"; g.font = "700 50px Fredoka, sans-serif"; g.fillText(a, 0, -22); g.fillText(b, 0, 46); g.restore();
   }
 }
-const thumbSeg = { t0: -1, t1: 1e9, show: [setB], flash: 0, push: 0, setup: () => { const c = frameB(L(17) + 0.6); return { ...c, ...FR(HHB.clone().add(V(-0.15, 0.05, 0)), 2.7, 4, -2, 46) }; } };
+const thumbSeg = { t0: -1, t1: 1e9, show: [setB], flash: 0, push: 0, setup: () => { const c = frameB(L(12) + 0.6); return { ...c, ...FR(HHB.clone().add(V(0.15, 0.55, 0)), 3.4, 10, -4, 46) }; } };
 
 installFrames({
   segments: THUMB ? [thumbSeg] : [
