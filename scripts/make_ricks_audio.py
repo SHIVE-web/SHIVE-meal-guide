@@ -103,12 +103,30 @@ def sfx():
     write(f"{S}/sub_drop.wav", sd * env(len(t), 0.001, 0.3))
 
 
+def sfx_bubble():
+    S = os.path.join(ROOT, "assets/sfx")
+    # bubble crackle: a quick run of bright little pops, like squeezing a sheet of bubble wrap
+    d = 1.1; out = np.zeros(int(d * SR)); r = np.random.default_rng(11)
+    for k in range(16):
+        st = 0.02 + k * 0.06 + r.uniform(-0.015, 0.015); f = r.uniform(900, 1800); tt = t_(0.05)
+        p = (np.sin(2 * np.pi * f * tt) * 0.5 + r.standard_normal(len(tt))) * np.exp(-tt * 140) * r.uniform(0.5, 1.0)
+        i = int(st * SR); out[i:i + len(p)] += p[: len(out) - i]
+    write(f"{S}/bubble_crackle.wav", out)
+    # dull press: a flat, popless squish (the bubble wrap that won't pop)
+    d = 0.35; tt = t_(d); q = lp(noise(d), 0.08) * np.exp(-tt * 9) + 0.4 * np.sin(2 * np.pi * 110 * tt) * np.exp(-tt * 14)
+    write(f"{S}/dull_press.wav", q * env(len(tt), 0.01, 0.1))
+
+
 def music():
     tl = json.load(open(os.path.join(ROOT, "build/timeline.json")))
     D = tl["duration"] + 1.0; t = t_(D); ws = tl["words"]
     L = lambda n: tl["lines"][n - 1]["start"]
     key = lambda k, line: next(w["start"] for w in ws if w["key"] == k and w["line"] == line)
-    t68, tTwist, tEnd = key("sixtyeight", 15), key("dentist", 19), key("out", 22) + 0.15
+    pj = json.load(open(os.path.join(ROOT, "inputs/project.json")))
+    # music_peaks: [[word, line], [word, line]] = the big reveal and the twist; music_end: [word, line] = dead stop
+    (k1, l1), (k2, l2) = pj.get("music_peaks", [["sixtyeight", 15], ["dentist", 19]])
+    ke, le = pj.get("music_end", ["out", 22])
+    t68, tTwist, tEnd = key(k1, l1), key(k2, l2), key(ke, le) + 0.15
     # drone: A1 + E2 through a slowly breathing low-pass, plus a sub
     ph = 2 * np.pi * t
     saw = sum(np.sin(k * 55.0 * ph) / k for k in range(1, 12)) + 0.6 * sum(np.sin(k * 82.41 * ph * 1.002) / k for k in range(1, 8))
@@ -139,5 +157,6 @@ def music():
 
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "all"
-    if what in ("sfx", "all"): sfx()
+    if what in ("sfx", "all"): sfx(); sfx_bubble()
+    if what == "bubble": sfx_bubble()
     if what in ("music", "all"): music()
