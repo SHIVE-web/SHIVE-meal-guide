@@ -590,6 +590,5 @@
  "word_shift": [],
  "trim_db": -36,
  "caption_active": true,
- "max_gap": 0.13,
  "music_gap_lift": 1.0
 }

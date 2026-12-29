@@ -3,7 +3,7 @@
 #
 #  1. synth SFX (spin-up, fabric grab, metal hum, smug chuckle, "?" pop, counter ticks, turbine, riser,
 #     irony sting, slide-snap, sub drop)                                   scripts/make_ricks_audio.py sfx
-#  2. voice: silence trim, every pause between words clamped (max_gap in inputs/project.json),
+#  2. voice: silence trim, every pause between words kept natural (only dead air trimmed),
 #     pitch beats, presence EQ + light compression, word alignment, narration-energy track,
 #     SFX cue map, timeline                                                scripts/build_audio.py
 #  3. music bed: low drone + 100 bpm pulse, ducked under every word, rising into 68,655 and the twist,
