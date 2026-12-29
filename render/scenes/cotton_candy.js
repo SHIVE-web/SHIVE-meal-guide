@@ -8,7 +8,7 @@ import {
   THREE, W, H, DUR, clamp, lerp, sstep, easeIO, easeOut, V, mulberry, popIn, wt, LS,
   scene, canvasTex, speckle, TEX, M, withOutline, mesh, box, cyl, MOODS,
   makeStick, blinkAt, signText, makeBoard, redrawBoard, makePuffs, burst,
-  P, walkPose, cam, makeRig, installFrames, octx, out, moodTrack, LOOK, glowSprite, HEAD_R, camera,
+  P, walkPose, cam, makeRig, installFrames, octx, out, moodTrack, LOOK, glowSprite, HEAD_R, camera, energyAt, ePeak,
 } from "../lib/core.js";
 LOOK.skewLines = true;
 
@@ -337,11 +337,15 @@ const soda = new THREE.Group(); setB.add(soda);
   const lb = makeBoard(0.2, 0.14, (g, w, h) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); signText(g, "SODA", w / 2, h / 2 + 4, h * 0.5, "#e8303a", null); }, { frame: false, glow: 0.6, parent: soda }); lb.position.set(0, 0.17, 0.08); }
 const toothB = makeTooth(setB, 1.2);
 const jaw = new THREE.Group(); setB.add(jaw);
-{ const j = mesh(new THREE.TorusGeometry(0.1, 0.035, 10, 20, PI), M.std(0xff8a9a, { roughness: 0.5 })); j.rotation.z = PI; jaw.add(j); withOutline(j, 0.004);
-  for (let k = 0; k < 5; k++) { const t = box(0.03, 0.035, 0.03, MAT.white, -0.07 + k * 0.035, -0.06 + 0.01 * Math.abs(k - 2), 0.0, jaw); }
-  const tg2 = mesh(new THREE.SphereGeometry(0.045, 10, 8), M.std(0xff5a7a)); tg2.scale.set(1.2, 0.5, 1); tg2.position.set(0, -0.07, 0.02); jaw.add(tg2); }
+const jawStretch = mesh(new THREE.CylinderGeometry(0.075, 0.1, 1, 28, 1, true), M.std(0x6a0a22, { roughness: 0.6, emissive: 0x3a0010, emissiveIntensity: 0.5, side: THREE.DoubleSide })); setB.add(jawStretch);
+const jawLips = []; for (const sx of [-1, 1]) { const l = mesh(new THREE.CylinderGeometry(0.038, 0.045, 1, 12), M.std(0xff8aa0, { roughness: 0.45 })); withOutline(l, 0.004); setB.add(l); jawLips.push(l); }
+{ const chin = mesh(new THREE.SphereGeometry(0.2, 28, 14, 0, PI * 2, PI / 2, PI / 2), M.std(0xfffaf4, { roughness: 0.5, emissive: 0xfffaf4, emissiveIntensity: 0.08 })); chin.scale.set(1.05, 0.7, 0.85); jaw.add(chin); withOutline(chin, 0.008);
+  const lip = mesh(new THREE.TorusGeometry(0.15, 0.03, 10, 28, PI), M.std(0xff7a92, { roughness: 0.5 })); lip.rotation.set(-PI / 2, 0, PI); lip.position.y = 0.005; jaw.add(lip);
+  for (let k = 0; k < 6; k++) box(0.04, 0.05, 0.03, MAT.white, -0.1 + k * 0.04, 0.03, 0.1 - 0.012 * Math.abs(k - 2.5), jaw);
+  const tongue = mesh(new THREE.SphereGeometry(0.1, 16, 10), M.std(0xff5a7a, { roughness: 0.45 })); tongue.scale.set(1, 0.32, 1.7); tongue.position.set(0, 0.02, 0.12); jaw.add(tongue); jaw.userData.tongue = tongue; }
 const ticketSign = signBoard(setB, 0.9, 0.24, "IT'LL FLOP! 👎", "#d8241a", 0.5);
-const nameSign = signBoard(setB, 1.2, 0.34, "\"COTTON CANDY\" 1921", "#8a4ac8", 0.42);
+const nameSign = makeBoard(1.5, 0.52, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = "#8a4ac8"; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 30); g.fill(); g.lineWidth = 8; g.strokeStyle = "#ffffff"; g.stroke();
+  signText(g, "\"COTTON CANDY\"", w / 2, h * 0.4, h * 0.3, "#ffffff", null); signText(g, "Dr. Josef Lascaux · 1921", w / 2, h * 0.76, h * 0.17, "#ffe0ff", null); }, { frame: false, glow: 0.9, parent: setB, transparent: true });
 const brush = new THREE.Group(); setB.add(brush);
 { box(0.05, 0.6, 0.04, M.std(0x2b8eff), 0, 0, 0, brush); const hd = box(0.08, 0.16, 0.08, MAT.white, 0, 0.36, 0.02, brush); for (let k = 0; k < 4; k++) box(0.012, 0.05, 0.06, M.std(0xffffff), -0.03 + k * 0.02, 0.38, 0.08, brush); }
 const drill = new THREE.Group(); setB.add(drill);
@@ -386,7 +390,16 @@ const threads = [];
 const hairStrand = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-2.2, 0.9, 2.0), V(-0.6, 0.6, 2.2), V(0.8, 0.45, 2.1), V(2.4, 0.2, 1.7)]), 60, 0.07, 10, false), M.std(0x6a3a1a, { roughness: 0.6 })); drum.add(hairStrand); withOutline(hairStrand, 0.01);
 const dustC = makePuffs(26, TEX.glowWhite, 0xffc8e8, THREE.AdditiveBlending); adopt(dustC, setC);
 const glowC = makePuffs(10, TEX.glowWarm, 0xff8ac8, THREE.AdditiveBlending); adopt(glowC, setC);
-{ const l = new THREE.PointLight(0xffa070, 6, 6, 1.5); l.position.set(0, 0, 0); drum.add(l); const l2 = new THREE.PointLight(0xff6ad0, 3, 9, 1.2); l2.position.set(1.5, 1.5, 3.5); setC.add(l2); }
+{ const l = new THREE.PointLight(0xffa070, 6, 6, 1.5); l.position.set(0, 0, 0); drum.add(l); const l2 = new THREE.PointLight(0xff6ad0, 3, 9, 1.2); l2.position.set(1.5, 1.5, 3.5); setC.add(l2);
+  const l3 = new THREE.PointLight(0xff3ac8, 16, 12, 1.2); l3.position.set(-3.2, 1.6, -2.2); setC.add(l3); const l4 = new THREE.PointLight(0x3ad8ff, 12, 12, 1.2); l4.position.set(3.0, -0.8, -2.4); setC.add(l4); }
+const FRES = (col, p = 2.4, k = 1.6) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { col: { value: new THREE.Color(col) }, k: { value: k } },
+  vertexShader: "varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }",
+  fragmentShader: `uniform vec3 col; uniform float k; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), ${p.toFixed(1)}); gl_FragColor = vec4(col * f * k, f); }` });
+const rimShell = mesh(new THREE.CylinderGeometry(DR * 1.015, DR * 1.015, 0.92, 72, 1, true), FRES(0xff6ad8, 2.2, 2.2), false, false); drum.add(rimShell);
+for (const y of [0.45, -0.45]) { const r = mesh(new THREE.TorusGeometry(DR, 0.062, 10, 72), FRES(0x7ae8ff, 1.6, 2.0), false, false); r.rotation.x = PI / 2; r.position.y = y; drum.add(r); }
+const beads = [];
+{ const rn = mulberry(31); for (let i = 0; i < 70; i++) { const th = threads[(i * 7) % threads.length]; const s = glowSprite(i % 3 ? 0xffd0ec : 0xfff4c8, 0.07 + rn() * 0.05, TEX.glowWhite, drum); beads.push({ s, th, o: rn(), v: 0.9 + rn() * 0.8 }); } }
+for (const th of threads) th.curve = th.m.geometry.parameters.path;
 
 // flying coins and dollar bills for the sales counter
 const BILL_TEX = canvasTex(128, 64, (g, w, h) => { g.fillStyle = "#7ad87a"; g.fillRect(0, 0, w, h); g.strokeStyle = "#2a7a3a"; g.lineWidth = 6; g.strokeRect(5, 5, w - 10, h - 10); signText(g, "$", w / 2, h / 2 + 3, h * 0.7, "#1e5a2a", null); });
@@ -400,8 +413,13 @@ const nurse = makeStick({ shirt: 0x4a7ad8, dress: 0x4a7ad8, apron: 0xffffff, hat
 { const c1 = box(0.1, 0.03, 0.02, MAT.red, 0, 0.42, HEAD_R + 0.06, nurse.headG); const c2 = box(0.03, 0.1, 0.02, MAT.red, 0, 0.42, HEAD_R + 0.06, nurse.headG); }
 const rival = makeStick({ shirt: 0xfff4e0, vest: 0xff5a8a, apron: 0xffffff, collar: true, bowtie: 0xffc83a, hat: "top", hatColor: 0xf5c400, shoes: 0x3a2418, faceBase: { browCol: "#2a1a10", browW: 15, mustache: true, cute: true }, cute: true });
 const wharton = makeStick({ shirt: 0xfff4e0, vest: 0x5ac87a, collar: true, bowtie: 0xffc83a, hat: "bowler", hatColor: 0x2a4a2a, shoes: 0x6a3a1a, faceBase: { browCol: "#5a3a1a", browW: 12, cute: true }, cute: true });
-const lascaux = makeStick({ shirt: 0xfafcff, vest: 0x8a4ac8, collar: true, bowtie: 0xff6a8a, hat: "tufts", hatColor: 0xd8d8e0, shoes: 0x6a3ab0, faceBase: { browCol: "#9a9aa8", browW: 14, mustache: true, cute: true }, cute: true });
-addMirror(lascaux);
+const lascaux = makeStick({ shirt: 0xfafcff, vest: 0x8a4ac8, collar: true, bowtie: 0xff6a8a, hat: "tufts", hatColor: 0xd8d8e0, shoes: 0x6a3ab0, faceBase: { browCol: "#b8b8c4", browW: 17, mustache: true, cute: true, oneBrow: true }, cute: true });
+lascaux.root.scale.setScalar(0.93);
+{ const wire = M.std(0xd8a840, { roughness: 0.25, metalness: 0.9 }), glass = new THREE.MeshPhysicalMaterial({ color: 0xcfe8ff, transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0, clearcoat: 1 });
+  for (const sx of [-1, 1]) { const r = mesh(new THREE.TorusGeometry(0.085, 0.011, 8, 28), wire); r.position.set(sx * 0.11, 0.03, 0.385); r.rotation.y = sx * 0.3; lascaux.headG.add(r);
+    const gl = mesh(new THREE.CircleGeometry(0.082, 24), glass, false, false); gl.position.copy(r.position).add(V(0, 0, 0.003)); gl.rotation.y = r.rotation.y; lascaux.headG.add(gl);
+    const arm = box(0.012, 0.012, 0.36, wire, sx * 0.385, 0.05, 0.17, lascaux.headG); arm.rotation.y = sx * -0.06; }
+  const br = mesh(new THREE.TorusGeometry(0.03, 0.009, 6, 12, PI), wire); br.position.set(0, 0.055, 0.405); lascaux.headG.add(br); }
 const patients = [0, 1].map((k) => { const p = makeStick({ shirt: [0xffc83a, 0xa85aff][k], hat: ["cap", "hair"][k], hatColor: [0x2b8eff, 0x3a2418][k], shoes: 0x3a2418, faceBase: { browCol: "#3a2418", browW: 12, cute: true }, cute: true });
   const b = mesh(new THREE.TorusGeometry(HEAD_R * 1.04, 0.04, 8, 30), MAT.white); p.headG.add(b);
   for (const s of [-1, 1]) { const kn = mesh(new THREE.SphereGeometry(0.06, 10, 8), MAT.white); kn.scale.set(1.3, 0.8, 0.8); kn.position.set(s * 0.06, HEAD_R + 0.05, 0); p.headG.add(kn); }
@@ -416,22 +434,34 @@ const ALL = [hero, nurse, rival, wharton, lascaux, ...patients, ...crowd];
 const HERO_A = V(MACH.x + 0.4, 0, MACH.z - 0.85);
 const NURSE_A = V(MACH.x - 0.42, 0, MACH.z - 0.75);
 const PAT = [V(BENCH.x - 0.4, 0, BENCH.z + 0.1), V(BENCH.x + 0.4, 0, BENCH.z + 0.1)];
-const RIV_A = V(SHOP.x - 0.2, 0, SHOP.z + 0.8);
+const RIV_A = V(SHOP.x - 0.2, 0, SHOP.z + 1.5);
 const WHA_A = V(MACH.x + 1.15, 0, MACH.z - 0.2);
 const HERO_B = V(BOOTH.x - 0.05, 0, BOOTH.z - 0.55);
 const WHA_B = V(BOOTH.x - 0.75, 0, BOOTH.z - 0.55);
 const RIV_B = V(-3.15, 0, -0.45);
-const LAS_B = V(BOOTH.x + 0.7, 0, BOOTH.z - 0.5);
+const LAS_B = V(BOOTH.x + 1.05, 0, BOOTH.z - 0.32);
 // the line: from the booth front, out to the right, around the side of the pavilion
 const QUEUE = (() => { const pts = [V(0.25, 0, -0.55), V(1.2, 0, -0.2), V(2.4, 0, -0.5), V(3.3, 0, -1.6), V(3.6, 0, -3.2), V(3.4, 0, -4.8), V(4.6, 0, -6.2), V(6.2, 0, -7.0), V(7.6, 0, -7.4), V(8.4, 0, -8.6), V(8.6, 0, -10.2)]; const curve = new THREE.CatmullRomCurve3(pts); return curve.getSpacedPoints(CROWD_N - 1); })();
 
 
 // sunglasses that snap on at the end, and two rim lights for the twist
 const shades = new THREE.Group(); hero.headG.add(shades); shades.visible = false;
-{ const lm = M.std(0x0a0a10, { roughness: 0.08, metalness: 0.6 });
-  for (const sx of [-1, 1]) { const l = mesh(new THREE.BoxGeometry(0.21, 0.13, 0.03), lm); l.position.set(sx * 0.125, 0, 0.395); l.rotation.y = sx * 0.33; shades.add(l); withOutline(l, 0.006); }
-  box(0.08, 0.025, 0.02, lm, 0, 0.03, 0.41, shades);
-  const gl = glowSprite(0xffffff, 0.12, TEX.glowWhite, shades); gl.position.set(-0.16, 0.035, 0.42); shades.userData.glint = gl; }
+{ const frameM = new THREE.MeshPhysicalMaterial({ color: 0x0c0c10, roughness: 0.18, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05 });
+  const lensM = new THREE.MeshPhysicalMaterial({ color: 0x141428, roughness: 0.02, metalness: 0.6, clearcoat: 1, emissive: 0x2a0a3a, emissiveIntensity: 0.35 });
+  const shape = (wt, wb, h, r) => { const s = new THREE.Shape(), x0 = -wt / 2, x1 = wt / 2, b0 = -wb / 2, b1 = wb / 2, y0 = -h / 2, y1 = h / 2;
+    s.moveTo(x0 + r, y1); s.lineTo(x1 - r, y1); s.quadraticCurveTo(x1, y1, x1, y1 - r); s.lineTo(b1, y0 + r); s.quadraticCurveTo(b1, y0, b1 - r, y0); s.lineTo(b0 + r, y0); s.quadraticCurveTo(b0, y0, b0, y0 + r); s.lineTo(x0, y1 - r); s.quadraticCurveTo(x0, y1, x0 + r, y1); return s; };
+  const rimG = new THREE.ExtrudeGeometry(shape(0.23, 0.19, 0.14, 0.035), { depth: 0.02, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 2, curveSegments: 6 });
+  const lensG = new THREE.ExtrudeGeometry(shape(0.195, 0.16, 0.11, 0.03), { depth: 0.008, bevelEnabled: false, curveSegments: 6 });
+  for (const sx of [-1, 1]) {
+    const piv = new THREE.Group(); piv.position.set(sx * 0.118, 0.035, 0.372); piv.rotation.set(-0.06, sx * 0.34, sx * -0.04); shades.add(piv);
+    const rim = mesh(rimG, frameM); rim.position.z = -0.006; piv.add(rim); withOutline(rim, 0.006);
+    const ln = mesh(lensG, lensM); ln.position.z = 0.017; piv.add(ln);
+    const hinge = box(0.05, 0.035, 0.03, frameM, sx * 0.12, 0.035, 0.0, piv); hinge.rotation.y = sx * 0.5;
+    const arm = box(0.018, 0.026, 0.38, frameM, sx * 0.392, 0.05, 0.16, shades); arm.rotation.y = sx * -0.05; withOutline(arm, 0.004); }
+  const bridge = mesh(new THREE.TorusGeometry(0.03, 0.012, 8, 14, PI), frameM); bridge.position.set(0, 0.062, 0.404); shades.add(bridge);
+  const gl = glowSprite(0xffffff, 0.16, TEX.glowWhite, shades); gl.position.set(-0.15, 0.06, 0.43); shades.userData.glint = gl;
+  const streak = mesh(new THREE.PlaneGeometry(0.03, 0.15), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }), false, false);
+  streak.position.set(-0.12, 0.035, 0.425); streak.rotation.z = -0.6; shades.add(streak); shades.userData.streak = streak; }
 const rimL = new THREE.DirectionalLight(0xff5ad8, 0), rimR = new THREE.DirectionalLight(0x5ad8ff, 0);
 rimL.position.set(BOOTH.x - 2.5, 3.2, BOOTH.z - 4.5); rimR.position.set(BOOTH.x + 2.5, 3.2, BOOTH.z - 4.5);
 for (const l of [rimL, rimR]) { l.target.position.set(BOOTH.x, 1.7, BOOTH.z - 0.5); setB.add(l, l.target); }
@@ -463,6 +493,10 @@ const tCut = L(11) - 0.12;
 const tC0 = L(16) - 0.2, tC1 = L(17) - 0.05;              // the macro cutaway
 const tFz0 = tFixed - 0.03, tFz1 = tRotted + 0.3;          // the freeze-zoom on the irony
 const COUNT_T = 1.7;                                       // seconds for the counter to roll to 68,655
+const tOut = wt("out", 22), tEndFz = tOut + 0.1;           // the final freeze-zoom + sub drop
+const tWhipR = tSixty + COUNT_T + 0.2;                     // whip from the counter to the candy maker
+// 0.15 s whip-pans on topic shifts: [time, direction]; post() smears the frame along the move
+const WHIPS = [[tDentist2 - 0.145, 0, -1], [L(4) - 0.02, 1], [tNurse - 0.05, -1], [L(8) + 0.3, -1], [tWhipR + 0.075, 1], [L(17) + 0.02, -1], [L(21) - 0.05, 1]];
 
 // ================================================================== cameras
 // Framing rule: faces sit in the top third (subject placed 0.15 x distance above the aim point), at least 2.2 away,
@@ -478,42 +512,49 @@ const BOWL = MACH.clone().add(V(0, 1.05, 0));
 const WIN_C = V((WX0 + WX1) / 2 + 0.05, 1.75, BACK);
 const mid = (a, b, u = 0.5) => a.clone().lerp(b, u);
 const takeA = rig([
-  // hook: whip-zoom onto the sack slamming down on the roaring machine
-  KR(-0.25, BOWL.clone().add(V(2.4, 2.3, 2.6)), BOWL.clone().add(V(0, 0.4, 0)), 58),
-  KR(0.24, BOWL.clone().add(V(0.6, 0.95, 2.4)), BOWL.clone().add(V(0.1, 0.62, -0.1)), 44),
-  KR(tDown1 + 0.1, BOWL.clone().add(V(0.3, 0.95, 2.8)), BOWL.clone().add(V(0.05, 0.7, -0.2)), 46),
-  KR(tCandy2, BOWL.clone().add(V(0, 0.95, 1.35)), BOWL.clone().add(V(0, 0.05, 0)), 40),
-  KF(tInvented2, HHA, 2.6, 6, 6), KF(tDentist2 + 0.2, HHA, 2.3, 4, 6, 42),
-  KS(L(3) + 0.2, tg(MACH.x + 0.1, 1.7, MACH.z - 0.4), 4.8, 8, 8, 46), KS(tMachine3 + 0.1, tg(MACH.x, 1.7, MACH.z - 0.4), 4.3, 4, 6, 46),
-  KF(tPatients3 - 0.1, tg(BENCH.x, 1.66, BENCH.z + 0.1), 3.6, 26, 4), KF(L(4) + 0.1, tg(BENCH.x + 0.3, 1.66, BENCH.z + 0.1), 3.8, 30, 4),
-  KS(tNash + 0.05, CAL, 2.4, -6, 2), KS(t1897 + 0.3, CAL, 2.7, -4, 2),
-  KF(tGrabs, mid(HHA, NHA), 3.6, 4, 4), KF(tRotten, mid(HHA, NHA), 3.3, -6, 4), KF(tMore + 0.2, mid(HHA, NHA), 3.0, -8, 4),
+  // hook: whip-zoom from wide onto the sack slam, framed wide enough for his whole head, hair and mirror
+  KR(-0.25, BOWL.clone().add(V(2.8, 2.7, 3.9)), BOWL.clone().add(V(0, 0.55, -0.3)), 60),
+  KR(0.2, BOWL.clone().add(V(0.3, 1.55, 4.0)), BOWL.clone().add(V(0.02, 0.6, -0.5)), 46),
+  KR(tDown1 + 0.1, BOWL.clone().add(V(0.18, 1.5, 3.65)), BOWL.clone().add(V(0.02, 0.62, -0.5)), 46),
+  // dolly push-in down into the spinning bowl, then a rack up to the dentist
+  KR(tCandy2, BOWL.clone().add(V(0.05, 1.15, 1.75)), BOWL.clone().add(V(0, 0.05, 0)), 42),
+  KR(tDentist2 - 0.22, BOWL.clone().add(V(0.02, 0.9, 1.2)), BOWL.clone().add(V(0, 0, 0)), 40),
+  KF(tDentist2 - 0.07, HHA, 3.4, 6, 7), KF(L(3) - 0.05, HHA, 3.1, 2, 7, 44),
+  KS(L(3) + 0.25, tg(MACH.x + 0.1, 1.7, MACH.z - 0.4), 4.8, 10, 8, 46), KS(tMachine3 + 0.1, tg(MACH.x, 1.7, MACH.z - 0.4), 4.3, 4, 6, 46),
+  KF(tPatients3 - 0.1, tg(BENCH.x, 1.66, BENCH.z + 0.1), 3.6, 26, 4), KF(L(4) - 0.1, tg(BENCH.x + 0.3, 1.66, BENCH.z + 0.1), 3.8, 30, 4),
+  // whip to the calendar, a slow push, then whip to the nurse storming in
+  KS(L(4) + 0.06, CAL.clone().add(V(0.05, 0.05, 0)), 2.9, -30, 2, 44, 0.05), KS(tNurse - 0.12, CAL.clone().add(V(0.05, 0.05, 0)), 2.55, -22, 2, 44, 0.05),
+  KF(tNurse + 0.03, mid(HHA, NHA), 4.6, 8, 4), KF(tGrabs, mid(HHA, NHA), 4.3, 4, 4), KF(tRotten, mid(HHA, NHA), 4.0, -6, 4), KF(tMore + 0.2, mid(HHA, NHA), 3.7, -8, 4),
   KF(tLook5, HHA, 2.6, -8, 10, 42), KF(tSpin5 + 0.2, HHA, 2.3, -4, 8, 40),
   KS(L(6) + 0.1, tg(MACH.x - 0.8, 1.6, MACH.z - 0.8), 6.4, 14, 8, 48), KS(tRun + 0.1, tg(MACH.x - 1.0, 1.5, MACH.z - 0.6), 6.8, 18, 8, 48),
-  // across the street, through the window: the smug candy maker, who then gets the shock of his life
+  // across the street, through the window: the smug candy maker, out from under his awning, then the shock of his life
   KR(L(7) + 0.05, V(WIN_C.x - 0.6, 1.85, 1.2), V(WIN_C.x, 1.75, BACK - 1)),
   KR(tLaughs - 0.25, V(WIN_C.x - 0.05, 1.85, BACK - 0.4), RHA.clone().add(V(0, -0.5, 0)), 44),
-  KF(tLaughs + 0.2, RHA, 3.6, 0, 4), KF(tWho, RHA, 2.9, -4, 4), KF(tAir + 0.1, RHA, 2.5, -2, 4, 42), KF(L(8) + 0.32, RHA, 2.3, 0, 4, 42),
-  KR(L(8) + 0.8, V(WIN_C.x + 0.1, 1.85, BACK - 0.5), HHA.clone().add(V(0, -0.6, 0)), 44),
-  KF(tFaster1, HHA, 3.0, 16, 10), KF(tFaster2 + 0.3, HHA, 2.6, 12, 10, 42),
+  KF(tLaughs + 0.2, RHA, 4.0, 0, 2), KF(tWho, RHA, 3.6, -4, 2), KF(tAir + 0.1, RHA, 3.3, -2, 2, 42), KF(L(8) + 0.22, RHA, 3.1, 0, 2, 42),
+  // 0.15 s whip back to the office, landing on a dolly push into the spinning bowl
+  KR(L(8) + 0.38, BOWL.clone().add(V(0.35, 1.5, 3.6)), BOWL.clone().add(V(0.05, 0.62, -0.5)), 46),
+  KR(tFaster1, BOWL.clone().add(V(0.2, 1.42, 3.1)), BOWL.clone().add(V(0.04, 0.68, -0.48)), 46),
+  KR(tFaster2 + 0.3, BOWL.clone().add(V(0.1, 1.38, 2.75)), BOWL.clone().add(V(0.03, 0.72, -0.46)), 46),
   KF(L(9) + 0.2, mid(HHA, WHA, 0.55), 3.8, 6, 6), KF(tTastes, WHA, 2.8, -10, 4, 42), KF(tMelts10, WHA, 2.5, -18, 4, 40), KF(L(11) + 0.3, WHA, 2.3, -20, 4, 40),
 ]);
 const BC = tg(BOOTH.x, 1.9, BOOTH.z);
 const takeB = rig([
-  // 1904: a fast orbit around the booth that lands on the FAIRY FLOSS sign
+  // 1904: a fast orbit around the booth that settles into a slow parallax drift past the FAIRY FLOSS sign
   KS(L(11) - 0.2, BC, 5.2, -80, 18, 50), KS(L(11) + 0.35, BC, 4.8, -50, 13, 48), KS(tFair11, BC, 4.6, -22, 9, 46),
-  KS(tFloss + 0.1, tg(BOOTH.x, 2.5, BOOTH.z + 0.3), 4.2, 0, 3, 44),
-  KS(L(12) + 0.1, EASEL, 3.2, 20, 2), KS(tTicket, EASEL, 2.9, 20, 2),
+  KS(tFloss + 0.1, tg(BOOTH.x, 2.85, BOOTH.z + 0.3), 4.4, -6, 3, 44), KS(L(12) - 0.05, tg(BOOTH.x, 2.85, BOOTH.z + 0.3), 4.2, 8, 3, 44),
+  KS(L(12) + 0.1, EASEL.clone().add(V(0, 0.3, 0)), 3.5, 32, 3), KS(tTicket, EASEL.clone().add(V(0, 0.3, 0)), 3.1, 14, 2),
   KF(L(13), RHB, 3.1, -10, 4), KF(tFlop + 0.2, RHB, 2.6, -8, 4),
   KS(tLine, tg(1.2, 1.7, -1.0), 5.4, 14, 8, 46), KS(tGrows, tg(2.2, 1.6, -2.5), 8.4, 26, 16, 48), KS(tBuilding, tg(3.2, 1.3, -4.5), 13, 30, 30, 50),
-  KS(tSixty, EASEL, 3.5, 20, 2, 46), KS(tSixty + COUNT_T, EASEL, 3.2, 20, 2, 46),
-  KF(tJaw - 0.1, RHB, 3.1, -6, 6), KS(tFloor + 0.1, tg(RIV_B.x, 1.2, RIV_B.z), 4.6, -6, 10, 46, 0), KS(L(16), tg(RIV_B.x, 1.2, RIV_B.z), 4.8, -4, 10, 46, 0),
+  // the counter (rack focus from the flying coins to the board), then a 0.15 s whip to the candy maker
+  KS(tSixty, EASEL, 3.6, 24, 2, 46), KS(tWhipR, EASEL, 3.15, 16, 2, 46),
+  KF(tWhipR + 0.15, RHB, 3.5, -10, 6), KF(tJaw - 0.05, RHB, 3.15, -6, 6),
+  KS(tFloor + 0.05, tg(RIV_B.x, 1.15, RIV_B.z), 4.7, -8, 10, 46, 0), KS(L(16), tg(RIV_B.x, 1.1, RIV_B.z), 4.4, -2, 10, 46, 0),
   // back from the macro shot: one giant cloud vs a can of soda
   KF(L(17) + 0.05, HHB, 3.1, 4, 6), KF(tSoda + 0.1, HHB, 2.8, 2, 6),
-  KF(L(18), HHB, 2.6, 0, 4, 42), KF(L(19) - 0.1, HHB, 2.25, 0, 4, 40),
-  KF(tAnother, mid(HHB, LHB), 3.5, 0, 4), KF(tDentist19 + 0.2, mid(HHB, LHB), 3.25, 0, 4), KF(tFz0, mid(HHB, LHB), 3.1, 0, 6), KF(tFz1 + 0.2, mid(HHB, LHB), 3.0, 0, 6),
-  KF(L(21) + 0.2, HHB, 2.6, -4, 4, 42), KF(tAsk, HHB, 2.35, -2, 4, 40), KF(tInvented21 + 0.3, HHB, 2.3, 0, 4, 40),
-  KF(L(22) - 0.25, HHB, 3.1, 0, 10), KF(tSub, HHB, 3.3, 0, 12, 46), KF(DUR + 0.5, HHB, 3.7, 0, 12, 48),
+  KF(L(18), HHB, 2.9, 0, 4, 42), KF(L(19) - 0.1, HHB, 2.7, 0, 4, 42),
+  KF(tAnother, mid(HHB, LHB), 4.3, 6, 4), KF(tDentist19 + 0.2, mid(HHB, LHB), 4.0, 2, 4), KF(tFz0, mid(HHB, LHB), 3.8, 0, 6), KF(tFz1 + 0.2, mid(HHB, LHB), 3.7, -2, 6),
+  KF(L(21) + 0.1, HHB, 3.0, -6, 4, 42), KF(tAsk, HHB, 2.75, -2, 4, 42), KF(tInvented21 + 0.3, HHB, 2.7, 0, 4, 42),
+  KF(L(22) - 0.25, HHB, 3.1, 0, 10), KF(tSub, HHB, 3.3, 0, 12, 46), KF(DUR + 0.5, HHB, 3.6, 0, 12, 47),
 ]);
 // macro cutaway: keys in the drum's own frame (the camera rides with the spin, so the world sweeps past)
 const takeC = rig([
@@ -522,10 +563,12 @@ const takeC = rig([
   KR(tHoles + 0.3, V(0, 0, 0.7), V(0, 0, 0), 40), KR(tThreads + 0.05, V(0.95, 0.5, 2.7), V(0.2, -0.1, 1.45), 44),
   KR(tHair, V(1.3, 0.9, 3.7), V(0.1, -0.15, 1.5), 46), KR(tC1 + 0.2, V(1.6, 1.2, 4.4), V(0, -0.2, 1.4), 48),
 ]);
-const moodA = moodTrack([[0, "office97"], [L(7) - 0.1, "office97"], [L(7) + 0.5, "street97"], [L(8) + 0.4, "street97"], [L(8) + 0.9, "office97"], [DUR + 1, "office97"]]);
+const moodA = moodTrack([[0, "office97"], [L(7) - 0.1, "office97"], [L(7) + 0.5, "street97"], [L(8) + 0.27, "street97"], [L(8) + 0.37, "office97"], [DUR + 1, "office97"]]);
 const moodB = moodTrack([[0, "fair04"], [L(18) - 0.2, "fair04"], [L(18) + 0.3, "fairDim"], [L(21), "fairDim"], [L(21) + 0.5, "fair04"], [DUR + 1, "fair04"]]);
 
-function hideAll() { ALL.forEach((c) => (c.root.visible = false)); }
+function hideAll() { ALL.forEach((c) => { c.root.visible = false; c.headG.scale.setScalar(1.1); }); }
+// narration energy -> squash-and-stretch on a head (k 0..1)
+const squash = (ch, k) => ch.headG.scale.set(1.1 * (1 - 0.05 * k), 1.1 * (1 + 0.08 * k), 1.1 * (1 - 0.03 * k));
 let CAMSEG = "A";
 
 // ================================================================== take A frame
@@ -533,7 +576,7 @@ function frameA(t) {
   CAMSEG = "A"; hideAll(); shades.visible = false;
   [sugarFx, pinkSmoke, pinkSmoke2, steam, sparkA, pinkSpark, motes, sweat, sweatR].forEach(hide);
   meltSign.visible = false;
-  { const outside = t > L(7) + 0.2 && t < L(8) + 0.9; winGlow.visible = setA.userData.beam.visible = !outside; }
+  { const outside = t > L(7) + 0.2 && t < L(8) + 0.33; winGlow.visible = setA.userData.beam.visible = !outside; }
   const speed = t < L(8) ? 1 : 1 + 1.5 * sstep(tFaster1 - 0.2, tFaster2 + 0.3, t);
   const ang = t * 9 * speed;
   spinHead.rotation.y = ang * 2; flywheel.rotation.x = -ang; ringA.rotation.z = ang * 0.6; ringA.scale.setScalar(1 + 0.06 * Math.sin(t * 11));
@@ -562,20 +605,23 @@ function frameA(t) {
     const drop = clamp((t + 0.25) / 0.47), land = 0.22;
     const y = t < land ? lerp(1.7, 0.55, drop * drop) : 0.55 + 0.05 * Math.exp(-8 * (t - land)) * Math.sin((t - land) * 30);
     const tip = t < land + 0.1 ? 0.25 : lerp(0.25, 0.95, sstep(land + 0.1, land + 0.45, t)) + 0.12 * Math.sin(t * 6);
-    sack.visible = true; sack.position.copy(BOWL).add(V(0.15, y, -0.15)); sack.rotation.set(0, 0, tip);
+    sack.visible = true; sack.position.copy(BOWL).add(V(-0.34, y, -0.02)); sack.rotation.set(0, 0, tip);
     const sq = t > land && t < land + 0.25 ? 1 - 0.22 * Math.sin(PI * (t - land) / 0.25) : 1; sack.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
     rh = toL(hero, sack.position.clone().add(V(0.22, 0.05, 0))); lh = toL(hero, sack.position.clone().add(V(-0.15, 0.2, 0)));
     if (t > land + 0.1) burst(sugarFx, t, land + 0.1, BOWL.clone().add(V(0, 0.35, -0.1)), { life: 0.5, spread: 0.06, rise: -0.4, size: 0.05, op: 1, stagger: 1.2 });
     if (t > land && t < land + 0.6) burst(sparkA, t, land, BOWL.clone().add(V(0.1, 0.4, -0.1)), { life: 0.5, spread: 0.6, rise: 0.25, size: 0.05, op: 1, stagger: 0.1 });
-    f = { eyes: "squint", mouth: "tongue", brow: -0.3, look: { x: 0, y: -0.6 } }; lean = 0.2;
-    if (t > tDown1 - 0.1) f = { eyes: "wide", mouth: "o", brow: 1.0, look: { x: -0.6, y: 0 } };
+    f = { eyes: "squint", mouth: "tongue", brow: -0.5 - 0.4 * ePeak(t), look: { x: 0, y: -0.6 } }; lean = 0.2;
+    const kick = Math.max(t > land ? Math.exp(-7 * (t - land)) : 0, t > tDown1 ? Math.exp(-6 * (t - tDown1)) : 0);
+    lean -= 0.32 * kick; tilt = 0.09 * kick * Math.sin(t * 30); squash(hero, Math.max(kick, ePeak(t)));
+    if (t > tDown1 - 0.1) f = { eyes: "wide", pin: true, eyeS: 1 + 0.18 * kick, mouth: "gape", open: 0.35 + 0.5 * energyAt(t), brow: 1.2 + 0.35 * ePeak(t), look: { x: -0.6, y: 0 } };
   } else if (t < L(4)) {
     f = t < L(3) ? { eyes: "happy", mouth: "grin", brow: 0.6 } : { eyes: "dot", mouth: "grin", brow: 0.5, look: { x: -0.5, y: -0.3 } };
     lh = t < L(3) ? [-0.32, 1.45, 0.3] : [-0.25, 1.0, 0.3]; nod = 0;
   } else if (t < L(6)) {
     // the nurse yanks his collar back and forth; he keeps cranking and never looks up
-    lean = yank ? 0.22 + 0.16 * tug : 0.15; turn = yank ? -0.35 : 0; tilt = yank ? 0.12 * tug : 0;
-    f = t > L(5) ? { eyes: "smug", mouth: t > tTrust - 0.1 && t < tSpin5 + 0.4 ? "talkB" : "smirk", brow: 0.4, look: { x: 0, y: -0.6 } } : { eyes: "squint", mouth: "teeth", brow: -0.4, look: { x: 0, y: -0.6 } };
+    lean = yank ? 0.22 + 0.2 * tug - 0.1 * ePeak(t) : 0.15; turn = yank ? -0.35 : 0; tilt = yank ? 0.16 * tug : 0;
+    if (yank) squash(hero, 0.5 * Math.abs(tug));
+    f = t > L(5) ? { eyes: "smug", mouth: t > tTrust - 0.1 && t < tSpin5 + 0.4 ? "talkB" : "smirk", brow: 0.4, look: { x: 0, y: -0.6 } } : { eyes: "squint", mouth: "teeth", brow: -0.7 - 0.3 * Math.abs(tug), look: { x: 0.1 * tug, y: -0.6 } };
     if (yank) loopBurst(sweat, t, tGrabs, 0.75, hero.headG.localToWorld(V(0, 0.25, 0)), { life: 0.7, spread: 0.55, rise: 0.45, gravity: 1.1, size: 0.09, op: 1, stagger: 0.25 });
   } else if (t < L(9)) {
     f = t < L(8) ? { eyes: "happy", mouth: "grin", brow: 0.5 } : { eyes: "squint", mouth: "tongue", brow: -0.4, look: { x: 0.2, y: -0.5 } };
@@ -598,11 +644,13 @@ function frameA(t) {
     const collar = hero.root.localToWorld(V(-0.08, 1.42, 0.12));
     const grab = t > tGrabs - 0.1 && t < L(5) + 0.3;
     if (inA < 1 || away > 0) nurse.pose({ ...walkPose(t * 15, 1.2), lean: 0.1 });
-    else nurse.pose(P({ rh: grab ? toL(nurse, collar) : [0.25, 1.0, 0.3], lh: grab ? toL(nurse, collar.clone().add(V(0, 0.05, 0.08))) : [-0.25, 1.1, 0.3], lean: grab ? 0.28 - 0.14 * tug : 0.05, nod: grab ? -0.1 : 0 }));
-    face(nurse, t, 0.6, grab ? { eyes: "squint", mouth: Math.floor(t * 9) % 2 ? "shout" : "wavy", brow: -1.0, look: { x: 0.6, y: 0 } } : t > L(5) + 0.3 ? { eyes: "wide", mouth: "o", brow: 1.0, look: { x: 0.4, y: 0.3 } } : { eyes: "dot", mouth: "frown", brow: -0.5, look: { x: 0.6, y: 0 } });
+    else nurse.pose(P({ rh: grab ? toL(nurse, collar) : [0.25, 1.0, 0.3], lh: grab ? toL(nurse, collar.clone().add(V(0, 0.05, 0.08))) : [-0.25, 1.1, 0.3], lean: grab ? 0.3 - 0.16 * tug + 0.08 * ePeak(t, 0.45) : 0.05, nod: grab ? -0.12 - 0.1 * ePeak(t, 0.45) : 0 }));
+    if (grab) squash(nurse, ePeak(t, 0.45));
+    face(nurse, t, 0.6, grab ? { eyes: ePeak(t, 0.45) > 0.35 ? "wide" : "squint", pin: true, mouth: energyAt(t) > 0.35 ? "gape" : "wavy", open: 0.2 + 0.7 * ePeak(t, 0.3), brow: -1.2 - 0.4 * ePeak(t, 0.45), look: { x: 0.6, y: 0 } } : t > L(5) + 0.3 ? { eyes: "wide", mouth: "o", brow: 1.0, look: { x: 0.4, y: 0.3 } } : { eyes: "dot", mouth: "frown", brow: -0.5, look: { x: 0.6, y: 0 } });
   }
   // ------------------------------------------------ patients: sit, gasp, run
   patients.forEach((p, k) => {
+    if (t > L(4) - 0.05 && t < tNurse) return;
     const run = sstep(tRun - 0.4 + k * 0.1, tRun + 1.0 + k * 0.1, t), OUT = V(-4.2, 0, 1.6 + k * 0.4);
     if (run > 0.995) return;
     if (run <= 0) { poseAt(p, PAT[k], 0); p.pose(P({ ...SIT, lh: k ? [-0.22, 0.6, 0.25] : toL(p, p.headG.localToWorld(V(-0.4, -0.15, 0.15))), nod: t > tScream ? -0.1 : 0.1 }));
@@ -617,7 +665,8 @@ function frameA(t) {
     const cheek = (s) => toL(rival, rival.headG.localToWorld(V(s * 0.34, -0.12, 0.2)));
     rival.pose(P({ hipY: 0.78 - bob, rh: laugh ? [0.15, 0.85, 0.3] : smug ? [-0.18, 1.18, 0.24] : shock ? cheek(1) : [0.3, 1.0, 0.1], lh: laugh ? [-0.55, 1.35, 0.25] : smug ? [0.18, 1.12, 0.26] : shock ? cheek(-1) : [-0.3, 1.0, 0.1],
       lean: laugh ? -0.12 : smug ? -0.06 : shock ? -0.18 : 0, nod: laugh ? -0.15 : smug ? -0.08 : 0, tilt: smug ? 0.16 : 0 }));
-    face(rival, t, 0.8, laugh ? { eyes: "happy", mouth: "big", brow: 0.6 } : smug ? { eyes: "smug", mouth: "smug", brow: 1.0 } : shock ? { eyes: "wide", mouth: "big", brow: 1.0 } : { eyes: "dot", mouth: "smirk", brow: 0.4 });
+    face(rival, t, 0.8, laugh ? { eyes: "happy", mouth: "big", brow: 0.6 } : smug ? { eyes: "smug", mouth: "smug", brow: 1.0 } : shock ? { eyes: "wide", pin: true, eyeS: 1.15, mouth: "gape", open: 0.7, brow: 1.4 } : { eyes: "dot", mouth: "smirk", brow: 0.4 });
+    if (shock) squash(rival, Math.exp(-5 * (t - L(8) - 0.05)));
     if (shock && t < L(8) + 1.2) { burst(pinkSmoke2, t, L(8) - 0.25, RIV_A.clone().add(V(-1.4, 1.6, 1.2)), { life: 1.0, spread: 1.4, rise: 0.4, size: 0.4, op: 0.55, stagger: 0.3 });
       burst(sweatR, t, L(8) + 0.05, rival.headG.localToWorld(V(0, 0.3, 0)), { life: 0.7, spread: 0.6, rise: 0.5, gravity: 1.2, size: 0.1, op: 1, stagger: 0.2 }); } }
   // ------------------------------------------------ John Wharton walks in and tastes a cloud: it MELTS
@@ -642,15 +691,18 @@ function frameA(t) {
   { const sc = t > tScream - 0.1; tooth.userData.face.material = sc ? TFM.scared : TFM.happy; tooth.position.y = 1.78 + (sc ? 0.006 * Math.sin(t * 40) : 0.02 * Math.abs(Math.sin(t * 4))); }
   const c0 = takeA(t);
   let c = { pos: c0.pos, look: c0.look, fov: c0.fov };
+  if (t > tInvented2 - 0.3 && t < L(3)) { c.focus = lerp(c.pos.distanceTo(BOWL), c.pos.distanceTo(HHA), sstep(tDentist2 - 0.05, tDentist2 + 0.4, t)); c.aperture = 0.012; }
   [[0.22, 0.1], [tDown1, 0.08], [tDentist2, 0.07], [tScream, 0.06], [tPatients3, 0.05], [t1897, 0.05], [tGrabs, 0.08], [tMore, 0.06], [tSpin5, 0.06], [tSmoke, 0.05], [tLaughs, 0.06], [tAir, 0.05], [L(8) + 0.05, 0.1], [tFaster1, 0.06], [tFaster2, 0.08], [tTastes, 0.05], [tMelts10, 0.08]].forEach(([tp, a]) => (c = pulse(c, t, tp - 0.04, a)));
   return { ...c, mood: moodA(t), center: V(2.0, 0, -2.5), shadow: 11 };
 }
 
 // ================================================================== take B frame
-const inFreeze = (t) => t > tFz0 && t < tFz1;
+const FREEZES = [[tFz0, tFz1], [tEndFz, 1e9]];
+const freezeOf = (t) => FREEZES.find(([a, b]) => t > a && t < b);
+const inFreeze = (t) => !!freezeOf(t);
 function frameB(tr) {
   CAMSEG = "B";
-  const t = inFreeze(tr) ? tFz0 : tr;              // the freeze-zoom: the world stops, the camera keeps pushing
+  const fz = freezeOf(tr), t = fz ? fz[0] : tr;   // the freeze-zoom: the world stops, the camera keeps pushing
   hideAll();
   [confetti, pinkB, goldB, smokeB, dustB].forEach(hide); loot.forEach((l) => (l.m.visible = false));
   ticketSign.visible = nameSign.visible = subSign.visible = false; subDome.position.y = 0.05;
@@ -697,13 +749,17 @@ function frameB(tr) {
   } else {
     // dark sunglasses snap on at "ask"; then one clean SUBSCRIBE slap
     const snap = easeOut(clamp((t - tAsk + 0.05) / 0.14));
-    if (t > tAsk - 0.25) { shades.visible = true; shades.position.set(0, lerp(0.75, 0.035, snap), lerp(0.05, 0, snap)); shades.userData.glint.material.opacity = t > tAsk + 0.1 && t < tAsk + 0.5 ? Math.sin(PI * (t - tAsk - 0.1) / 0.4) : 0; }
+    if (t > tAsk - 0.25) { shades.visible = true; const ov = t > tAsk + 0.09 ? 0.14 * Math.exp(-14 * (t - tAsk - 0.09)) * Math.sin((t - tAsk - 0.09) * 40) : 0;
+      shades.position.set(0, lerp(0.62, 0, snap), lerp(0.06, 0, snap)); shades.rotation.set(lerp(-1.15, 0, snap) + ov, 0, 0);
+      const sw = clamp((t - tAsk - 0.12) / 0.35); shades.userData.glint.material.opacity = sw > 0 && sw < 1 ? Math.sin(PI * sw) : 0;
+      const st = shades.userData.streak; st.position.x = lerp(-0.28, 0.28, sw); st.material.opacity = sw > 0 && sw < 1 ? 0.7 * Math.sin(PI * sw) : 0;
+      const hit = t > tAsk + 0.05 ? Math.exp(-7 * (t - tAsk - 0.05)) : 0; nod = -0.12 * hit; lean = -0.06 * hit; squash(hero, Math.max(hit, 0.6 * ePeak(t))); }
     const reach = sstep(tSub - 0.35, tSub - 0.03, t), press = t > tSub ? Math.max(0, 1 - (t - tSub) / 0.25) : 0;
     subDome.position.y = 0.05 - 0.035 * press;
     const bw = subBtn.position.clone().add(V(0, 0.12 - 0.04 * press, 0));
     rh = reach > 0 ? toL(hero, vl(hero.root.localToWorld(V(0.25, 1.0, 0.3)), bw, reach)) : t > tAsk - 0.3 && t < tAsk + 0.1 ? toL(hero, hero.headG.localToWorld(V(0.3, 0.1, 0.3))) : [0.25, 1.0, 0.3];
-    lean = 0.08 + 0.2 * reach;
-    f = t > tSub ? { eyes: "happy", mouth: "grin", brow: 0.6 } : t > tAsk ? { eyes: "dot", mouth: "smirk", brow: 0.6 } : t > tPut21 - 0.1 ? { eyes: "smug", mouth: "smirk", brow: 0.6 } : { eyes: "dot", mouth: "smile", brow: 0.3 };
+    lean += 0.08 + 0.2 * reach;
+    f = t > tSub ? { eyes: "happy", mouth: "grin", brow: 0.6 } : t > tAsk ? { eyes: "dot", mouth: "smirk", brow: 0.9 + 0.3 * ePeak(t), oneBrow: true } : t > tPut21 - 0.1 ? { eyes: "smug", mouth: "smirk", brow: 0.6 } : { eyes: "dot", mouth: "smile", brow: 0.3 };
     if (t > tSub) burst(confetti, t, tSub, subBtn.position.clone().add(V(0, 0.15, 0)), { life: 0.9, spread: 0.6, rise: 0.7, size: 0.08, op: 1, stagger: 0.3 });
   }
   hero.pose(P({ rh, lh, lean, nod, turn })); face(hero, t, 0.3, f);
@@ -712,27 +768,38 @@ function frameB(tr) {
   poseAt(wharton, WHA_B, 0.25);
   wharton.pose(P({ rh: [0.25, 1.15 + 0.05 * Math.sin(t * 7), 0.4], lh: [-0.25, 1.0, 0.3], lean: 0.05 }));
   face(wharton, t, 0.5, t > tSixty && t < L(16) ? { eyes: "happy", mouth: "big", brow: 0.8 } : { eyes: "happy", mouth: "smile", brow: 0.4 });
-  if (t > L(19) - 0.3) wharton.root.visible = false;
+  if (t > L(17) - 0.15) wharton.root.visible = false;
   // ------------------------------------------------ the candy maker: thumbs down, then the jaw on the floor
   poseAt(rival, RIV_B, 0.6);
   { const jawT = tJaw - 0.05, doubt = t > L(13) - 0.2 && t < L(14) + 0.6, shocked = t > tSixty - 0.1;
     rival.pose(P({ rh: doubt ? [0.32, 1.15, 0.35] : shocked ? [0.38, 1.5, 0.2] : [0.3, 1.0, 0.1], lh: shocked ? [-0.38, 1.5, 0.2] : [-0.3, 1.0, 0.1], lean: shocked ? -0.12 : 0.02 }));
-    face(rival, t, 0.8, t > jawT ? { eyes: "wide", mouth: "big", brow: 1.0 } : shocked ? { eyes: "wide", mouth: "o", brow: 1.0 } : doubt ? { eyes: "smug", mouth: "smug", brow: 0.9 } : { eyes: "squint", mouth: "smirk", brow: 0.4, look: { x: 0.6, y: 0 } });
-    jaw.visible = t > jawT && t < L(17);
-    if (jaw.visible) { const m0 = mouthW(rival); const u = t - jawT, fall = 0.45; let y;
-      if (u < fall) y = lerp(m0.y - 0.05, 0.1, (u / fall) ** 2); else { const v = u - fall; y = 0.1 + Math.abs(Math.sin(v * 9)) * 0.18 * Math.exp(-4 * v); }
-      jaw.position.set(m0.x, y, m0.z + 0.05); jaw.rotation.set(0, 0.35, u > fall ? 0.2 * Math.exp(-3 * (u - fall)) * Math.sin(u * 12) : 0);
-      if (u > fall && u < fall + 0.8) burst(dustB, t, jawT + fall, V(m0.x, 0.05, m0.z + 0.05), { life: 0.7, spread: 0.3, rise: 0.1, size: 0.12, op: 0.5, stagger: 0.2 }); }
+    if (t > jawT) squash(rival, 0.6 + 0.4 * ePeak(t));
+    face(rival, t, 0.8, t > jawT ? { eyes: "wide", pin: true, eyeS: 1.25, mouth: "gape", open: 1, brow: 1.5 } : shocked ? { eyes: "wide", pin: true, mouth: "o", brow: 1.2 } : doubt ? { eyes: "smug", mouth: "smug", brow: 0.9 } : { eyes: "squint", mouth: "smirk", brow: 0.4, look: { x: 0.6, y: 0 } });
+    jaw.visible = jawStretch.visible = t > jawT && t < L(17); jawLips.forEach((l) => (l.visible = jaw.visible));
+    if (jaw.visible) {
+      const ry = 0.6, fw = V(Math.sin(ry), 0, Math.cos(ry)), side = V(Math.cos(ry), 0, -Math.sin(ry));
+      const top = mouthW(rival).clone().addScaledVector(fw, 0.07).add(V(0, -0.03, 0));
+      const u = t - jawT, fall = 0.4; let y;
+      if (u < fall) y = lerp(top.y - 0.06, 0.13, (u / fall) ** 2); else { const v = u - fall; y = 0.13 + Math.abs(Math.sin(v * 9)) * 0.16 * Math.exp(-4 * v); }
+      const bot = V(top.x, y, top.z).addScaledVector(fw, 0.06 * (1 - Math.exp(-4 * u)));
+      jaw.position.copy(bot); jaw.rotation.set(0.12, ry, u > fall ? 0.15 * Math.exp(-3 * (u - fall)) * Math.sin(u * 12) : 0);
+      const mid = top.clone().add(bot).multiplyScalar(0.5), len = Math.max(0.02, top.y - bot.y);
+      jawStretch.position.copy(mid); jawStretch.rotation.set(0, ry, 0); jawStretch.scale.set(1, len, 0.7);
+      jawLips.forEach((l, i) => { l.position.copy(mid).addScaledVector(side, (i ? 1 : -1) * 0.088).addScaledVector(fw, 0.02); l.scale.set(1, len, 1); });
+      const roll = sstep(fall, fall + 0.45, u); jaw.userData.tongue.scale.set(1, 0.32, 1.7 + 1.6 * roll); jaw.userData.tongue.position.set(0, 0.02, 0.12 + 0.16 * roll);
+      if (u > fall && u < fall + 0.8) burst(dustB, t, jawT + fall, V(bot.x, 0.05, bot.z), { life: 0.7, spread: 0.35, rise: 0.12, size: 0.14, op: 0.55, stagger: 0.2 }); }
   }
   // ------------------------------------------------ the second dentist pops in with the name
   if (t > tAnother - 0.35) {
     const inL = sstep(tAnother - 0.35, tAnother + 0.05, t);
-    poseAt(lascaux, vl(V(LAS_B.x + 1.6, 0, LAS_B.z), LAS_B, inL), -0.3);
+    poseAt(lascaux, vl(V(LAS_B.x + 1.6, 0, LAS_B.z), LAS_B, inL), -0.5);
+    lascaux.root.position.y = inL < 1 ? 0.25 * Math.abs(Math.sin(inL * PI * 2)) : 0.02 * Math.abs(Math.sin(t * 7));
     const tools = t > tDentists20 - 0.2, dp = lascaux.root.localToWorld(V(0.36, 1.25, 0.35));
     if (tools) { drill.visible = true; drill.position.copy(dp); drill.rotation.set(0, -0.3, 0.4 + 0.05 * Math.sin(t * 40)); }
-    lascaux.pose(P({ rh: tools ? toL(lascaux, dp.clone().add(V(-0.05, -0.02, 0))) : [0.32, 1.55, 0.3], lh: [-0.32, 1.55, 0.3], lean: 0.02 }));
-    face(lascaux, t, 0.9, tools ? { eyes: "smug", mouth: "grin", brow: 0.7, look: { x: -0.5, y: 0 } } : { eyes: "happy", mouth: "big", brow: 0.8 });
-    if (t < tDentists20 - 0.2) { showPop(nameSign, t, tAnother - 0.1, 0.55); nameSign.position.copy(LHB).add(V(0.35, 0.72, 0.25)); }
+    const point = toL(lascaux, hero.headG.getWorldPosition(new THREE.Vector3()).lerp(lascaux.headG.getWorldPosition(new THREE.Vector3()), 0.55).add(V(0, -0.35, 0.25)));
+    lascaux.pose(P({ hipY: 0.74, rh: tools ? toL(lascaux, dp.clone().add(V(-0.05, -0.02, 0))) : point, lh: [-0.3, 0.95, 0.08], lean: 0.16, nod: 0.1 + 0.05 * Math.sin(t * 5), turn: -0.15 * Math.sin(t * 2.2), tilt: -0.1 }));
+    face(lascaux, t, 0.9, tools ? { eyes: "dot", mouth: "grin", brow: 0.9, look: { x: -0.5, y: 0 } } : { eyes: "dot", mouth: "big", brow: 1.1, look: { x: -0.6, y: 0 } });
+    
     if (t > tAnother - 0.1 && t < tAnother + 0.9) burst(goldB, t, tAnother - 0.1, LHB.clone().add(V(0, 0.2, 0.1)), { life: 0.8, spread: 0.6, rise: 0.3, size: 0.07, op: 1, stagger: 0.25 });
   }
   toothB.position.set(BOOTH.x + 0.75, CTOP + 0.07, BOOTH.z + 0.25); toothB.rotation.y = -0.3;
@@ -752,7 +819,8 @@ function frameB(tr) {
   });
   const c0 = takeB(tr);
   let c = { pos: c0.pos, look: c0.look, fov: c0.fov };
-  if (inFreeze(tr)) c.fov *= 1 - 0.24 * easeOut(clamp((tr - tFz0) / 0.35));
+  if (fz) { const end = fz[0] === tEndFz; c.fov *= 1 - (end ? 0.3 : 0.24) * easeOut(clamp((tr - fz[0]) / (end ? 0.18 : 0.35))); }
+  if (tr > tSixty - 0.1 && tr < tWhipR) { c.focus = lerp(1.2, c.pos.distanceTo(EASEL), sstep(tSixty + 0.1, tSixty + 0.6, tr)); c.aperture = 0.014; }
   [[t1904, 0.06], [tFloss, 0.06], [tCents, 0.06], [tHalf, 0.05], [tFlop, 0.07], [tLine, 0.04], [tGrows, 0.04], [tSixty, 0.07], [tSixty + COUNT_T, 0.08], [tJaw, 0.06], [tFloor, 0.08], [tSoda, 0.06], [tAnother, 0.08], [tAsk, 0.07], [tSub, 0.08]].forEach(([tp, a]) => (c = pulse(c, tr, tp - 0.04, a)));
   return { ...c, mood: moodB(t), center: V(1.5, 0, -3.0), shadow: 13 };
 }
@@ -761,8 +829,11 @@ function frameB(tr) {
 function frameC(t) {
   CAMSEG = "C"; hideAll();
   [dustC, glowC].forEach(hide);
-  drum.rotation.y = t * 1.3; drum.updateMatrixWorld(true);
-  for (const th of threads) { const u = clamp((t - tFlings + 0.1 - (th.k % 4) * 0.05 - th.j * 0.08) / 1.5); th.m.visible = u > 0.01; th.m.geometry.setDrawRange(0, Math.floor(th.n * easeOut(u) / 6) * 6); }
+  drum.rotation.y = t * 2.2; drum.updateMatrixWorld(true);
+  rimShell.material.uniforms.k.value = 2.2 + 2.8 * ePeak(t, 0.45);
+  for (const th of threads) { const u = clamp((t - tFlings + 0.1 - (th.k % 4) * 0.05 - th.j * 0.08) / 0.9); th.m.visible = u > 0.01; th.m.geometry.setDrawRange(0, Math.floor(th.n * easeOut(u) / 6) * 6); }
+  for (const b of beads) { const vis = b.th.m.visible; b.s.visible = vis; if (!vis) continue; const grown = Math.min(1, b.th.m.geometry.drawRange.count / b.th.n);
+    const u = ((t * b.v * 1.1 + b.o) % 1) * grown; b.s.position.copy(b.th.curve.getPointAt(Math.min(0.999, u))); b.s.material.opacity = 0.95 * Math.sin(PI * Math.min(1, u / Math.max(0.05, grown))); }
   const hs = sstep(tHair - 0.35, tHair + 0.15, t); hairStrand.visible = hs > 0.01; hairStrand.position.set(lerp(-3.5, 0, hs), 0, 0.15);
   loopBurst(dustC, t, tC0 - 3, 3, V(0, 0, 2.2), { life: 3, spread: 3, rise: 0.4, size: 0.04, op: 0.8, stagger: 0.9 });
   loopBurst(glowC, t, tC0 - 2, 2, V(0, -0.3, 0), { life: 2, spread: 1.4, rise: 0.8, size: 0.6, op: 0.25, stagger: 0.7 });
@@ -770,6 +841,7 @@ function frameC(t) {
   const pos = c0.pos.clone().applyMatrix4(drum.matrixWorld), look = c0.look.clone().applyMatrix4(drum.matrixWorld);
   let c = { pos, look, fov: c0.fov };
   [[tMelts16, 0.05], [tHoles, 0.06], [tThinner, 0.05], [tHair, 0.07]].forEach(([tp, a]) => (c = pulse(c, t, tp - 0.04, a)));
+  c.fov *= 1 - 0.035 * ePeak(t, 0.5);
   return { ...c, mood: "macro", center: V(0, 0, 0), shadow: 6 };
 }
 
@@ -791,24 +863,24 @@ function impactLines(t, t0, centre, dur = 0.45) {
     g.fillStyle = "#ffffff"; g.strokeStyle = "#14110f"; g.lineWidth = 5; g.fill(); g.stroke(); void w; }
   g.restore();
 }
-function chip(txt, x, y, t, t0, col = "#ff4a98", rot = 0) {
+function chip(txt, x, y, t, t0, col = "#ff4a98", rot = 0, fs = 58) {
   const p = popIn(t, t0, 0.25); if (p <= 0.01) return;
-  const g = octx; g.save(); g.translate(x, y); g.rotate(rot); g.scale(p, p); g.font = "700 58px Fredoka, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-  const w = g.measureText(txt).width + 70; g.fillStyle = "rgba(20,17,15,0.35)"; g.beginPath(); g.roundRect(-w / 2 + 6, -46 + 8, w, 92, 46); g.fill();
-  g.fillStyle = col; g.strokeStyle = "#14110f"; g.lineWidth = 7; g.beginPath(); g.roundRect(-w / 2, -46, w, 92, 46); g.fill(); g.stroke();
+  const g = octx; g.save(); g.translate(x, y); g.rotate(rot); g.scale(p, p); g.font = `700 ${fs}px Fredoka, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+  const w = g.measureText(txt).width + 70, hh = fs * 1.6; g.fillStyle = "rgba(20,17,15,0.35)"; g.beginPath(); g.roundRect(-w / 2 + 6, -hh / 2 + 8, w, hh, hh / 2); g.fill();
+  g.fillStyle = col; g.strokeStyle = "#14110f"; g.lineWidth = 7; g.beginPath(); g.roundRect(-w / 2, -hh / 2, w, hh, hh / 2); g.fill(); g.stroke();
   g.fillStyle = "#ffffff"; g.fillText(txt, 0, 4); g.restore();
 }
+// one-line facts in a slot at the TOP of the frame (never stacked on the captions); each ends before any top chip
 const FACTS = [
-  [t1897 - 0.1, "1897 · Dr. William Morrison + John C. Wharton"],
-  [L(12) + 0.15, "1904 World's Fair · sold as \"Fairy Floss\""],
-  [tSixty + COUNT_T + 0.1, "68,655 boxes sold at 25¢ each!"],
-  [L(17) + 0.2, "1 serving ≈ 28 g sugar · a soda ≈ 39 g"],
-  [tAnother + 0.1, "Dentist Josef Lascaux named it in the 1920s"],
+  [tNurse + 0.05, "1897 · Dr. William Morrison + John C. Wharton"],
+  [tFloss + 0.2, "1904 World's Fair · sold as \"Fairy Floss\""],
+  [L(17) + 0.25, "1 serving ≈ 28 g sugar · a soda ≈ 39 g"],
 ];
-const PILL_Y = Math.round(H * 0.628);
+const CHIP_T = [tMelts10, tEveryone, tC0, tFz0];
+const PILL_Y = Math.round(H * 0.085);
 function factPill(t) {
   for (let i = 0; i < FACTS.length; i++) {
-    const [t0, txt] = FACTS[i]; let t1 = Math.min(t0 + 3.0, (FACTS[i + 1] || [1e9])[0] - 0.1, L(22) - 0.3); if (t0 < tC0 && t1 > tC0 - 0.1) t1 = tC0 - 0.1;
+    const [t0, txt] = FACTS[i]; let t1 = Math.min(t0 + 3.0, (FACTS[i + 1] || [1e9])[0] - 0.1, L(22) - 0.3, ...CHIP_T.filter((c) => c > t0).map((c) => c - 0.1));
     if (t < t0 || t > t1) continue;
     const k = Math.max(0.01, popIn(t, t0, 0.25)) * (1 - sstep(t1 - 0.2, t1, t)); if (k <= 0.01) continue;
     const g = octx; g.save(); let size = 40; g.font = `700 ${size}px Fredoka, sans-serif`;
@@ -823,15 +895,23 @@ function factPill(t) {
     g.font = `700 ${size}px Fredoka, sans-serif`; g.fillStyle = "#14110f"; g.fillText(txt, bh / 2 - 20, 3); g.restore();
   }
 }
+const wcv = document.createElement("canvas"); wcv.width = W; wcv.height = H; const wctx = wcv.getContext("2d");
+function whipFx(t) {
+  for (const [t0, dir, dy = 0] of WHIPS) { const u = (t - t0 + 0.09) / 0.18; if (u <= 0 || u >= 1) continue;
+    const k = Math.sin(PI * u); wctx.clearRect(0, 0, W, H); wctx.drawImage(out, 0, 0); const g = octx; g.save();
+    for (let i = 1; i <= 7; i++) { g.globalAlpha = 0.2; g.drawImage(wcv, dir * i * 34 * k, dy * i * 34 * k); g.drawImage(wcv, -dir * i * 10 * k, -dy * i * 10 * k); }
+    g.restore(); }
+}
 function freezeFx(t) {
-  if (!inFreeze(t)) return;
-  const u = (t - tFz0) / (tFz1 - tFz0), g = octx;
+  const fz = freezeOf(t); if (!fz) return;
+  const end = fz[0] === tEndFz, u = end ? (t - fz[0]) / 1.2 : (t - tFz0) / (tFz1 - tFz0), g = octx;
   g.save(); g.filter = "saturate(0.55) contrast(1.12)"; g.drawImage(out, 0, 0); g.filter = "none";
   const vg = g.createRadialGradient(W / 2, H * 0.38, W * 0.3, W / 2, H * 0.45, H * 0.62); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(20,0,20,0.6)"); g.fillStyle = vg; g.fillRect(0, 0, W, H);
   if (u < 0.12) { g.fillStyle = `rgba(255,255,255,${0.5 * (1 - u / 0.12)})`; g.fillRect(0, 0, W, H); }
   g.restore();
-  chip("🍭 MADE IT  →  FIXED IT 🦷", W / 2, H * 0.045, t, tFz0 + 0.05, "#8a4ac8", -0.03);
-  chip("IRONY! 😂", W * 0.76, H * 0.105, t, tFz0 + 0.35, "#e82020", 0.06);
+  if (end) return;
+  chip("🍭 MADE IT  →  FIXED IT 🦷", W / 2, H * 0.06, t, tFz0 + 0.05, "#8a4ac8", -0.03);
+  chip("IRONY! 😂", W * 0.74, H * 0.125, t, tFz0 + 0.35, "#e82020", 0.06);
 }
 function clipCheck() {
   for (const ch of ALL) { if (!ch.root.visible) continue;
@@ -841,17 +921,17 @@ function clipCheck() {
     if (bad || band) { octx.save(); octx.strokeStyle = bad ? "#ff0000" : "#ff9900"; octx.lineWidth = 10; octx.strokeRect(s.x - 60, s.y - 60, 120, 120); octx.restore(); } }
 }
 function post(t) {
-  if (CAMSEG === "A") { const sp = toScreen(BOWL.clone().add(V(0.15, 0.55, -0.15))); impactLines(t, 0.2, sp); impactLines(t, tDown1 - 0.05, sp, 0.35); }
+  if (CAMSEG === "A") { const sp = toScreen(BOWL.clone().add(V(-0.34, 0.55, -0.02))); impactLines(t, 0.2, sp); impactLines(t, tDown1 - 0.05, sp, 0.35); }
   if (CAMSEG === "C") {
     if (t > tHoles + 0.15 && t < tThreads) { const k = Math.sin(PI * clamp((t - tHoles - 0.15) / (tThreads - tHoles - 0.15))); octx.fillStyle = `rgba(255,200,230,${0.7 * k})`; octx.fillRect(0, 0, W, H); }
-    if (t < tHoles + 0.1) chip("🔥 HOT SUGAR", W * 0.32, H * 0.1, t, tMelts16, "#ff7a2a", -0.04);
-    if (t > tHoles - 0.2) chip("🕳️ TINY HOLES", W * 0.66, H * 0.1, t, tHoles - 0.15, "#2b8eff", 0.03);
+    if (t < tHoles - 0.2) chip("🔥 HOT SUGAR", W / 2, H * 0.1, t, tMelts16, "#ff7a2a", -0.04);
+    if (t > tHoles - 0.2) chip("🕳️ TINY HOLES", W / 2, H * 0.1, t, tHoles - 0.15, "#2b8eff", 0.03);
     if (t > tThinner - 0.1) chip("🧵 THINNER THAN A HAIR!", W / 2, H * 0.19, t, tThinner - 0.05, "#ff4a98", -0.02);
   }
   if (CAMSEG === "A" && t > tMelts10 - 0.05 && t < L(11) - 0.15) chip("MELTS! ✨", W * 0.3, H * 0.09, t, tMelts10, "#ff4a98", -0.05);
+  if (CAMSEG === "B" && t > tAnother - 0.15 && t < tFz0 - 0.05) chip("📛 \"COTTON CANDY\" · Dr. Josef Lascaux", W / 2, H * 0.115, t, tAnother - 0.1, "#8a4ac8", -0.02, 42);
   if (CAMSEG === "B" && t > tEveryone - 0.05 && t < L(14) + 0.3) chip("IT'LL FLOP! 👎", W * 0.5, H * 0.09, t, tEveryone, "#d8241a", 0.04);
-  if (CAMSEG === "B" && t > tSub) chip("SUBSCRIBED! 🔔", W / 2, H * 0.1, t, tSub + 0.05, "#e82020", -0.03);
-  freezeFx(t); factPill(t);
+  whipFx(t); freezeFx(t); factPill(t);
   if (CLIPCHECK) clipCheck();
 }
 const thumbSeg = { t0: -1, t1: 1e9, show: [setB], flash: 0, push: 0, setup: () => { const c = frameB(L(12) + 0.6); return { ...c, ...FR(HHB.clone().add(V(0.15, 0.6, 0)), 3.4, 10, -4, 46) }; } };

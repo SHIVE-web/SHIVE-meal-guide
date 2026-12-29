@@ -177,6 +177,35 @@ def run_process_audio(voice, plan_path, out):
                     "--plan", plan_path, "--out", out], check=True)
 
 
+def clamp_gaps(wav_in, wav_out, words, max_gap, speeds):
+    """Shorten every pause between words to max_gap seconds of FINAL (sped-up) time: cut the middle of the
+    pause and crossfade 8 ms, so word edges and breaths at the clause ends stay untouched."""
+    import wave, numpy as np
+    with wave.open(wav_in, "rb") as f:
+        sr, n = f.getframerate(), f.getnframes(); x = np.frombuffer(f.readframes(n), dtype=np.int16).astype(np.float32)
+    keep, pos, cut_total = [], 0, 0.0
+    xf = int(0.008 * sr)
+    for a, b in zip(words, words[1:]):
+        thr = max_gap * float(speeds.get(a["line"], 1.0))
+        g = b["start"] - a["end"]
+        if g <= thr + 0.01:
+            continue
+        c0 = int((a["end"] + thr / 2) * sr); c1 = int((b["start"] - thr / 2) * sr)
+        if c1 - c0 <= 2 * xf or c0 <= pos:
+            continue
+        keep.append((pos, c0 + xf)); pos = c1 - xf; cut_total += (c1 - c0) / sr
+    keep.append((pos, len(x)))
+    out = x[keep[0][0]:keep[0][1]].copy()
+    ramp = np.linspace(0, 1, xf, dtype=np.float32)
+    for s0, s1 in keep[1:]:
+        seg = x[s0:s1].copy()
+        out[-xf:] = out[-xf:] * (1 - ramp) + seg[:xf] * ramp
+        out = np.concatenate([out, seg[xf:]])
+    with wave.open(wav_out, "wb") as f:
+        f.setnchannels(1); f.setsampwidth(2); f.setframerate(sr); f.writeframes(np.clip(out, -32768, 32767).astype(np.int16).tobytes())
+    return cut_total
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--voice", default=None)
@@ -211,6 +240,14 @@ def main():
         total = pa.get_wav_duration(trimmed)
         words, ratio = align(script_words, transcribe(trimmed), total)
         print(f"pass 1 alignment match ratio {ratio:.2f}, trimmed voice {total:.2f}s")
+        if PROJECT.get("max_gap"):  # tighten every pause between words to max_gap (final time)
+            speeds = {i + 1: bt[2] for i, bt in enumerate(PROJECT.get("beats", []))}
+            tight = os.path.abspath("build/voice_tight.wav")
+            cut = clamp_gaps(trimmed, tight, words, float(PROJECT["max_gap"]), speeds)
+            trimmed = voice = tight
+            total = pa.get_wav_duration(trimmed)
+            words, ratio = align(script_words, transcribe(trimmed), total)
+            print(f"gap clamp: cut {cut:.2f}s of pauses, re-aligned {ratio:.2f}, voice {total:.2f}s")
         spans = line_spans(words, len(lines))
         plan = {
             "trim_silence": True,
@@ -231,6 +268,16 @@ def main():
         vdur = pa.get_wav_duration(pv)
         words, ratio = align(script_words, transcribe(pv), vdur)
         print(f"pass 2 alignment match ratio {ratio:.2f}, processed voice {vdur:.2f}s")
+        # narration energy at 30 fps (0..1): the scene drives brows, jaws and recoils from its peaks
+        import wave, numpy as np
+        with wave.open(pv, "rb") as f:
+            sr = f.getframerate(); x = np.frombuffer(f.readframes(f.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+        hop = sr // 30; n = len(x) // hop
+        rms = np.sqrt(np.mean(x[: n * hop].reshape(n, hop) ** 2, axis=1) + 1e-9)
+        db = 20 * np.log10(rms); hi = np.percentile(db, 98)
+        e = np.clip((db - (hi - 30)) / 30, 0, 1) ** 1.6
+        e = np.convolve(e, np.ones(3) / 3, mode="same")
+        energy = [round(float(v), 3) for v in e]
         # word_shift: [[line, word, start]] pins a misaligned word to a heard start time (keeps order sane)
         for line, key, start in PROJECT.get("word_shift", []):
             for i, w in enumerate(words):
@@ -338,6 +385,7 @@ def main():
         "lines": [dict(sp, text=lines[sp["line"] - 1]) for sp in spans],
         "words": [{k: w[k] for k in ("line", "text", "key", "start", "end", "accent")} for w in words],
         "cues": cues,
+        "energy": energy,
     }
     # louder master over whole lines: [first_line, last_line, gain], applied after loudness mastering
     mb = []

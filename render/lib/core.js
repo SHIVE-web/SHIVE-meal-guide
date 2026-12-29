@@ -15,6 +15,9 @@ export { THREE, RoundedBoxGeometry };
 
 export const FPS = 30;
 export const TL = await (await fetch("/build/timeline.json")).json();
+// narration energy (0..1) at time t, from the voice track; ePeak is the part above a threshold (0 when calm)
+export const energyAt = (t) => { const e = TL.energy || []; const i = t * 30; const i0 = Math.max(0, Math.min(e.length - 1, Math.floor(i))); const i1 = Math.min(e.length - 1, i0 + 1); return e.length ? e[i0] + (e[i1] - e[i0]) * (i - i0) : 0; };
+export const ePeak = (t, th = 0.55) => Math.max(0, (energyAt(t) - th) / (1 - th));
 // frame size comes from the project (default vertical Short 1080x1920; long-form is 1920x1080)
 export const W = TL.width || 1080, H = TL.height || 1920, LANDSCAPE = W > H;
 await document.fonts.load("700 100px Fredoka"); await document.fonts.load("600 100px Fredoka");
@@ -207,7 +210,7 @@ export function drawFace(g, st, look) {
     const closed = st.blink || st.eyes === "closed" || (st.eyes === "wink" && s === -1);
     if (closed) { g.lineWidth = 9; g.beginPath(); g.moveTo(x - 20, y); g.quadraticCurveTo(x, y + 12, x + 20, y); g.stroke(); }
     else if (st.eyes === "happy") { g.lineWidth = 10; g.beginPath(); g.moveTo(x - 22, y + 8); g.quadraticCurveTo(x, y - 18, x + 22, y + 8); g.stroke(); }
-    else if (st.eyes === "wide" && st.cute) { g.fillStyle = "#fff"; g.lineWidth = 7; g.beginPath(); g.ellipse(x, y, 40, 48, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = ink; g.beginPath(); g.ellipse(x + lx * 0.3, y + 6 + ly * 0.3, 22, 26, 0, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(x + 8, y - 4, 8, 0, 7); g.fill(); g.beginPath(); g.arc(x - 8, y + 16, 4, 0, 7); g.fill(); }
+    else if (st.eyes === "wide" && st.cute) { const es = st.eyeS || 1, pp = st.pin ? 0.45 : 1; g.fillStyle = "#fff"; g.lineWidth = 7; g.beginPath(); g.ellipse(x, y, 40 * es, 48 * es, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = ink; g.beginPath(); g.ellipse(x + lx * 0.3, y + 6 + ly * 0.3, 22 * pp, 26 * pp, 0, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(x + 8, y - 4, 8, 0, 7); g.fill(); g.beginPath(); g.arc(x - 8, y + 16, 4, 0, 7); g.fill(); }
     else if (st.eyes === "wide") { g.fillStyle = "#fff"; g.lineWidth = 7; g.beginPath(); g.ellipse(x, y, 34, 40, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = ink; g.beginPath(); g.arc(x + lx * 0.3, y + 4 + ly * 0.3, 12, 0, 7); g.fill(); }
     else if (st.eyes === "smug") { g.beginPath(); g.ellipse(x, y + 4, 22, 14, 0, 0, 7); g.fill(); g.fillStyle = "#fff"; g.fillRect(x - 30, y - 22, 60, 16); g.fillStyle = ink; g.lineWidth = 8; g.beginPath(); g.moveTo(x - 26, y - 6); g.lineTo(x + 26, y - 6); g.stroke(); }
     else if (st.cute && st.eyes !== "squint") { const rx = st.eyes === "big" ? 40 : 32, ry = st.eyes === "big" ? 50 : 42; g.beginPath(); g.ellipse(x, y + 2, rx, ry, 0, 0, 7); g.fill();
@@ -236,6 +239,8 @@ export function drawFace(g, st, look) {
   if (mouth === "smile") { g.moveTo(w / 2 - 44, my - 8); g.quadraticCurveTo(w / 2, my + 30, w / 2 + 44, my - 8); g.stroke(); }
   else if (mouth === "grin" || mouth === "talkA") { const o = mouth === "talkA" ? 26 : 40; g.moveTo(w / 2 - 50, my - 10); g.quadraticCurveTo(w / 2, my + o + 22, w / 2 + 50, my - 10); g.closePath(); g.fill(); g.stroke(); if (mouth === "grin") { g.fillStyle = "#fff"; g.fillRect(w / 2 - 34, my - 6, 68, 9); } }
   else if (mouth === "talkB") { g.ellipse(w / 2, my + 4, 22, 14, 0, 0, 7); g.fill(); g.stroke(); }
+  else if (mouth === "gape") { const o = st.open ?? 1, top = my - 12, hh = 40 + 110 * o; g.moveTo(w / 2 - 46, top); g.quadraticCurveTo(w / 2, top - 14, w / 2 + 46, top); g.lineTo(w / 2 + 38 + 8 * o, top + hh); g.quadraticCurveTo(w / 2, top + hh + 26, w / 2 - 38 - 8 * o, top + hh); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "#fff"; g.fillRect(w / 2 - 34, top - 4, 68, 12); g.fillStyle = "#e86a7a"; g.beginPath(); g.ellipse(w / 2, top + hh - 6, 28, 12 + 8 * o, 0, 0, 7); g.fill(); }
   else if (mouth === "o") { g.ellipse(w / 2, my + 8, 22, 30, 0, 0, 7); g.fill(); g.stroke(); }
   else if (mouth === "shout") { g.ellipse(w / 2, my + 14, 40, 46, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#e86a6a"; g.beginPath(); g.ellipse(w / 2, my + 40, 22, 12, 0, 0, 7); g.fill(); }
   else if (mouth === "teeth") { g.fillStyle = "#fff"; g.rect(w / 2 - 50, my - 14, 100, 34); g.fill(); g.stroke(); g.lineWidth = 5; g.beginPath(); g.moveTo(w / 2 - 50, my + 3); g.lineTo(w / 2 + 50, my + 3); for (let k = -2; k <= 2; k++) { g.moveTo(w / 2 + k * 18, my - 14); g.lineTo(w / 2 + k * 18, my + 20); } g.stroke(); }
@@ -579,7 +584,7 @@ export function installFrames({ segments, allSets, flash, warm = [], sat = 0.96,
     applyMood(c.mood, c.center || V(c.look.x, 0, c.look.z));
     setShadowBox(c.shadow || 14);
     sky.position.copy(camera.position);
-    if (composer) { bokeh.uniforms.focus.value = c.focus ?? camera.position.distanceTo(c.look); composer.render(); }
+    if (composer) { bokeh.uniforms.focus.value = c.focus ?? camera.position.distanceTo(c.look); bokeh.uniforms.aperture.value = c.aperture ?? 0.004; composer.render(); }
     else renderer.render(scene, camera);
     return c;
   }
