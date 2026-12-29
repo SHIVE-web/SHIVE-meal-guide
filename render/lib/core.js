@@ -123,12 +123,17 @@ export const M = {
   black: new THREE.MeshBasicMaterial({ color: 0x111111 }),
   outline: new THREE.MeshBasicMaterial({ color: 0x141414, side: THREE.BackSide }),
 };
+// look switches a scene can set before it builds anything (premium lines)
+export const LOOK = { skewLines: false };
 export function withOutline(m, thick = 0.025) {
   const o = new THREE.Mesh(m.geometry, M.outline);
   o.userData.isOutline = true; o.castShadow = false;
   m.geometry.computeBoundingSphere();
   const r = m.geometry.boundingSphere.radius; const s = (r + thick) / r;
-  o.scale.set(s, s, s); m.add(o); return m;
+  o.scale.set(s, s, s);
+  // ink like a pen: thicker on the bottom-right, thinner on the top-left
+  if (LOOK.skewLines) { const k = thick * 0.55; o.position.set(k, -k, 0); o.scale.multiplyScalar(1 + thick / r * 0.3); }
+  m.add(o); return m;
 }
 export function mesh(geo, mat, cast = true, recv = true) { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = recv; return m; }
 export function box(w, h, d, mat, x = 0, y = 0, z = 0, parent) { const m = mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); if (parent) parent.add(m); return m; }
@@ -217,7 +222,11 @@ export function drawFace(g, st, look) {
     const x = w / 2 + s * ex * 0.62 + lx * 0.5, y = ey - 66 - (b > 0 ? b * 26 : 0) - (st.eyes === "wide" ? 12 : 0);
     const tilt = b < 0 ? -b * 16 : (st.worry ? -14 : 0);
     const raise = st.oneBrow && s === 1 ? 18 : 0;
-    g.beginPath(); g.moveTo(x - s * 30, y - raise + (b < 0 ? -tilt : tilt * 0.6)); g.quadraticCurveTo(x, y - raise - 10 - (b > 0 ? 6 : 0), x + s * 30, y - raise + (b < 0 ? tilt : -tilt * 0.6)); g.stroke();
+    if (st.cute) { // heavy wedge: thick at the inner end, tapering out
+      const yi = y - raise + (b < 0 ? tilt : -tilt * 0.6), yo = y - raise + (b < 0 ? -tilt : tilt * 0.6), th = (st.browW || 11) * 2.4;
+      g.fillStyle = st.browCol || ink; g.beginPath();
+      g.moveTo(x - s * 34, yo); g.quadraticCurveTo(x, y - raise - 14 - (b > 0 ? 6 : 0), x + s * 30, yi - th * 0.5); g.lineTo(x + s * 30, yi + th * 0.5); g.quadraticCurveTo(x, y - raise - 14 + th - (b > 0 ? 6 : 0), x - s * 34, yo + 3); g.closePath(); g.fill();
+    } else { g.beginPath(); g.moveTo(x - s * 30, y - raise + (b < 0 ? -tilt : tilt * 0.6)); g.quadraticCurveTo(x, y - raise - 10 - (b > 0 ? 6 : 0), x + s * 30, y - raise + (b < 0 ? tilt : -tilt * 0.6)); g.stroke(); }
   }
   if (st.mustache) { g.fillStyle = st.browCol; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(w / 2 + s * 34, 318, 40, 15, s * -0.25, 0, 7); g.fill(); } }
   // mouth
@@ -355,7 +364,13 @@ export function makeStick(opt) {
     hands.l.scale.setScalar(0.072); hands.r.scale.setScalar(0.072);
     for (const f of [feet.l, feet.r]) f.scale.set(0.085, 0.06, 0.125);
     elbows.forEach((e) => e.scale.multiplyScalar(1.35));
-    headG.scale.setScalar(1.1); headMat.color.set(opt.skin ?? 0xfffaf4); headMat.emissive.set(opt.skin ?? 0xfffaf4);
+    headG.scale.setScalar(1.1); headMat.color.set(opt.skin ?? 0xfffaf4); headMat.emissive.set(opt.skin ?? 0xfffaf4); headMat.emissiveIntensity = 0.06;
+    // like a ball: the middle stays white, the edges fade to a warm shade (not purple), lit side brighter
+    headMat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <dithering_fragment>", `
+      { float fr = 1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
+        float edge = smoothstep(0.12, 0.95, fr);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(0.86, 0.6, 0.48), edge * 0.9); }
+      #include <dithering_fragment>`); };
     body.scale.set(1.06, 0.92, 0.9);
     const skinM = M.std(opt.skin ?? 0xfffaf4, { roughness: 0.5, emissive: opt.skin ?? 0xfffaf4, emissiveIntensity: 0.12 });
     for (const s of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(0.075, 14, 10), skinM); e.scale.set(0.45, 0.9, 0.7); e.position.set(s * HEAD_R * 0.98, -0.02, 0); withOutline(e, 0.008); headG.add(e); }

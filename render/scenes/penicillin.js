@@ -7,14 +7,15 @@ import {
   THREE, W, H, DUR, clamp, lerp, sstep, easeIO, easeOut, V, mulberry, popIn, wt, LS,
   scene, canvasTex, speckle, TEX, M, withOutline, mesh, box, cyl, MOODS,
   makeStick, blinkAt, signText, makeBoard, redrawBoard, makePuffs, burst,
-  P, walkPose, cam, makeRig, installFrames, octx, moodTrack,
+  P, walkPose, cam, makeRig, installFrames, octx, moodTrack, LOOK, glowSprite,
 } from "../lib/core.js";
+LOOK.skewLines = true;
 
 const PI = Math.PI;
 
 Object.assign(MOODS, {
-  lab28: { top: 0x6a5a4a, bot: 0xb8a080, sun: 0xfff0d0, sunI: 1.45, sunDir: [4, 9, 9], hemiS: 0xfff4e4, hemiG: 0x6a4a30, hemiI: 1.15, fog: 0x5a4a3a, fogN: 18, fogF: 60, exp: 1.1, sunSky: [1, 0.35, 0.2], stars: 0 },
-  war28: { top: 0x5a2010, bot: 0x8a4020, sun: 0xffb080, sunI: 1.3, sunDir: [4, 9, 9], hemiS: 0xffc8a0, hemiG: 0x4a2010, hemiI: 0.95, fog: 0x402018, fogN: 18, fogF: 60, exp: 1.0, sunSky: [1, 0.35, 0.2], stars: 0 },
+  lab28: { top: 0x6a5a4a, bot: 0xb8a080, sun: 0xffe2b0, sunI: 2.9, sunDir: [9, 3.6, 7], hemiS: 0xfff0dc, hemiG: 0x7a4a30, hemiI: 0.5, fog: 0x5a4a3a, fogN: 45, fogF: 140, exp: 1.08, sunSky: [1, 0.35, 0.2], stars: 0 },
+  war28: { top: 0x5a2010, bot: 0x8a4020, sun: 0xff9a60, sunI: 2.2, sunDir: [9, 3.6, 7], hemiS: 0xffb890, hemiG: 0x4a1a10, hemiI: 0.5, fog: 0x402018, fogN: 45, fogF: 140, exp: 1.0, sunSky: [1, 0.35, 0.2], stars: 0 },
 });
 
 // ================================================================== textures + materials
@@ -148,7 +149,9 @@ let moldInPile;
 // board counter
 { const c = box(1.7, 0.85, 0.5, MAT.wood, BOARD.x, 0.425, BACK + 0.27, set); withOutline(c, 0.005); box(1.74, 0.05, 0.54, MAT.bench, BOARD.x, 0.875, BACK + 0.27, set);
   for (let k = 0; k < 3; k++) { const x = BOARD.x - 0.5 + k * 0.5; cyl(0.04, 0.09, 0.2, MAT.glass, x, 1.0, BACK + 0.3, set, 14); cyl(0.07, 0.085, 0.08, M.std([0x8ac85a, 0xd8b84a, 0xc86a3a][k], { emissive: 0x1a1a0a }), x, 0.94, BACK + 0.3, set, 14); } }
-const labLight = new THREE.PointLight(0xffe8c0, 4, 7, 1.4); labLight.position.set(2.8, 2.6, -0.8); set.add(labLight);
+for (const x of [0.6, 2.6, 4.6, 6.4]) glowSprite(0xffd890, 0.7, TEX.glowWarm, set).position.set(x, 2.62, -1.6);
+glowSprite(0xfff0c8, 1.8, TEX.glowWarm, set).position.set(WIN.x, WIN.y, BACK + 0.15);
+const labLight = new THREE.PointLight(0xffe8c0, 2, 7, 1.4); labLight.position.set(2.8, 2.6, -0.8); set.add(labLight);
 const warLight = new THREE.PointLight(0xff5a2a, 0, 6, 1.4); warLight.position.set(0.6, 1.9, -2.2); set.add(warLight);
 
 // calendar: AUGUST -> SEPTEMBER (a month), then 1928, then 1940
