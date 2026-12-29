@@ -1,6 +1,6 @@
 {
-  "name": "penicillin",
-  "scene": "penicillin",
+  "name": "cotton_candy",
+  "scene": "cotton_candy",
   "music": {
     "file": "assets/music/curious_marimba.wav",
     "volume": 0.05,
@@ -10,7 +10,7 @@
   "radio_lines": [],
   "tail": 1.0,
   "voice_eq": "highpass=f=80,equalizer=f=260:t=q:w=1.1:g=-1.5,highshelf=f=4000:g=2",
-  "trim_keep": 0.16,
+  "trim_keep": 0.12,
   "crossfade_ms": 30,
   "caption_y": 0.6,
   "pitch_clamp_st": 5.0,
@@ -22,89 +22,137 @@
   "end_hold": 1.6,
   "beats": [
     [
-      "up",
-      8,
-      1.21
-    ],
-    [
-      "up",
-      6,
-      1.21
-    ],
-    [
       "quote",
-      12,
-      1.234
-    ],
-    [
-      "quote",
-      -8,
-      1.174
-    ],
-    [
-      "up",
-      6,
-      1.21
-    ],
-    [
-      "base",
-      0,
-      1.21
-    ],
-    [
-      "taunt",
-      6,
-      1.21
-    ],
-    [
-      "up",
-      4,
-      1.21
+      30,
+      1.3
     ],
     [
       "down",
       -4,
-      1.21
+      1.3
+    ],
+    [
+      "up",
+      8,
+      1.3
+    ],
+    [
+      "quote",
+      22,
+      1.3
+    ],
+    [
+      "quote",
+      -14,
+      1.3
     ],
     [
       "up",
       6,
-      1.21
+      1.3
     ],
     [
-      "base",
-      0,
-      1.234
-    ],
-    [
-      "up",
-      4,
-      1.21
-    ],
-    [
-      "base",
-      0,
-      1.21
+      "taunt",
+      18,
+      1.3
     ],
     [
       "base",
       2,
-      1.21
+      1.3
+    ],
+    [
+      "up",
+      6,
+      1.3
+    ],
+    [
+      "quote",
+      30,
+      1.3
+    ],
+    [
+      "up",
+      8,
+      1.3
+    ],
+    [
+      "base",
+      4,
+      1.3
+    ],
+    [
+      "taunt",
+      14,
+      1.3
+    ],
+    [
+      "up",
+      8,
+      1.3
+    ],
+    [
+      "up",
+      12,
+      1.3
+    ],
+    [
+      "base",
+      2,
+      1.3
+    ],
+    [
+      "up",
+      8,
+      1.3
+    ],
+    [
+      "down",
+      -6,
+      1.3
+    ],
+    [
+      "up",
+      12,
+      1.3
+    ],
+    [
+      "down",
+      -10,
+      1.3
+    ],
+    [
+      "quote",
+      -8,
+      1.3
+    ],
+    [
+      "base",
+      6,
+      1.3
     ]
   ],
   "word_fx": [
     [
-      8,
-      "dead",
+      2,
+      "dentist",
       4,
       1.0,
-      0.12,
+      0.15,
       0
     ],
     [
-      13,
-      "dishes",
+      18,
+      "craziest",
       -3,
+      1.0,
+      0.15,
+      0
+    ],
+    [
+      20,
+      "rotted",
+      -4,
       0.97,
       0.15,
       0
@@ -112,325 +160,258 @@
   ],
   "shake": {
     "thwump": 0.15,
-    "boom": 0.2
+    "bonk": 0.15
   },
   "sfx_cues": [
     [
       1,
-      "dishes",
-      "clink",
-      0,
-      0.1
-    ],
-    [
-      1,
-      "month",
-      "tick",
-      0,
-      0.07
-    ],
-    [
-      1,
-      "lives",
-      "sparkle",
-      0,
-      0.1
-    ],
-    [
-      2,
-      "mold",
-      "squish",
+      "down",
+      "boing",
       0,
       0.09
     ],
     [
       2,
-      "wrong",
-      "thwump",
-      0,
-      0.1
-    ],
-    [
-      3,
-      "nose",
-      "gasp",
-      0,
-      0.08
-    ],
-    [
-      3,
-      "sniffing",
-      "slurp",
-      0,
-      0.07
-    ],
-    [
-      4,
-      "eating",
-      "munch",
-      0,
-      0.08,
-      1.0
-    ],
-    [
-      5,
-      "it's",
-      "time_whoosh",
-      -0.1,
-      0.1
-    ],
-    [
-      5,
-      "london",
-      "bell_ding",
-      0,
-      0.06
-    ],
-    [
-      5,
-      "messy",
-      "clink",
-      0,
-      0.08
-    ],
-    [
-      6,
-      "circle",
-      "sparkle",
-      0,
-      0.1
-    ],
-    [
-      6,
-      "dead",
-      "thwump",
-      0,
-      0.1
-    ],
-    [
-      7,
-      "shrug",
-      "tick",
-      0,
-      0.06
-    ],
-    [
-      7,
-      "plate",
-      "clink",
-      0,
-      0.07
-    ],
-    [
-      9,
-      "nobody",
-      "groan",
-      0,
-      0.08
-    ],
-    [
-      10,
-      "war",
-      "boom",
+      "dentist",
+      "bonk",
       0,
       0.09
     ],
     [
-      10,
-      "penicillin",
-      "sparkle",
+      3,
+      "screaming",
+      "fan_whir",
       0,
-      0.11
-    ],
-    [
-      11,
-      "breaks",
-      "rock_crack",
-      0,
-      0.09
-    ],
-    [
-      11,
-      "bursts",
-      "pop",
-      0,
-      0.11
-    ],
-    [
-      11,
-      "safe",
-      "bell_ding",
-      0,
-      0.06
-    ],
-    [
-      12,
-      "cantaloupe",
-      "squish",
-      0,
-      0.1
-    ],
-    [
-      12,
-      "illinois",
-      "kaching",
-      0,
-      0.07
-    ],
-    [
-      13,
-      "nobel",
-      "applause",
-      0,
-      0.08,
+      0.07,
       1.6
     ],
     [
-      14,
-      "cleaned",
-      "pop",
-      0.4,
-      0.1
-    ],
-    [
-      8,
-      "dead",
-      "pop",
-      0,
-      0.1
-    ],
-    [
-      8,
-      "dead#2",
-      "pop",
-      0,
-      0.1
-    ],
-    [
-      8,
-      "dead#3",
-      "thwump",
-      0,
-      0.12
-    ],
-    [
-      2,
-      "dish",
-      "squeak",
+      3,
+      "patients",
+      "gasp",
       0,
       0.07
-    ],
-    [
-      2,
-      "mold",
-      "squeak",
-      0.1,
-      0.08
-    ],
-    [
-      2,
-      "wrong",
-      "slide_down",
-      -0.1,
-      0.07
-    ],
-    [
-      2,
-      "wrong",
-      "meow",
-      0.3,
-      0.06
     ],
     [
       4,
-      "them",
-      "bonk",
-      0.15,
+      "1897",
+      "time_whoosh",
+      -0.15,
+      0.09
+    ],
+    [
+      4,
+      "collar",
+      "rope_snap",
+      0,
+      0.08
+    ],
+    [
+      4,
+      "more",
+      "squeak",
+      0,
       0.07
     ],
     [
+      5,
+      "spin",
+      "sparkle",
+      0,
+      0.1
+    ],
+    [
       6,
-      "around",
-      "zip",
-      -0.15,
+      "smoke",
+      "squish",
+      0,
+      0.09
+    ],
+    [
+      6,
+      "run",
+      "footsteps_run",
+      0,
+      0.07,
+      1.0
+    ],
+    [
+      7,
+      "laughs",
+      "honk",
+      0,
       0.06
     ],
     [
       7,
-      "shrug",
-      "slide_up",
+      "air",
+      "slide_down",
       0,
-      0.06
-    ],
-    [
-      9,
-      "nobody",
-      "wah",
-      0.1,
       0.07
     ],
     [
-      10,
-      "war",
-      "meow",
-      0.5,
-      0.05
-    ],
-    [
-      11,
-      "germs",
+      8,
+      "faster",
       "zip",
-      -0.15,
-      0.06
+      0,
+      0.07
     ],
     [
-      12,
-      "cantaloupe",
-      "honk",
-      0.3,
-      0.06
-    ],
-    [
-      14,
-      "up",
-      "tada",
-      0.15,
+      8,
+      "faster#2",
+      "zip",
+      0,
       0.08
     ],
     [
-      5,
-      "1928",
+      9,
+      "cloud",
       "pop",
       0,
-      0.06
+      0.09
     ],
     [
       9,
-      "nobody",
-      "pop",
-      -0.3,
-      0.05
+      "tastes",
+      "munch",
+      0,
+      0.08,
+      0.9
     ],
     [
       10,
-      "scientists",
-      "pop",
+      "melts",
+      "sparkle",
       0,
-      0.05
+      0.1
+    ],
+    [
+      11,
+      "1904",
+      "time_whoosh",
+      -0.15,
+      0.09
+    ],
+    [
+      11,
+      "floss",
+      "tada",
+      0,
+      0.07
+    ],
+    [
+      12,
+      "cents",
+      "coins",
+      0,
+      0.08
     ],
     [
       13,
-      "nobel",
-      "tada",
+      "flop",
+      "wah",
       0,
-      0.06
+      0.07
     ],
     [
       14,
-      "antibiotics",
+      "line",
       "pop",
       0,
-      0.06
+      0.08
+    ],
+    [
+      14,
+      "grows",
+      "pop",
+      0,
+      0.08
+    ],
+    [
+      14,
+      "building",
+      "crowd_murmur",
+      0,
+      0.07,
+      1.6
+    ],
+    [
+      15,
+      "thousand",
+      "kaching",
+      0,
+      0.09
+    ],
+    [
+      15,
+      "floor",
+      "bonk",
+      0,
+      0.1
+    ],
+    [
+      16,
+      "holes",
+      "zip",
+      0,
+      0.07
+    ],
+    [
+      16,
+      "hair",
+      "sparkle",
+      0,
+      0.08
+    ],
+    [
+      17,
+      "soda",
+      "pop",
+      0,
+      0.09
+    ],
+    [
+      18,
+      "craziest",
+      "drumroll",
+      0,
+      0.06,
+      1.2
+    ],
+    [
+      19,
+      "dentist",
+      "thwump",
+      0,
+      0.1
+    ],
+    [
+      20,
+      "rotted",
+      "slide_down",
+      0,
+      0.07
+    ],
+    [
+      21,
+      "invented",
+      "shing",
+      0,
+      0.08
+    ],
+    [
+      22,
+      "subscribe",
+      "tada",
+      0,
+      0.08
+    ],
+    [
+      22,
+      "out",
+      "pop",
+      0.2,
+      0.08
     ]
   ],
   "music_duck": [],
