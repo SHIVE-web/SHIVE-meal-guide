@@ -135,3 +135,29 @@ export function waterPuddle(parent, pos, r = 0.8, { seed = 2, lift = 0.008, colo
   };
   parent.add(w); return w;
 }
+
+// ------------------------------------------------------------------ Poly Haven (CC0) + Blender assets
+// fetch first with: python3 scripts/polyhaven.py tex <id> | hdri <id> ; models from: python3 scripts/blender_prop.py
+import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+const TL_ = new THREE.TextureLoader();
+const loadTex = (url, srgb, rep) => new Promise((ok) => TL_.load(url, (t) => {
+  t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.repeat.set(rep[0], rep[1]); ok(t); }, undefined, () => ok(null)));
+// a full PBR set (colour, OpenGL normal, roughness, AO) as a MeshStandardMaterial; missing maps are skipped
+export async function polyTex(id, rep = [1, 1], { normal = 1, tint = 0xffffff, ...opts } = {}) {
+  const b = `/assets/polyhaven/${id}/`, [map, nor, rough, ao] = await Promise.all([loadTex(b + "diff.jpg", true, rep), loadTex(b + "nor_gl.jpg", false, rep), loadTex(b + "rough.jpg", false, rep), loadTex(b + "ao.jpg", false, rep)]);
+  return new THREE.MeshStandardMaterial({ color: tint, map, normalMap: nor, normalScale: new THREE.Vector2(normal, normal), roughnessMap: rough, roughness: rough ? 1 : 0.8, aoMap: ao, aoMapIntensity: 0.8, ...opts });
+}
+// an HDRI as scene environment (image-based lighting + reflections); optional visible sky background
+export async function polyHdri(scene, renderer, id, { intensity = 0.4, background = false } = {}) {
+  const hdr = await new RGBELoader().loadAsync(`/assets/polyhaven/${id}.hdr`); hdr.mapping = THREE.EquirectangularReflectionMapping;
+  const pm = new THREE.PMREMGenerator(renderer), env = pm.fromEquirectangular(hdr).texture; pm.dispose();
+  scene.environment = env; scene.environmentIntensity = intensity; if (background) { scene.background = hdr; scene.backgroundIntensity = 1; }
+  return env;
+}
+// a GLB model exported from Blender (scripts/blender_prop.py), with shadows on every mesh
+export async function glbModel(name) {
+  const g = await new GLTFLoader().loadAsync(`/assets/models/${name}.glb`);
+  g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
+  return g;
+}
