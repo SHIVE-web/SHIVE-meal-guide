@@ -134,6 +134,12 @@ def sfx_cart():
     # apron thud: soft cloth slap into a low floor thump
     d = 0.5; tt = t_(d); th = np.sin(2 * np.pi * (70 + 60 * np.exp(-tt * 18)) * tt) * np.exp(-tt * 9) + lp(noise(d), 0.15) * np.exp(-tt * 30) * 0.8
     write(f"{S}/apron_thud.wav", th)
+    # wheel roll: low rubber rumble on tiles with a click every tile seam, fading in and out (1.6 s)
+    d = 1.6; tt = t_(d); rum = lp(noise(d), 0.04) * 1.6 * (0.7 + 0.3 * np.sin(2 * np.pi * 7 * tt))
+    clk = np.zeros_like(tt)
+    for b in np.arange(0.05, d, 0.11):
+        c = t_(0.02); i = int(b * SR); n_ = min(len(c), len(clk) - i); clk[i:i + n_] += rng.standard_normal(n_) * np.exp(-c[:n_] * 300) * 0.35
+    write(f"{S}/cart_roll.wav", (rum + clk) * env(len(tt), 0.15, 0.5))
 
 
 def music():
@@ -166,7 +172,8 @@ def music():
     for w in ws:
         a, b = int(max(0, w["start"] - 0.04) * SR), int((w["end"] + 0.06) * SR); speech[a:b] = 1
     sm = np.convolve(speech, np.ones(int(0.12 * SR)) / int(0.12 * SR), mode="same")
-    g = 1.0 - 0.55 * sm
+    # music_duck_depth: how far the bed dips under each spoken word (0.55 = -7 dB; set per project to hit a target)
+    g = 1.0 - float(pj.get("music_duck_depth", 0.55)) * sm
     for tp, pre in [(t68, 1.6), (tTwist, 1.4)]:
         u = np.clip((t - (tp - pre)) / pre, 0, 1); g *= 1 + 0.9 * u ** 2 * (t < tp + 0.25)
     g *= np.clip((tEnd - t) / 0.04, 0, 1)                      # dead stop for the freeze + sub drop

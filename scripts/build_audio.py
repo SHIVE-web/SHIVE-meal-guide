@@ -258,6 +258,8 @@ def main():
         }
         if PROJECT.get("voice_eq"):
             plan["voice_eq"] = PROJECT["voice_eq"]
+        if PROJECT.get("stretch_engine"):
+            plan["stretch_engine"] = PROJECT["stretch_engine"]
         voice_plan = os.path.join(tmp, "voice_plan.json")
         json.dump(plan, open(voice_plan, "w"), indent=2)
         voice_only = os.path.join(tmp, "voice_processed.mp3")
@@ -380,6 +382,7 @@ def main():
         "tail": tail,
         "voice": voice,
         "caption_y": PROJECT.get("caption_y"),
+        "caption_y_lines": PROJECT.get("caption_y_lines"),  # [[first_line, last_line, y]] per-line caption height
         "caption_maxw": PROJECT.get("caption_maxw"),
         "caption_active": PROJECT.get("caption_active"),
         "lines": [dict(sp, text=lines[sp["line"] - 1]) for sp in spans],

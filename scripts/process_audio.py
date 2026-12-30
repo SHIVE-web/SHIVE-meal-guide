@@ -39,10 +39,17 @@ def trim_silence_wav(input_wav, output_wav, min_silence_dur=0.25, silence_thresh
     ])
 
 
-def adjust_pitch_tempo_segment(src_wav, out_wav, start_sec, end_sec, pitch_pct=0.0, speed_mult=1.0, sample_rate=44100):
+def adjust_pitch_tempo_segment(src_wav, out_wav, start_sec, end_sec, pitch_pct=0.0, speed_mult=1.0, sample_rate=44100, engine=None):
     duration = max(0.05, float(end_sec) - float(start_sec))
     pitch_factor = 2.0 ** (float(pitch_pct) / 100.0)
     tempo_factor = float(speed_mult)
+    if engine == "rubberband":
+        # phase-vocoder stretch with formants kept: cleaner than atempo for big slow-downs (speed < 0.9)
+        af = (f"rubberband=tempo={tempo_factor:.5f}:pitch={pitch_factor:.5f}:transients=crisp:"
+              f"detector=compound:phase=laminar:window=standard:formant=preserved:pitchq=quality")
+        run_cmd(["ffmpeg", "-y", "-ss", f"{float(start_sec):.4f}", "-t", f"{duration:.4f}", "-i", src_wav,
+                 "-af", af, "-c:a", "pcm_s16le", out_wav])
+        return
 
     # asetrate shifts both pitch and speed; atempo compensates speed back to desired tempo_factor
     atempo_needed = tempo_factor / pitch_factor
@@ -271,6 +278,7 @@ def main():
                 s_end,
                 pitch_pct=float(seg.get("pitch_pct", 0.0)),
                 speed_mult=float(seg.get("speed", 1.0)),
+                engine=plan.get("stretch_engine"),
             )
             seg_files.append(seg_out)
 

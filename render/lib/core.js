@@ -542,7 +542,8 @@ export function drawCaption(t) {
   while (octx.measureText(full).width > W * CAP_MAXW && size > CAP_MIN) { size -= 4; octx.font = `700 ${size}px Fredoka`; }
   const SPK = TL.caption_active ? 1.4 : 1;
   const total = octx.measureText(full).width + (parts.length - 1) * (SPK - 1) * octx.measureText(" ").width;
-  octx.save(); octx.translate(W / 2, CAP_Y); octx.scale(0.86 + 0.14 * k, 0.86 + 0.14 * k);
+  const yo = (TL.caption_y_lines || []).find(([a, b]) => c.words[0].line >= a && c.words[0].line <= b);
+  octx.save(); octx.translate(W / 2, yo ? Math.round(H * yo[2]) : CAP_Y); octx.scale(0.86 + 0.14 * k, 0.86 + 0.14 * k);
   let x = -total / 2;
   octx.textBaseline = "middle"; octx.textAlign = "left"; octx.lineJoin = "round";
   for (const p of parts) {

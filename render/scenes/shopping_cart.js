@@ -98,6 +98,7 @@ const BADGE_TEX = (wink) => canvasTex(512, 512, (g, w, h) => {
 });
 const BADGE_M = [false, true].map((wk) => new THREE.MeshBasicMaterial({ map: BADGE_TEX(wk), transparent: true, depthWrite: true, alphaTest: 0.1 }));
 
+const BADGE_OFF = new THREE.Vector3(0.44, 1.44, 0.3);   // badge on a stalk at the cart's front-right corner
 // 1937 Goldman cart: a folding-chair frame on four wheels, two wire baskets, a handle bar
 function makeCart(parent, o = {}) {
   const g = new THREE.Group(); parent.add(g);
@@ -112,7 +113,8 @@ function makeCart(parent, o = {}) {
     parts.baskets.push(b); }
   const hb = new THREE.Group(); hb.position.set(0, 1.28, -0.3); g.add(hb); const bar = cyl(0.025, 0.025, 0.72, M.std(0xe8303a, { roughness: 0.3 }), 0, 0, 0, hb, 10); bar.rotation.z = PI / 2; withOutline(bar, 0.004); parts.handle = hb;
   for (const [x, z] of [[-0.3, 0.42], [0.3, 0.42], [-0.3, -0.42], [0.3, -0.42]]) { const w = new THREE.Group(); w.position.set(x, 0.075, z); g.add(w); const tyre = cyl(0.075, 0.075, 0.05, MAT.dark, 0, 0, 0, w, 16); tyre.rotation.z = PI / 2; const hub = cyl(0.03, 0.03, 0.06, MAT.chrome, 0, 0, 0, w, 10); hub.rotation.z = PI / 2; parts.wheels.push(w); }
-  if (o.badge) { const bd = mesh(new THREE.CircleGeometry(0.42, 40), BADGE_M[0], false, false); bd.position.set(0, 1.0, 0.27); g.add(bd); parts.badge = bd; }
+  if (o.badge) { const bd = mesh(new THREE.CircleGeometry(0.25, 40), BADGE_M[0], false, false); bd.position.copy(BADGE_OFF); g.add(bd); parts.badge = bd;
+    const st = cyl(0.012, 0.012, 0.42, MAT.chrome, BADGE_OFF.x - 0.05, 1.05, BADGE_OFF.z - 0.06, g, 6); st.rotation.z = 0.12; }
   g.userData = parts;
   return g;
 }
@@ -168,7 +170,7 @@ const productIM = [];
   // front wall with the entrance (doors at x 2.5..4.5) and big windows
   for (const [x0, x1] of [[SX0, -1.6], [-0.4, 2.5]]) { const p = mesh(new THREE.PlaneGeometry(x1 - x0, 0.9), MAT.wains, false, true); p.position.set((x0 + x1) / 2, 0.45, SZ1); p.rotation.y = PI; setS.add(p);
     const tp = mesh(new THREE.PlaneGeometry(x1 - x0, 0.7), MAT.wall, false, true); tp.position.set((x0 + x1) / 2, WALL_H - 0.35, SZ1); tp.rotation.y = PI; setS.add(tp);
-    const gl = mesh(new THREE.PlaneGeometry(x1 - x0, WALL_H - 1.6), MAT.glass, false, false); gl.position.set((x0 + x1) / 2, 0.9 + (WALL_H - 1.6) / 2, SZ1); setS.add(gl); }
+    const gl = mesh(new THREE.PlaneGeometry(x1 - x0, WALL_H - 1.6), MAT.glass, false, false); gl.position.set((x0 + x1) / 2, 0.9 + (WALL_H - 1.6) / 2, SZ1); gl.rotation.y = PI; setS.add(gl); }
   { const p = mesh(new THREE.PlaneGeometry(1.2, WALL_H), MAT.wall, false, true); p.position.set(-1.0, WALL_H / 2, SZ1); p.rotation.y = PI; setS.add(p); }
   { const p = mesh(new THREE.PlaneGeometry(0.7, WALL_H), MAT.wall, false, true); p.position.set(4.85, WALL_H / 2, SZ1); p.rotation.y = PI; setS.add(p); const tp = mesh(new THREE.PlaneGeometry(2.0, 0.8), MAT.wall, false, true); tp.position.set(3.5, WALL_H - 0.4, SZ1); tp.rotation.y = PI; setS.add(tp); }
   // the street outside the windows
@@ -188,7 +190,7 @@ const productIM = [];
     setS.add(im); productIM.push(im); }
 }
 // aisle signs lying on top of the gondolas (readable from the top-down camera) + standing ones for the floor shots
-const AISLE = ["🍟 CHIPS", "🍬 CANDY", "🥤 SODA"];
+const AISLE = ["🥤 SODA", "🍬 CANDY", "🍟 CHIPS"];
 const aisleTop = ROWS.map((x, i) => { const b = makeBoard(0.8, 2.4, (g, w, h, st) => { g.fillStyle = st === "on" ? "#ff4a98" : "#ffffff"; g.fillRect(0, 0, w, h); g.lineWidth = 14; g.strokeStyle = "#14110f"; g.strokeRect(7, 7, w - 14, h - 14);
   g.save(); g.translate(w / 2, h / 2); g.rotate(-PI / 2); signText(g, AISLE[i], 0, 10, w * 0.46, st === "on" ? "#ffffff" : "#ff4a98", null); g.restore(); }, { frame: false, glow: 0.7, parent: setS, state: "off" });
   b.rotation.x = -PI / 2; b.position.set(x, 1.68, (RZ0 + RZ1) / 2); return b; });
@@ -218,6 +220,17 @@ const calS = makeBoard(0.9, 1.1, (g, w, h, st) => { g.fillStyle = "#ffffff"; g.f
   else { signText(g, "OKLAHOMA CITY", w / 2, h * 0.15, h * 0.075, "#ffffff", null); signText(g, "1937", w / 2, h * 0.55, h * 0.3, "#2a2a2a", null); g.fillStyle = "#ccc"; for (let k = 0; k < 7; k++) g.fillRect(w * 0.12 + k * w * 0.11, h * 0.82, w * 0.08, h * 0.05); } }, { frame: false, glow: 0.5, parent: setS, state: "37" });
 calS.position.set(SX1 - 0.03, 2.1, 3.6); calS.rotation.y = -PI / 2;
 const storeSign = signBoard(setS, 2.6, 0.55, "GOLDMAN'S GROCERY 🛒", "#e8303a", 0.42); storeSign.position.set(0.6, 2.95, SZ0 + 0.05);
+// storefront facade for the 1937 dolly: brick front with the door gap (x 2.5..4.5), windows, awning, big sign
+const facade = new THREE.Group(); setS.add(facade); facade.visible = false;
+{ const fz = SZ1 + 0.08, bk = (x0, x1, y0, y1) => { const b = box(x1 - x0, y1 - y0, 0.14, MAT.brick, (x0 + x1) / 2, (y0 + y1) / 2, fz, facade); withOutline(b, 0.006); };
+  bk(SX0, 2.5, 0, 0.9); bk(SX0, -1.6, 0.9, 2.7); bk(-1.6, -0.4, 0.9, 2.7); bk(4.5, SX1 + 0.3, 0, 2.7); bk(SX0, SX1 + 0.3, 2.7, 5.0);
+  for (const [x0, x1] of [[SX0 + 0.1, -1.7], [-0.3, 2.4]]) { const aw = mesh(new THREE.PlaneGeometry(x1 - x0, 0.9), MAT.awnG); aw.position.set((x0 + x1) / 2, 2.62, fz + 0.4); aw.rotation.x = -0.95; facade.add(aw); }
+  for (const s_ of [-1, 1]) box(0.12, 2.6, 0.2, MAT.wood, 3.5 + s_ * 1.06, 1.3, fz, facade);
+  for (const [x0, x1] of [[SX0, -1.6], [-0.4, 2.5]]) { const gl = mesh(new THREE.PlaneGeometry(x1 - x0, 1.8), MAT.glass, false, false); gl.position.set((x0 + x1) / 2, 1.8, fz + 0.08); facade.add(gl); }
+  const sg = makeBoard(3.6, 1.2, (g, w, h) => { g.fillStyle = "#e8303a"; g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 40); g.fill(); g.lineWidth = 14; g.strokeStyle = "#ffffff"; g.stroke();
+    signText(g, "GOLDMAN'S 🛒", w / 2, h * 0.42, h * 0.36, "#ffffff", "#14110f"); signText(g, "EST. 1937 · OKLAHOMA CITY", w / 2, h * 0.78, h * 0.13, "#ffd23f", null); }, { frame: false, glow: 1.0, parent: facade });
+  sg.position.set(3.3, 3.55, fz + 0.09);
+  for (const x of [-3.5, 1.0, 3.5]) { const l = glowSprite(0xfff0c0, 0.5, TEX.glowWhite, facade); l.position.set(x, 4.7, fz + 0.2); } }
 // hanging lamps (hidden for the top-down shot)
 const lamps = new THREE.Group(); setS.add(lamps);
 for (const [x, z] of [[-1.3, 3.6], [1.3, 3.6], [-1.3, -2.5], [1.3, -2.5]]) { cyl(0.008, 0.008, 1.4, MAT.dark, x, 3.6, z, lamps, 4); const sh = cyl(0.1, 0.32, 0.24, M.std(0x2ab8a8, { roughness: 0.5, side: THREE.DoubleSide }), x, 2.9, z, lamps, 20); withOutline(sh, 0.006);
@@ -244,8 +257,14 @@ const shades = { visible: false };
 const ROUTE = [V(3.5, 0, 5.8), V(3.9, 0, 2.8), V(3.9, 0, -6.4), V(1.3, 0, -6.6), V(1.3, 0, 2.7), V(-1.3, 0, 2.9), V(-1.3, 0, -6.4), V(-3.6, 0, -6.6), V(-3.7, 0, -7.0)];
 const routeCurve = new THREE.CatmullRomCurve3(ROUTE, false, "catmullrom", 0.1);
 const DOTS = [];
-for (let k = 0; k < 200; k++) { const p = routeCurve.getPointAt(k / 199); const s = glowSprite(k % 2 ? 0xffd23f : 0xff4a98, 0.8, TEX.glowWhite, setS); s.position.set(p.x, 0.08, p.z); s.visible = false; DOTS.push(s); }
+for (let k = 0; k < 0; k++) { const p = routeCurve.getPointAt(k / 199); const s = glowSprite(k % 2 ? 0xffd23f : 0xff4a98, 0.8, TEX.glowWhite, setS); s.position.set(p.x, 0.08, p.z); s.visible = false; DOTS.push(s); }
 const token = makeCart(setS); token.scale.setScalar(1.4);
+const PATH_SEG = 600;
+const pathLine = mesh(new THREE.TubeGeometry(routeCurve, PATH_SEG, 0.16, 8, false), new THREE.MeshBasicMaterial({ color: 0x00e5ff, toneMapped: false }), false, false);
+const pathGlow = mesh(new THREE.TubeGeometry(routeCurve, PATH_SEG, 0.42, 8, false), new THREE.MeshBasicMaterial({ color: 0x7af0ff, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), false, false);
+[pathLine, pathGlow].forEach((m) => { m.position.y = 0.12; m.visible = false; setS.add(m); });
+const pathHead = glowSprite(0xffffff, 1.4, TEX.glowWhite, setS); pathHead.visible = false;
+const setPath = (u) => { [pathLine, pathGlow].forEach((m) => { m.visible = u > 0.002; m.geometry.setDrawRange(0, Math.floor(PATH_SEG * u) * 8 * 6); }); };
 // particles
 const sweat = makePuffs(12, TEX.glowWhite, 0x9ad8ff, THREE.AdditiveBlending); adopt(sweat, setS);
 const sparkS = makePuffs(18, TEX.glowWhite, 0xffe08a, THREE.AdditiveBlending); adopt(sparkS, setS);
@@ -357,10 +376,11 @@ const HOOK_X = 4.1;
 const GOLD_H = V(2.4, 0, 0.6);                     // Goldman paying the actor in the hook
 const SHOP0 = V(-1.3, 0, 3.7), SHOP1 = V(1.0, 0, 4.4);
 const LONE = V(0.6, 0, 2.7);
-const GOLD_Y = V(0.9, 0, 3.6), CUST_Y = V(-0.25, 0, 3.75);
+const GOLD_Y = V(1.9, 0, 4.8), CUST_Y = V(0.75, 0, 4.95);
 const FAKE_LINE = [V(-1.9, 0, 3.6), V(-0.3, 0, 3.9), V(1.3, 0, 3.6)];
 const GOLD_F = V(3.0, 0, 4.4);
-const REAL_W = [V(3.9, 0, 2.2), V(4.7, 0, 2.5)];
+const REAL_W = [V(3.3, 0, 4.0), V(2.3, 0, 2.6)];
+const STROLL_D = V(2.7, 0, 3.1), STROLL_DIR = Math.atan2(2.7, 3.1);
 const GOLD_O = V(OX - 0.95, 0, 0.35);
 const GOLD_REG = V(REG.x + 1.3, 0, REG.z + 1.2);
 const HHO = head(GOLD_O, HY);
@@ -376,21 +396,24 @@ const mid = (a, b, u = 0.5) => a.clone().lerp(b, u);
 // hook: the cart rolls toward the camera along x = 1.3, from z -2.5 to 3.2
 const hookZ = (t) => lerp(-1.6, 2.4, sstep(-0.3, tMetal + 0.3, t) * 0.5 + clamp((t + 0.3) / (tMetal + 0.6)) * 0.5);
 const HOOKC = (t) => V(HOOK_X, 0, hookZ(t));
-const rigS1 = rig([
-  // the ACTOR badge slaps on: tight on the badge, whip-zoom out
-  KR(-0.3, HOOKC(0).add(V(0.0, 1.05, 1.15)), HOOKC(0).add(V(0, 1.0, 0)), 40),
-  KR(0.25, HOOKC(0.25).add(V(0.15, 1.1, 1.35)), HOOKC(0.25).add(V(0, 1.0, 0)), 40),
-  // the trophy drops on the cart
-  KR(tAward - 0.05, HOOKC(tAward).add(V(0.5, 1.6, 2.6)), HOOKC(tAward).add(V(0, 1.2, 0)), 44),
-  // "this man": up to the grinning actor pushing it
-  KF(tMan - 0.15, head(HOOKC(tMan).add(V(0, 0, -0.75)), HY), 2.9, -4, 4), KF(tPaid, head(HOOKC(tPaid).add(V(0.36, 0, -0.45)), HY), 3.1, -6, 4),
-  // "empty metal": tilt down into the empty basket
-  KR(tEmpty - 0.05, HOOKC(tEmpty).add(V(-0.3, 3.0, 2.6)), HOOKC(tEmpty).add(V(0.1, 1.1, -0.3)), 48), KR(L(2) - 0.14, HOOKC(L(2) - 0.14).add(V(-0.3, 3.1, 2.4)), HOOKC(L(2) - 0.14).add(V(0.1, 1.05, -0.3)), 46),
-  // whip: the 1937 calendar
-  KR(L(2) + 0.02, V(SX1 - 1.9, 2.1, 3.9), calS.position.clone(), 42), KR(tGrocery - 0.14, V(SX1 - 1.6, 2.1, 3.75), calS.position.clone(), 42),
-  // whip: the shoppers with heavy baskets, arms dragging
-  KF(tGrocery, mid(head(SHOP0, HY), head(SHOP1, HY)), 5.2, -4, 4), KF(tArms, mid(head(SHOP0, HY), head(SHOP1, HY)), 4.2, 6, 2), KF(tTired, head(SHOP0, HY), 3.0, 10, 2),
-  KF(tStopped, mid(head(SHOP0, HY), head(SHOP1, HY)), 4.4, 4, 4), KF(L(3) + 0.1, mid(head(SHOP0, HY), head(SHOP1, HY)), 4.6, 0, 4),
+const BADGE_W = (t) => HOOKC(t).add(BADGE_OFF);
+const PAIR = (t) => HOOKC(t).add(V(0.36, 0, -0.45));      // between the actor and Goldman
+const rigS1a = rig([
+  // the ACTOR badge slaps on: tight on the badge, then whip-zoom out
+  KR(-0.3, BADGE_W(0).add(V(0.03, 0.03, 0.8)), BADGE_W(0), 40), KR(0.22, BADGE_W(0.22).add(V(0.08, 0.05, 1.05)), BADGE_W(0.22), 40),
+  // the trophy drops on the cart: wide enough that both heads sit well below the headline
+  KR(tAward - 0.05, HOOKC(tAward).add(V(0.7, 2.0, 4.6)), HOOKC(tAward).add(V(0.2, 1.6, -0.3)), 44),
+  // "this man ... PAID": full bodies, heads in the middle third
+  KR(tMan - 0.15, PAIR(tMan).add(V(-0.3, 1.85, 5.9)), PAIR(tMan).add(V(0, 1.6, 0)), 44), KR(tPaid, PAIR(tPaid).add(V(-0.5, 1.8, 5.6)), PAIR(tPaid).add(V(0, 1.58, 0)), 44),
+  // "empty metal": tilt straight down into the empty basket (heads leave the top of frame)
+  KR(tEmpty - 0.05, HOOKC(tEmpty).add(V(0.05, 2.3, 1.2)), HOOKC(tEmpty).add(V(0, 0.9, -0.05)), 46), KR(L(2) - 0.1, HOOKC(L(2) - 0.1).add(V(0.05, 2.35, 1.0)), HOOKC(L(2) - 0.1).add(V(0, 0.88, -0.05)), 44),
+]);
+const SHOPM = V(-0.15, 1.55, 4.05);
+const rigS1b = rig([
+  // 1937: one continuous dolly from the storefront sign, through the door, into the aisle
+  KR(L(2) - 0.02, V(3.35, 3.4, SZ1 + 8.2), V(3.3, 3.35, SZ1), 46), KR(L(2) + 1.1, V(3.4, 2.75, SZ1 + 4.0), V(3.4, 2.2, SZ1 - 2.0), 48),
+  KR(L(2) + 2.1, V(3.4, 1.95, SZ1 - 0.2), V(1.4, 1.55, 4.6), 50), KR(tArms, V(2.6, 2.0, 7.5), SHOPM, 46),
+  KR(tTired, V(1.3, 1.95, 6.7), V(-1.0, 1.5, 3.8), 44), KR(tStopped, V(1.8, 2.1, 7.3), V(0.0, 1.42, 4.3), 46), KR(L(3) + 0.1, V(1.9, 2.15, 7.5), V(0.2, 1.42, 4.4), 46),
 ]);
 const rigO = rig([
   KS(L(3) - 0.05, CHAIR.clone().add(V(-0.4, 1.3, 0)), 5.2, 30, 10, 46, 0.05), KF(tStared, mid(HHO, CHAIR.clone().add(V(0, 1.2, 0)), 0.35), 3.6, 32, 4),
@@ -402,8 +425,8 @@ const rigS2 = rig([
   // "Nobody touched it." the lonely cart, shoppers walk around it
   KS(L(4) - 0.05, LONE.clone().add(V(0, 1.2, 0)), 5.6, -10, 16, 46, 0.05), KS(L(5) - 0.05, LONE.clone().add(V(0, 1.1, 0)), 5.0, 6, 14, 46, 0.05),
   // the sleeve yank
-  KF(L(5) + 0.05, mid(head(GOLD_Y, HY), head(CUST_Y, HY)), 3.3, 10, 4), KF(tSleeve, mid(head(GOLD_Y, HY), head(CUST_Y, HY)), 3.15, 4, 4),
-  KF(tPushed, mid(head(GOLD_Y, HY), head(CUST_Y, HY), 0.35), 3.05, -4, 4), KF(tYours - 0.3, mid(head(GOLD_Y, HY), head(CUST_Y, HY), 0.4), 3.0, -8, 4), KF(L(6) + 0.1, mid(head(GOLD_Y, HY), head(CUST_Y, HY)), 3.1, 2, 4),
+  KF(L(5) + 0.05, mid(head(GOLD_Y, HY), head(CUST_Y, HY)), 3.4, 8, 4), KF(tSleeve, mid(head(GOLD_Y, HY), head(CUST_Y, HY)), 3.2, 3, 4),
+  KF(tPushed, mid(head(GOLD_Y, HY), head(CUST_Y, HY), 0.4), 3.1, -4, 4), KF(tYours - 0.3, mid(head(GOLD_Y, HY), head(CUST_Y, HY), 0.42), 3.0, -7, 4), KF(L(6) + 0.1, mid(head(GOLD_Y, HY), head(CUST_Y, HY)), 3.15, 2, 4),
 ]);
 const rigR1 = rig([
   KS(L(6) - 0.05, tg(RX, 1.9, -1.8), 7.2, -12, 6, 48, 0.05), KF(tLaughs - 0.2, RHR, 3.8, -8, 4), KF(tWhy, RHR, 3.2, 4, 4), KF(tFree, RHR, 2.9, 10, 4), KF(L(7) + 0.1, RHR, 2.8, 12, 4),
@@ -416,16 +439,13 @@ const rigS3 = rig([
   // load carts to the ceiling: low angle up the towers
   KR(tLoad + 0.1, V(-0.3, 0.7, 8.3), V(-0.3, 2.3, 3.8), 52), KR(tCeiling, V(-0.3, 0.6, 8.2), V(-0.3, 2.9, 3.8), 52),
   // stroll past real shoppers (parallax orbit)
-  KS(tStroll - 0.05, tg(2.4, 1.5, 2.6), 5.5, -24, 8, 48, 0.05), KS(tReal, tg(2.8, 1.5, 2.6), 5.3, -10, 8, 48, 0.05),
-  // Saturday: the doors from inside, the crowd wave pours in
-  KR(L(9) - 0.08, V(1.4, 2.5, 4.4), V(3.5, 1.4, 8.6), 50), KR(tHits + 0.2, V(1.2, 2.6, 4.0), V(3.0, 1.3, 7.2), 52),
   // one basket drops
-  KR(tBasket - 0.05, SHOP0.clone().add(V(-2.4, 3.3, 2.6)), SHOP0.clone().add(V(0, 0.9, 0)), 46), KR(tDrops + 0.2, SHOP0.clone().add(V(-2.3, 3.1, 2.4)), SHOP0.clone().add(V(0, 0.7, 0)), 46),
+  KR(tBasket - 0.05, SHOP0.clone().add(V(-2.2, 2.3, 2.9)), SHOP0.clone().add(V(0, 0.85, 0)), 46), KR(tDrops + 0.2, SHOP0.clone().add(V(-2.1, 2.1, 2.7)), SHOP0.clone().add(V(0, 0.7, 0)), 46),
   // ten carts roll
-  KR(tTen - 0.05, V(2.2, 4.6, 8.2), V(-2.0, 0.6, 4.6), 50), KR(L(11) + 0.1, V(1.8, 4.9, 8.0), V(-1.6, 0.5, 3.6), 52),
+  KR(tTen - 0.05, V(1.2, 4.8, 1.2), V(-2.4, 0.5, 6.2), 52), KR(L(11) + 0.1, V(1.0, 5.0, 1.6), V(-2.0, 0.5, 5.6), 52),
 ]);
 const rigR2 = rig([
-  KF(L(11) - 0.05, RHR, 3.6, -14, 4), KF(tApron - 0.05, RHR, 3.2, -8, 4), KS(tFloor - 0.2, tg(RX, 1.2, -1.6), 4.6, -4, 6, 46, 0.08), KS(L(12) + 0.1, tg(RX, 1.25, -1.6), 4.4, 4, 6, 46, 0.08),
+  KF(L(11) - 0.05, RHR, 3.6, -14, 4), KF(tApron - 0.05, RHR, 3.2, -8, 4), KS(tFloor - 0.2, tg(RX, 1.45, -1.6), 5.6, -4, 4, 46, 0), KS(L(12) + 0.1, tg(RX, 1.45, -1.6), 5.3, 4, 4, 46, 0),
 ]);
 const rigS4 = rig([
   // bigger wheels, bigger bills: the register and the receipt running to the floor
@@ -440,7 +460,7 @@ const rigS4 = rig([
 ]);
 const moodS = moodTrack([[0, "store37"], [L(9) - 0.2, "store37"], [L(9) + 0.25, "sat37"], [DUR + 1, "sat37"]]);
 // whip-smears: cuts between segments + in-take topic shifts
-const WHIPS = [[L(2) - 0.06, 1], [tGrocery - 0.07, 1], [L(3), -1], [L(4), 1], [L(5) - 0.0, 1], [L(6), -1], [L(7), 1], [tLoad, 0, -1], [tStroll - 0.07, 1], [L(9) - 0.1, -1], [tBasket - 0.07, 1], [tTen - 0.07, -1], [L(11), 1], [L(12), -1], [tStill + 0.0, 0, -1], [L(14) - 0.07, 1]];
+const WHIPS = [[L(3), -1], [L(4), 1], [L(5) - 0.0, 1], [L(6), -1], [L(7), 1], [tLoad, 0, -1], [tStroll - 0.07, 1], [tBasket - 0.07, 1], [tTen - 0.07, -1], [L(11), 1], [L(12), -1], [tStill + 0.0, 0, -1], [L(14) - 0.07, 1]];
 
 function hideAll() { ALL.forEach((c) => { c.root.visible = false; c.headG.scale.setScalar(1.1); }); }
 let CAMSEG = "S";
@@ -455,9 +475,10 @@ function frameS(tr, part) {
   const fz = freezeOf(tr), t = fz ? fz[0] : tr;
   hideAll(); POOLS_S.forEach(hide); CARTS_S.forEach((c) => (c.visible = false)); trophy.visible = false; trailer.visible = false; dropBasket.visible = false; handBaskets.forEach((b) => (b.visible = false));
   heroShades.visible = false; cashS.forEach((p) => (p.s.visible = false)); DOTS.forEach((d) => (d.visible = false));
-  receipt.visible = false; counterBoard.visible = false; rimL.intensity = rimR.intensity = 0;
+  receipt.visible = false; counterBoard.visible = false; rimL.intensity = rimR.intensity = 0; setPath(0); pathHead.visible = false;
+  facade.visible = part === 1 && t >= L(2) - 0.05 && t < tArms;
   const topDown = part === 4 && t > tStill + 0.2 && t < L(14) - 0.1;
-  lamps.visible = !topDown;
+  lamps.visible = !topDown; const shadesOn = !(part === 3 && t > tTen - 0.1); lamps.children.forEach((o) => { if (!o.isLight) o.visible = shadesOn; });
   aisleTop.forEach((b) => redrawBoard(b, "off")); redrawBoard(setS.userData.milkTop, "off");
   redrawBoard(calS, t > L(9) - 0.15 ? "sat" : "37");
   loopBurst(motes, t, -5, 6, V(0, 2.0, 3.0), { life: 6, spread: 2.4, rise: 0.25, size: 0.03, op: 0.5, stagger: 0.37 });
@@ -504,7 +525,7 @@ function frameS(tr, part) {
       [shoppers[0], shoppers[1], customer].forEach((ch, i) => { const u = clamp((t - L(4) + 0.3 - i * 0.25) / 2.0); const p = V(lerp(-1.4, 2.6, u) - i * 0.4, 0, LONE.z - 1.1 - (i % 2) * 0.45);
         poseAt(ch, p, PI / 2 - 0.5); ch.pose({ ...walkPose(t * 10 + i, 0.9), lean: -0.05 }); face(ch, t, i, { eyes: "smug", mouth: "flat", brow: -0.4, look: { x: 0.6, y: 0 } }); });
     } else {
-      loneCart.position.copy(GOLD_Y).add(V(0.25, 0, 0.75)); loneCart.rotation.y = -0.2;
+      loneCart.position.copy(GOLD_Y).add(V(0.78, 0, 0.05)); loneCart.rotation.y = PI / 2 - 0.2;
       const grab = t > tGrabs - 0.1, tug = grab ? Math.sin((t - tGrabs) * 15) : 0;
       poseAt(hero, GOLD_Y.clone().add(V(-0.06 * Math.max(0, tug), 0, 0)), -0.3);
       const sleeve = hero.root.localToWorld(V(-0.3, 1.18, 0.08));
@@ -519,33 +540,35 @@ function frameS(tr, part) {
   } else if (part === 3) {
     // ------------------------------------------------ fake shoppers pop in, load carts to the ceiling, stroll; Saturday
     const tPop = [tYoung, tOld, tGrin];
-    const strollU = sstep(tStroll - 0.2, L(9) - 0.1, t);
-    if (t < L(9)) {
-      if (t < tStroll - 0.3) poseAt(hero, GOLD_F, -0.6); hero.pose(P({ rh: t < tLoad ? [0.32, 1.55, 0.25] : [0.3, 1.0, 0.1], lh: [-0.3, 1.0, 0.1], lean: 0.04 })); face(hero, t, 0.3, { eyes: "dot", mouth: "smirk", brow: 0.8, oneBrow: true, look: { x: -0.6, y: 0 } });
-      fakes.forEach((ch, i) => { const pin = popIn(t, (i === 0 ? tFake : tPop[i]) - 0.15, 0.3); if (pin <= 0.01) return;
-        const base = FAKE_LINE[i]; const stroll = V(lerp(base.x, base.x + 3.0, strollU), 0, base.z - 0.5 * strollU);
-        const p = strollU > 0 ? stroll : base; poseAt(ch, p, strollU > 0.02 ? PI / 2 - 0.2 : 0); ch.root.scale.setScalar(Math.max(0.01, pin));
-        const fc = fakeCarts[i]; const loadU = sstep(tLoad - 0.1 + i * 0.12, tCeiling + 0.2 + i * 0.12, t);
-        fc.visible = t > tLoad - 0.3; fc.position.copy(p).add(strollU > 0.02 ? V(0.72, 0, -0.1) : V(0, 0, 0.72)); fc.rotation.y = strollU > 0.02 ? PI / 2 - 0.2 : 0; setTower(towers[i], loadU, t); rollWheels(fc, p.x);
-        const hs = fc.visible ? [toL(ch, fc.localToWorld(V(0.25, 1.28, -0.3))), toL(ch, fc.localToWorld(V(-0.25, 1.28, -0.3)))] : null;
-        if (strollU > 0.02 && strollU < 0.99) ch.pose({ ...walkPose(t * 9 + i, 0.8), lean: 0.1, rh: hs[0], lh: hs[1] });
-        else ch.pose(P({ rh: hs ? hs[0] : i === 1 ? [0.3, 1.0, 0.1] : [0.34, 1.55, 0.25], lh: hs ? hs[1] : [-0.3, 1.0, 0.1], lean: i === 1 ? 0.22 : 0.02, nod: i === 1 ? 0.15 : 0, hipY: i === 1 ? 0.72 : 0.78 }));
-        face(ch, t, i * 0.4, { eyes: i === 1 ? "happy" : "big", mouth: "grin", brow: 1.0 }); if (i === 2) squash(ch, 0.4 + 0.4 * ePeak(t));
-        if (t > tPop[i] - 0.15 && t < tPop[i] + 0.5) burst(confetti, t, tPop[i] - 0.15, p.clone().add(V(0, 2.2, 0)), { life: 0.6, spread: 0.6, rise: 0.5, size: 0.07, op: 1, stagger: 0.15 }); });
-      // real shoppers stare as the carts roll past
-      if (t > tStroll - 0.4) REAL_W.forEach((p, i) => { const ch = shoppers[i]; poseAt(ch, p, -0.5 + 0.3 * strollU); handBaskets[i].visible = true; const hand = ch.root.localToWorld(V(0.32, 0.6, 0.12)); handBaskets[i].position.copy(hand).add(V(0, -0.24, 0)); handBaskets[i].rotation.y = ch.root.rotation.y;
-        ch.pose(P({ rh: toL(ch, hand), lh: [-0.3, 0.95, 0.1], lean: -0.08 })); face(ch, t, i, { eyes: "wide", pin: true, mouth: "o", brow: 1.2, look: { x: -0.7, y: 0 } }); });
-    } else {
-      // Saturday hits: the crowd wave pours through the doors
-      crowd.forEach((ch, i) => { const s = L(9) - 0.1 + (i % 6) * 0.12 + Math.floor(i / 6) * 0.25; const u = clamp((t - s) / 2.4); if (t < s) return;
-        const a = V(3.5 + ((i % 3) - 1) * 0.5, 0, SZ1 + 1.0 + Math.floor(i / 6) * 0.8), b = V(-0.3 + (i % 6) * 0.85, 0, 4.2 - Math.floor(i / 6) * 1.6);
-        const p = vl(a, b, easeOut(u)); poseAt(ch, p, facing(a, b)); const run = u < 0.95;
-        ch.pose(run ? { ...walkPose(t * 15 + i, 1.4), lean: 0.2, lh: [-0.32, 1.7, 0.2], rh: [0.32, 1.7, 0.2] } : P({ lh: [-0.32, 1.65, 0.2], rh: [0.32, 1.65, 0.2] }));
+    const strollU = sstep(tStroll - 0.2, tHits + 0.5, t);
+    if (t < tStroll - 0.3) { poseAt(hero, GOLD_F, -0.6); hero.pose(P({ rh: t < tLoad ? [0.32, 1.55, 0.25] : [0.3, 1.0, 0.1], lh: [-0.3, 1.0, 0.1], lean: 0.04 })); face(hero, t, 0.3, { eyes: "dot", mouth: "smirk", brow: 0.8, oneBrow: true, look: { x: -0.6, y: 0 } }); }
+    fakes.forEach((ch, i) => { const pin = popIn(t, (i === 0 ? tFake : tPop[i]) - 0.15, 0.3); if (pin <= 0.01) return;
+      const base = FAKE_LINE[i], rolling = strollU > 0.001, p = base.clone().addScaledVector(STROLL_D, strollU), ry = rolling ? STROLL_DIR : 0;
+      poseAt(ch, p, ry); ch.root.scale.setScalar(Math.max(0.01, pin));
+      const fc = fakeCarts[i]; const loadU = sstep(tLoad - 0.1 + i * 0.12, tCeiling + 0.2 + i * 0.12, t);
+      fc.visible = t > tLoad - 0.3; fc.position.copy(p).add(V(Math.sin(ry) * 0.72, 0, Math.cos(ry) * 0.72)); fc.rotation.y = ry; setTower(towers[i], loadU, t); rollWheels(fc, strollU * 3.5);
+      const hs = fc.visible ? [toL(ch, fc.localToWorld(V(0.25, 1.28, -0.3))), toL(ch, fc.localToWorld(V(-0.25, 1.28, -0.3)))] : null;
+      if (rolling && strollU < 0.995) ch.pose({ ...walkPose(t * 8 + i, 0.7), lean: 0.1, rh: hs[0], lh: hs[1] });
+      else ch.pose(P({ rh: hs ? hs[0] : i === 1 ? [0.3, 1.0, 0.1] : [0.34, 1.55, 0.25], lh: hs ? hs[1] : [-0.3, 1.0, 0.1], lean: i === 1 ? 0.22 : 0.02, nod: i === 1 ? 0.15 : 0, hipY: i === 1 ? 0.72 : 0.78 }));
+      face(ch, t, i * 0.4, { eyes: i === 1 ? "happy" : "big", mouth: "grin", brow: 1.0 }); if (i === 2) squash(ch, 0.4 + 0.4 * ePeak(t));
+      if (t > tPop[i] - 0.15 && t < tPop[i] + 0.5) burst(confetti, t, tPop[i] - 0.15, p.clone().add(V(0, 2.2, 0)), { life: 0.6, spread: 0.6, rise: 0.5, size: 0.07, op: 1, stagger: 0.15 }); });
+    // real shoppers stare as the loaded carts roll past
+    if (t > tStroll - 0.4) REAL_W.forEach((p, i) => { const ch = shoppers[i]; if (i === 0 && t > tBasket - 0.1) return; poseAt(ch, p, facing(p, FAKE_LINE[1].clone().addScaledVector(STROLL_D, strollU))); handBaskets[i].visible = true; const hand = ch.root.localToWorld(V(0.32, 0.6, 0.12)); handBaskets[i].position.copy(hand).add(V(0, -0.24, 0)); handBaskets[i].rotation.y = ch.root.rotation.y;
+      ch.pose(P({ rh: toL(ch, hand), lh: [-0.3, 0.95, 0.1], lean: -0.08 })); face(ch, t, i, { eyes: "wide", pin: true, mouth: "o", brow: 1.2 }); });
+    if (t > tStroll - 0.3) {
+      // Saturday: the waiting crowd outside surges through the doors (already in view, no pop-in)
+      const B0 = [[-1.4, 7.6], [-2.4, 7.2], [-0.6, 7.9], [-3.3, 7.7], [-1.9, 6.4], [-3.0, 6.6]].map(([x, z]) => V(x, 0, z)), B1 = [[-3.9, 0.6], [-1.3, 0.6], [1.3, 0.6], [3.9, 0.6], [-1.3, -1.6], [1.3, -1.6]].map(([x, z]) => V(x, 0, z));
+      crowd.forEach((ch, i) => { const row = Math.floor(i / 6), s0 = tSat - 0.9 + (i % 6) * 0.12 + row * 0.3; const u = clamp((t - s0) / 2.8);
+        const a = V(3.5 + ((i % 3) - 1) * 0.55, 0, SZ1 + 2.4 + row * 0.9 + (i % 2) * 0.4), b = (row ? B1 : B0)[i % 6];
+        const p = vl(a, b, easeIO(u)); poseAt(ch, p, facing(a, b)); const run = u > 0 && u < 0.97;
+        ch.pose(run ? { ...walkPose(t * 15 + i, 1.4), lean: 0.2, lh: [-0.32, 1.7, 0.2], rh: [0.32, 1.7, 0.2] } : P({ hipY: 0.78 + (u === 0 ? 0.03 * Math.abs(Math.sin(t * 7 + i)) : 0), lh: [-0.32, 1.65, 0.2], rh: [0.32, 1.65, 0.2] }));
         face(ch, t, i * 0.3, { eyes: "happy", mouth: "grin", brow: 0.9 });
-        // ten carts roll: crowd members grab the carts from the corral
-        if (i < 10 && t > tTen - 0.2 + i * 0.05) { const c = CORRAL[i]; const cu = clamp((t - tTen + 0.2 - i * 0.05) / 1.1); const from = CORRAL_P(i), to = V(-4.2 + (i % 5) * 2.0, 0, 2.4 - Math.floor(i / 5) * 1.6);
+        // ten carts roll: grabbed out of the corral
+        if (i < 10 && t > tTen - 0.2 + i * 0.05) { const c = CORRAL[i]; const cu = clamp((t - tTen + 0.2 - i * 0.05) / 1.3); const from = CORRAL_P(i), to = V(-3.9 + (i % 5) * 1.95, 0, 4.6 - Math.floor(i / 5) * 1.3);
           c.position.copy(vl(from, to, easeOut(cu))); c.rotation.y = lerp(0, PI, easeOut(cu)); rollWheels(c, cu * 4); }
-        if (u > 0.05 && u < 0.6) burst(dustS, t, s, p.clone().add(V(0, 0.15, 0)), { life: 0.6, spread: 0.4, rise: 0.2, size: 0.3, op: 0.35, stagger: 0.1 }); });
+        if (u > 0.05 && u < 0.6) burst(dustS, t, s0, p.clone().add(V(0, 0.15, 0)), { life: 0.6, spread: 0.4, rise: 0.2, size: 0.3, op: 0.35, stagger: 0.1 }); });
+    }
+    if (t >= L(9)) {
       // one basket drops: the shopper at the front lets go
       const ch = shoppers[0]; poseAt(ch, SHOP0, 0.3); const drop = clamp((t - tDrops + 0.1) / 0.3);
       ch.pose(P({ rh: drop > 0 ? [0.3, 1.6, 0.3] : [0.32, 0.6, 0.12], lh: drop > 0 ? [-0.3, 1.6, 0.3] : [-0.3, 0.95, 0.1], lean: drop > 0 ? -0.1 : 0.05 }));
@@ -572,8 +595,8 @@ function frameS(tr, part) {
     if (topDown || (t > tStill - 0.2 && t < L(14))) {
       // the route to the milk: dots appear along it, the cart token rolls along, each aisle lights up as it passes
       const pu = clamp((t - tMilk + 0.35) / (tFirst - tMilk + 0.35));
-      DOTS.forEach((d, k) => { const on = k / DOTS.length < pu; d.visible = on; if (on) d.scale.setScalar(0.8 * (1 + 0.25 * Math.sin(t * 8 - k * 0.4))); });
-      token.visible = pu > 0; const tp = routeCurve.getPointAt(Math.min(0.999, pu)), tq = routeCurve.getPointAt(Math.min(1, pu + 0.002)); token.position.copy(tp); token.rotation.y = Math.atan2(tq.x - tp.x, tq.z - tp.z) + PI;
+      setPath(pu); pathLine.material.color.setHSL(0.52, 1, 0.55 + 0.12 * Math.sin(t * 9)); pathGlow.material.opacity = 0.4 + 0.12 * Math.sin(t * 7);
+      token.visible = pu > 0; const tp = routeCurve.getPointAt(Math.min(0.999, pu)), tq = routeCurve.getPointAt(Math.min(1, pu + 0.002)); token.position.copy(tp); pathHead.visible = pu > 0.002 && pu < 0.999; pathHead.position.set(tp.x, 0.5, tp.z); pathHead.scale.setScalar(1.4 * (1 + 0.2 * Math.sin(t * 14))); token.rotation.y = Math.atan2(tq.x - tp.x, tq.z - tp.z) + PI;
       const passX = tp.x; aisleTop.forEach((b, i) => { if (pu > 0.12 && Math.abs(ROWS[i] - passX) < 1.5 && tp.z < 2.4) redrawBoard(b, "on"); });
       if (pu > 0.97) redrawBoard(setS.userData.milkTop, "on");
       milkGlow.forEach((m) => (m.material.emissiveIntensity = 0.2 + 1.2 * sstep(tBack - 0.2, tBack + 0.2, t)));
@@ -591,10 +614,19 @@ function frameS(tr, part) {
       if (t > tTrailer) burst(confetti2, t, tTrailer, cp.clone().add(V(0, 1.5, 0.3)), { life: 0.9, spread: 0.9, rise: 0.7, size: 0.08, op: 1, stagger: 0.25 });
     }
   }
-  const rg = [rigS1, rigS2, rigS3, rigS4][part - 1];
+  const rg = part === 1 ? (tr < L(2) ? rigS1a : rigS1b) : [null, rigS2, rigS3, rigS4][part - 1];
   const c0 = rg(tr); let c = { pos: c0.pos, look: c0.look, fov: c0.fov };
+  if (part === 3 && tr > tStroll - 0.08 && tr < tBasket - 0.07) {
+    // one tracking move on the middle cart: 3/4 front as it rolls, orbiting behind it as Saturday hits so it rolls straight into the crowd
+    const su = sstep(tStroll - 0.2, tHits + 0.5, tr), cp = FAKE_LINE[1].clone().addScaledVector(STROLL_D, su);
+    const fw = V(Math.sin(STROLL_DIR), 0, Math.cos(STROLL_DIR)), sd = V(-fw.z, 0, fw.x), k = easeIO(clamp((tr - tReal + 0.3) / (tHits + 0.4 - tReal + 0.3)));
+    const a = lerp(0.95, 2.6, k), R_ = lerp(5.6, 5.0, k);
+    c.pos = cp.clone().addScaledVector(fw, Math.cos(a) * R_).addScaledVector(sd, Math.sin(a) * R_).add(V(0, lerp(2.9, 3.5, k), 0));
+    c.look = cp.clone().addScaledVector(fw, lerp(0.3, 3.0, k)).add(V(0, lerp(1.3, 1.15, k), 0)); c.fov = lerp(48, 52, k);
+  }
   if (fz) c.fov *= 1 - 0.18 * easeOut(clamp((tr - fz[0]) / 0.18));
-  if (part === 1 && t < tAward) { c.focus = c.pos.distanceTo(HOOKC(t).add(V(0, 1.0, 0.27))); c.aperture = 0.013; }
+  if (part === 1 && t < tAward) { c.focus = c.pos.distanceTo(BADGE_W(t)); c.aperture = 0.013; }
+  if (part === 2 && t > L(5)) { c.focus = c.pos.distanceTo(mid(head(GOLD_Y, 1.3), head(CUST_Y, 1.3))); c.aperture = 0.011; }
   if (part === 4 && t > L(12) && t < tBills + 0.3) { c.focus = lerp(c.pos.distanceTo(REG.clone().add(V(0.3, 1.2, 0))), c.pos.distanceTo(REG.clone().add(V(0.3, 0.4, 0.3))), sstep(tBigger, tBills, t)); c.aperture = 0.012; }
   const P_ = { 1: [[tPut, 0.14], [tAward, 0.08], [tPaid, 0.08], [tEmpty, 0.05], [t1937, 0.06], [tArms, 0.05], [tTired, 0.06], [tStopped, 0.05]], 2: [[tNobody, 0.04], [tGrabs, 0.08], [tSleeve, 0.06], [tYours, 0.07]],
     3: [[tHires, 0.06], [tYoung, 0.06], [tOld, 0.06], [tGrin, 0.06], [tLottery, 0.06], [tCeiling, 0.07], [tSat, 0.07], [tHits, 0.1], [tDrops, 0.08], [tTen, 0.06], [tRoll, 0.06]], 4: [[tBills, 0.07], [tMulti, 0.08], [tMilk, 0.04], [tSnack, 0.04], [tFollow, 0.06], [tTrailer, 0.08]] }[part];
@@ -657,7 +689,9 @@ function frameR(t, part) {
   apron.position.copy(rival.root.localToWorld(apronLocal.clone())); apron.rotation.set(-PI / 2 * (apron.userData.u || 0) * (part === 2 ? 1 : 0), rival.root.rotation.y, 0);
   if (part === 1) apron.userData.u = 0;
   const c0 = (part === 1 ? rigR1 : rigR2)(t); let c = { pos: c0.pos, look: c0.look, fov: c0.fov };
-  (part === 1 ? [[tLaughs, 0.07], [tWhy, 0.05], [tFree, 0.07]] : [[tApron, 0.06], [tFloor, 0.12]]).forEach(([tp, a]) => (c = pulse(c, t, tp - 0.04, a)));
+  (part === 1 ? [[tLaughs, 0.07], [tWhy, 0.05], [tFree, 0.07]] : [[tApron, 0.06]]).forEach(([tp, a]) => (c = pulse(c, t, tp - 0.04, a)));
+  if (part === 2) { c = pulse(c, t, tFloor - 0.05, 0.3, 0.55); const d = t - tFloor + 0.02;
+    if (d > 0 && d < 0.6) { const a = 0.07 * Math.exp(-d * 7); c.pos = c.pos.clone().add(V(a * Math.sin(d * 90), a * 0.8 * Math.sin(d * 71 + 1.1), 0)); c.look = c.look.clone().add(V(a * 0.5 * Math.sin(d * 83 + 0.5), 0, 0)); } }
   return { ...c, mood: part === 1 ? "street37" : "streetDim", center: V(RX, 0, 0), shadow: 10 };
 }
 
@@ -747,7 +781,7 @@ function clipCheck() {
     if (bad || band) { octx.save(); octx.strokeStyle = bad ? "#ff0000" : "#ff9900"; octx.lineWidth = 10; octx.strokeRect(s.x - 60, s.y - 60, 120, 120); octx.restore(); } }
 }
 function post(t) {
-  if (CAMSEG === "S" && t < L(2)) { impactLines(t, tPut - 0.05, toScreen(HOOKC(t).add(V(0, 1.0, 0.27))), 0.45); impactLines(t, tPaid - 0.04, { x: W / 2, y: H * 0.42 }, 0.35); }
+  if (CAMSEG === "S" && t < L(2)) { impactLines(t, tPut - 0.05, toScreen(BADGE_W(t)), 0.45); impactLines(t, tPaid - 0.04, { x: W / 2, y: H * 0.42 }, 0.35); }
   kinetic(t);
   const TOP = H * 0.105;
   if (CAMSEG === "S") {
@@ -770,7 +804,7 @@ function post(t) {
   whipFx(t); freezeFx(t); factPill(t);
   if (CLIPCHECK) clipCheck();
 }
-const thumbSeg = { t0: -1, t1: 1e9, show: [setS], flash: 0, push: 0, hand: 0, setup: () => { const c = frameS(tPaid + 0.05, 1); const h = HOOKC(tPaid + 0.05); return { ...c, ...cam(h.clone().add(V(-0.7, 1.9, 3.3)), h.clone().add(V(0.2, 1.25, -0.3)), 44) }; } };
+const thumbSeg = { t0: -1, t1: 1e9, show: [setS], flash: 0, push: 0, hand: 0, setup: () => { const c = frameS(tPaid + 0.05, 1); const h = HOOKC(tPaid + 0.05); return { ...c, ...cam(h.clone().add(V(-0.6, 1.95, 3.9)), h.clone().add(V(0.25, 1.3, -0.3)), 44) }; } };
 
 installFrames({
   segments: THUMB ? [thumbSeg] : [
@@ -783,5 +817,5 @@ installFrames({
     { t0: L(12), t1: DUR + 1, show: [setS], setup: (t) => frameS(t, 4), push: 0 },
   ],
   allSets: [setS, setO, setR], flash: true, sat: 1.18, post: THUMB ? thumbText : post,
-  warm: THUMB || new URLSearchParams(location.search).has("nowarm") ? [] : [0.3, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 27.5, 30, 32.5, 35, 37.5, 40, 42.5, 45, 47.5, 50],
+  warm: THUMB || new URLSearchParams(location.search).has("nowarm") ? [] : [0.3, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 27.5, 30, 32.5, 35, 37.5, 40, 42.5, 45, 47.5, 50, 52.5, 55, 57.5, 60, 62.5],
 });
