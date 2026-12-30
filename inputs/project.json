@@ -1,6 +1,6 @@
 {
- "name": "bubble_wrap",
- "scene": "bubble_wrap",
+ "name": "shopping_cart",
+ "scene": "shopping_cart",
  "music": {
   "file": "assets/music/tension_pulse.wav",
   "volume": 0.14,
@@ -22,124 +22,83 @@
  "end_hold": 1.6,
  "beats": [
   [
-   "up",
-   10,
-   1.3
-  ],
-  [
    "quote",
-   30,
-   1.3
-  ],
-  [
-   "quote",
-   -10,
-   1.25
+   8,
+   1.0
   ],
   [
    "up",
-   18,
-   1.3
+   6,
+   1.0
   ],
   [
    "base",
-   4,
-   1.3
+   2,
+   1.0
+  ],
+  [
+   "base",
+   0,
+   1.0
+  ],
+  [
+   "quote",
+   10,
+   1.0
   ],
   [
    "taunt",
-   18,
-   1.3
+   8,
+   1.0
   ],
   [
    "base",
    2,
-   1.3
+   1.0
   ],
   [
    "up",
-   14,
-   1.3
-  ],
-  [
-   "base",
    4,
-   1.3
+   1.0
   ],
   [
    "up",
    8,
-   1.3
-  ],
-  [
-   "up",
-   10,
-   1.3
-  ],
-  [
-   "up",
-   16,
-   1.3
+   1.0
   ],
   [
    "up",
    8,
-   1.3
-  ],
-  [
-   "base",
-   2,
-   1.3
-  ],
-  [
-   "up",
-   10,
-   1.3
-  ],
-  [
-   "up",
-   12,
-   1.3
-  ],
-  [
-   "up",
-   8,
-   1.3
+   1.0
   ],
   [
    "down",
    -4,
-   1.3
+   1.0
   ],
   [
    "base",
-   6,
-   1.3
+   2,
+   1.0
+  ],
+  [
+   "up",
+   4,
+   1.0
+  ],
+  [
+   "base",
+   4,
+   1.0
   ]
  ],
  "word_fx": [
   [
-   3,
-   "trust",
-   -4,
-   0.95,
-   0.15,
-   0
-  ],
-  [
-   16,
-   "hated",
+   11,
+   "floor",
    -4,
    0.97,
    0.15,
-   0
-  ],
-  [
-   12,
-   "without",
-   4,
-   1.0,
-   0.1,
    0
   ]
  ],
@@ -153,426 +112,336 @@
  "sfx_cues": [
   [
    1,
-   "two",
-   "cut_whoosh",
-   0,
-   0.07
-  ],
-  [
-   1,
-   "glued",
-   "squish",
-   0,
-   0.07
-  ],
-  [
-   1,
-   "trapped",
-   "pop",
-   0,
-   0.07
-  ],
-  [
-   1,
-   "air",
-   "bubble_crackle",
-   0,
+   "put",
+   "cart_squeak",
+   -0.05,
    0.06
   ],
   [
    1,
-   "wallpaper",
-   "paper",
+   "acting",
+   "thwump",
    0,
+   0.07
+  ],
+  [
+   1,
+   "award",
+   "tada",
+   0,
+   0.05
+  ],
+  [
+   1,
+   "paid",
+   "kaching",
+   0,
+   0.07
+  ],
+  [
+   1,
+   "empty",
+   "cart_squeak",
+   0,
+   0.05
+  ],
+  [
+   1,
+   "metal",
+   "clank",
+   0,
+   0.06
+  ],
+  [
+   2,
+   "1937",
+   "time_whoosh",
+   -0.2,
    0.08
   ],
   [
    2,
-   "investor",
-   "soft_whoosh",
-   -0.1,
+   "arms",
+   "groan",
+   0,
    0.05
   ],
   [
    2,
+   "tired",
+   "slide_down",
+   0,
+   0.06
+  ],
+  [
+   2,
+   "spending",
+   "dull_press",
+   0,
+   0.07
+  ],
+  [
+   3,
+   "sylvan",
+   "cut_whoosh",
+   -0.1,
+   0.06
+  ],
+  [
+   3,
+   "chair",
+   "squeak",
+   0,
+   0.05
+  ],
+  [
+   3,
+   "bolted",
+   "wrench_clank",
+   -0.1,
+   0.08
+  ],
+  [
+   3,
+   "wheels",
+   "ratchet",
+   0,
+   0.06
+  ],
+  [
+   3,
+   "cart",
+   "tada",
+   0,
+   0.06
+  ],
+  [
+   4,
+   "nobody",
+   "crickets",
+   -0.1,
+   0.05,
+   1.1
+  ],
+  [
+   5,
    "grabs",
    "fabric_grab",
    0,
    0.09
   ],
   [
-   2,
-   "collar",
+   5,
+   "sleeve",
    "fabric_grab",
    0.05,
    0.06
   ],
   [
-   2,
-   "float",
+   5,
+   "stroller",
    "honk",
-   0.1,
-   0.05
-  ],
-  [
-   3,
-   "pops",
-   "pop",
-   0.05,
-   0.1
-  ],
-  [
-   3,
-   "trust",
-   "sparkle",
    0,
-   0.05
-  ],
-  [
-   4,
-   "new",
-   "time_whoosh",
-   -0.15,
-   0.08
-  ],
-  [
-   4,
-   "1957",
-   "pop",
-   0,
-   0.06
-  ],
-  [
-   4,
-   "bumpy",
-   "boing",
-   0,
-   0.06
-  ],
-  [
-   5,
-   "greenhouse",
-   "soft_whoosh",
-   -0.2,
    0.05
   ],
   [
    5,
-   "hate",
-   "wah",
+   "yours",
+   "q_pop",
    0,
-   0.06
+   0.07
   ],
   [
    6,
    "across",
    "cut_whoosh",
-   -0.05,
-   0.06
+   -0.1,
+   0.07
   ],
   [
    6,
    "laughs",
    "smug_chuckle",
    0,
-   0.07
-  ],
-  [
-   6,
-   "newspaper",
-   "paper",
-   0,
-   0.06
+   0.08
   ],
   [
    6,
    "free",
-   "q_pop",
-   0,
-   0.08
-  ],
-  [
-   7,
-   "sealing",
-   "sizzle",
-   0,
-   0.04,
-   1.4
-  ],
-  [
-   7,
-   "sheet",
-   "stamp",
-   0,
-   0.06
-  ],
-  [
-   7,
-   "time",
-   "pop",
-   0,
-   0.06
-  ],
-  [
-   8,
-   "then",
-   "time_whoosh",
-   -0.15,
-   0.08
-  ],
-  [
-   8,
-   "ibm",
-   "computer_beep",
-   0.05,
-   0.05
-  ],
-  [
-   9,
-   "computer",
-   "computer_beep",
-   0,
-   0.05
-  ],
-  [
-   9,
-   "house",
-   "kaching",
-   0,
-   0.07
-  ],
-  [
-   9,
-   "truck",
-   "honk",
-   0,
-   0.05
-  ],
-  [
-   10,
-   "wrap",
-   "rustle",
-   0,
-   0.07
-  ],
-  [
-   10,
-   "bubbles",
-   "bubble_crackle",
-   0,
-   0.06
-  ],
-  [
-   11,
-   "truck",
-   "engine_roar",
-   -0.2,
-   0.04,
-   2.4
-  ],
-  [
-   11,
-   "pothole",
-   "bonk",
-   0,
-   0.09
-  ],
-  [
-   11,
-   "pothole",
-   "thwump",
-   0.12,
-   0.08
-  ],
-  [
-   11,
-   "highway",
-   "clank",
-   0,
-   0.06
-  ],
-  [
-   12,
-   "crates",
-   "cut_whoosh",
-   -0.15,
-   0.05
-  ],
-  [
-   12,
-   "cracked",
-   "crash",
-   0,
-   0.08
-  ],
-  [
-   12,
-   "bubble",
-   "sparkle",
-   0,
-   0.07
-  ],
-  [
-   12,
-   "scratch",
-   "tada",
-   0,
-   0.07
-  ],
-  [
-   13,
-   "popcorn",
-   "bubble_crackle",
-   0.1,
-   0.05
-  ],
-  [
-   13,
-   "floor",
-   "bonk",
-   0,
-   0.09
-  ],
-  [
-   14,
-   "trick",
-   "cut_whoosh",
-   -0.15,
-   0.06
-  ],
-  [
-   14,
-   "cushion",
-   "squish",
-   0,
-   0.07
-  ],
-  [
-   14,
-   "squeezes",
-   "squeak",
-   0,
-   0.06
-  ],
-  [
-   14,
-   "pushes",
-   "spring",
-   0,
-   0.07
-  ],
-  [
-   14,
-   "shock",
-   "thwump",
-   0,
-   0.08
-  ],
-  [
-   14,
-   "machine",
-   "shing",
-   0,
-   0.06
-  ],
-  [
-   15,
-   "sealed",
-   "kaching",
-   0,
-   0.07
-  ],
-  [
-   15,
-   "billions",
    "coins",
    0,
    0.06
   ],
   [
-   15,
-   "year",
-   "clink",
+   7,
+   "hires",
+   "stamp",
    0,
    0.07
   ],
   [
-   16,
-   "craziest",
-   "drumroll",
-   0,
-   0.05,
-   1.0
-  ],
-  [
-   16,
-   "pop",
-   "dull_press",
-   0,
-   0.1
-  ],
-  [
-   16,
-   "hated",
-   "wah",
-   0,
-   0.06
-  ],
-  [
-   17,
-   "holiday",
-   "tada",
-   0,
-   0.06
-  ],
-  [
-   17,
-   "january",
-   "cheer",
-   0,
-   0.04,
-   1.2
-  ],
-  [
-   18,
-   "pop",
-   "pop",
-   0,
-   0.08
-  ],
-  [
-   18,
-   "remember",
+   7,
+   "fake",
    "slide_snap",
-   -0.15,
+   0,
+   0.06
+  ],
+  [
+   7,
+   "young",
+   "pop",
+   0,
+   0.06
+  ],
+  [
+   7,
+   "old",
+   "pop",
+   0,
+   0.06
+  ],
+  [
+   7,
+   "lottery",
+   "kaching",
+   0,
+   0.07
+  ],
+  [
+   8,
+   "load",
+   "rustle",
+   0,
+   0.06
+  ],
+  [
+   8,
+   "ceiling",
+   "boing",
+   0,
+   0.06
+  ],
+  [
+   8,
+   "stroll",
+   "cart_squeak",
+   0,
+   0.06,
+   1.4
+  ],
+  [
+   9,
+   "saturday",
+   "riser",
+   -0.6,
+   0.06
+  ],
+  [
+   9,
+   "hits",
+   "boom",
+   0,
    0.09
   ],
   [
-   18,
-   "wallpaper",
-   "paper",
-   0,
-   0.06
-  ],
-  [
-   19,
-   "subscribe",
-   "pop",
+   10,
+   "basket",
+   "bonk",
    0.1,
-   0.08
+   0.09
   ],
   [
-   19,
-   "popping",
-   "bubble_crackle",
+   10,
+   "ten",
+   "cart_squeak",
    0,
    0.07
   ],
   [
-   19,
-   "popping",
-   "sub_drop",
+   10,
+   "roll",
+   "cheer",
+   0,
+   0.05,
+   1.3
+  ],
+  [
+   10,
+   "carts",
+   "footsteps_run",
+   0,
+   0.05,
+   1.2
+  ],
+  [
+   11,
+   "apron",
+   "drop_whoosh",
+   -0.1,
+   0.06
+  ],
+  [
+   11,
+   "floor",
+   "apron_thud",
+   0,
+   0.11
+  ],
+  [
+   12,
+   "bigger",
+   "cut_whoosh",
+   -0.15,
+   0.06
+  ],
+  [
+   12,
+   "bills",
+   "counter_ticks",
+   0,
+   0.05
+  ],
+  [
+   13,
+   "multimillionaire",
+   "coins",
    0.3,
+   0.06
+  ],
+  [
+   13,
+   "milk",
+   "pop",
+   0,
+   0.06
+  ],
+  [
+   13,
+   "walk",
+   "footsteps_run",
+   0,
+   0.04,
+   1.0
+  ],
+  [
+   13,
+   "snack",
+   "munch",
+   0,
+   0.06
+  ],
+  [
+   14,
+   "follow",
+   "pop",
+   0,
+   0.07
+  ],
+  [
+   14,
+   "trailer",
+   "sub_drop",
+   0.25,
    0.12
   ]
  ],
@@ -583,33 +452,18 @@
  "music_gap_lift": 1.0,
  "music_peaks": [
   [
-   "scratch",
-   12
+   "saturday",
+   9
   ],
   [
-   "craziest",
-   16
+   "floor",
+   11
   ]
  ],
  "music_end": [
-  "popping",
-  19
+  "trailer",
+  14
  ],
- "accent_words": [
-  "wallpaper",
-  "float",
-  "air",
-  "1957",
-  "free",
-  "problem",
-  "house",
-  "bubbles",
-  "scratch",
-  "popcorn",
-  "cushion",
-  "billions",
-  "hated",
-  "january",
-  "popping"
- ]
+ "accent_words": [],
+ "max_gap": 0.18
 }

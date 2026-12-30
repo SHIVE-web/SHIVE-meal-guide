@@ -117,6 +117,25 @@ def sfx_bubble():
     write(f"{S}/dull_press.wav", q * env(len(tt), 0.01, 0.1))
 
 
+def sfx_cart():
+    S = os.path.join(ROOT, "assets/sfx")
+    # squeaky wheel: a wobbling high squeal with a rattle, repeating as the wheel turns
+    d = 1.2; tt = t_(d); f = 2200 + 260 * np.sin(2 * np.pi * 5.5 * tt) + 120 * np.sin(2 * np.pi * 13 * tt)
+    ph = 2 * np.pi * np.cumsum(f) / SR; gate = (0.5 + 0.5 * np.sin(2 * np.pi * 3.2 * tt)) ** 3
+    sq = (np.sin(ph) + 0.3 * np.sin(2 * ph)) * gate * 0.5 + lp(noise(d), 0.3) * 0.25 * (0.5 + 0.5 * np.sin(2 * np.pi * 16 * tt))
+    write(f"{S}/cart_squeak.wav", sq * env(len(tt), 0.02, 0.2))
+    # wrench: three ratchet clicks then a ringing metal clank
+    out = np.zeros(int(0.9 * SR))
+    for k in range(3):
+        c = t_(0.03); i = int((0.04 + k * 0.09) * SR); out[i:i + len(c)] += noise(0.03) * np.exp(-c * 260) * 0.8
+    c = t_(0.55); i = int(0.34 * SR); ring = sum(np.sin(2 * np.pi * fr * c) * np.exp(-c * dk) for fr, dk in [(820, 7), (1370, 9), (2210, 12), (3100, 16)])
+    out[i:i + len(c)] += (ring * 0.4 + noise(0.55) * np.exp(-c * 60) * 0.7)[: len(out) - i]
+    write(f"{S}/wrench_clank.wav", out)
+    # apron thud: soft cloth slap into a low floor thump
+    d = 0.5; tt = t_(d); th = np.sin(2 * np.pi * (70 + 60 * np.exp(-tt * 18)) * tt) * np.exp(-tt * 9) + lp(noise(d), 0.15) * np.exp(-tt * 30) * 0.8
+    write(f"{S}/apron_thud.wav", th)
+
+
 def music():
     tl = json.load(open(os.path.join(ROOT, "build/timeline.json")))
     D = tl["duration"] + 1.0; t = t_(D); ws = tl["words"]
@@ -159,4 +178,5 @@ if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "all"
     if what in ("sfx", "all"): sfx(); sfx_bubble()
     if what == "bubble": sfx_bubble()
+    if what == "cart": sfx_cart()
     if what in ("music", "all"): music()
