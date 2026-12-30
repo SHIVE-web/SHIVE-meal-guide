@@ -12,6 +12,7 @@ import {
   makeStick, blinkAt, signText, makeBoard, redrawBoard, makePuffs, burst,
   P, walkPose, cam, makeRig, installFrames, octx, out, moodTrack, LOOK, glowSprite, HEAD_R, camera, energyAt, ePeak,
 } from "../lib/core.js";
+import { surface, grime, softbox, scatter, waterMaterial, waterPuddle, setWaterTime } from "../lib/surface.js";
 LOOK.skewLines = true;
 
 const PI = Math.PI;
@@ -329,6 +330,76 @@ const apron = new THREE.Group(); setR.add(apron);
 const cashR = cashPool(18, setR);
 const dustR = makePuffs(10, TEX.smoke, 0xe8d0a8); adopt(dustR, setR);
 
+// ================================================================== surface + light upgrade
+// procedural grime, bump relief and roughness variation on every big surface
+grime(T.tiles, { amt: 0.2, seed: 11 }); grime(T.brick, { amt: 0.22, seed: 12 }); grime(T.pave, { amt: 0.25, seed: 13 }); grime(T.planks, { amt: 0.16, seed: 14 });
+surface(MAT.tiles, { height: (x, y) => (x % 32 < 2 || y % 32 < 2 ? 0.1 : 1), noise: 0.12, rough: [0.12, 0.5], bump: 2.2, seed: 21 });
+surface(MAT.wall, { height: (x) => (x % 32 < 14 ? 0.9 : 1), noise: 0.45, rough: [0.65, 0.95], bump: 1.2, seed: 22, scale: 6 });
+surface(MAT.wains, { w: 256, h: 128, height: (x, y) => { const k = x % 64; return (k > 5 && k < 11) || (k > 53 && k < 59) || (y > 9 && y < 15) || (y > 113 && y < 119) ? 1 : 0.45; }, noise: 0.08, rough: [0.3, 0.55], bump: 2.0, seed: 23 });
+surface(MAT.brick, { height: (x, y) => { const r = Math.floor(y / 16); return y % 16 < 2 || ((x - (r % 2) * 16 + 256) % 32) < 2 ? 0.05 : 0.95; }, noise: 0.3, rough: [0.7, 0.98], bump: 3.0, seed: 24 });
+surface(MAT.pave, { height: (x, y) => (x % 64 < 3 || y % 64 < 3 ? 0.05 : 1), noise: 0.3, rough: [0.45, 0.9], bump: 2.4, seed: 25 });
+surface(MAT.road, { noise: 1, rough: [0.35, 0.95], bump: 2.0, seed: 26, scale: 8 });
+surface(MAT.planks, { height: (x, y) => (y % 32 >= 30 ? 0.05 : 0.8 + 0.2 * Math.sin(x * 0.11 + Math.floor(y / 32) * 3) * Math.sin(x * 0.023)), noise: 0.2, rough: [0.3, 0.7], bump: 2.2, seed: 27 });
+surface(MAT.officeWall, { height: (x) => (x % 32 < 12 ? 0.92 : 1), noise: 0.4, rough: [0.7, 0.95], bump: 1.0, seed: 28, scale: 6 });
+surface(MAT.wood, { height: (x, y) => 0.6 + 0.4 * Math.sin(y * 0.2 + Math.sin(x * 0.05) * 3), noise: 0.25, rough: [0.35, 0.7], bump: 1.4, seed: 29 });
+surface(MAT.shelf, { noise: 1, rough: [0.25, 0.55], bump: 0.25, seed: 30 });
+surface(MAT.chrome, { noise: 1, rough: [0.06, 0.32], bump: 0.15, seed: 31, scale: 8 });
+surface(MAT.iron, { noise: 1, rough: [0.2, 0.6], bump: 0.4, seed: 32 });
+// softbox key lights: a big soft source per set (soft shadows wrap the round heads, soft speculars on floors and chrome)
+softbox(setS, V(1.2, 4.8, 8.0), V(0, 0.9, 3.4), { w: 4.5, h: 2.4, intensity: 3.2, color: 0xfff1dc });
+softbox(setS, V(-2.0, 4.6, -1.5), V(-0.5, 0.6, -4.5), { w: 4, h: 2, intensity: 1.6, color: 0xeaf2ff });
+softbox(setO, V(OX + 1.6, 2.2, -2.3), CHAIR.clone().add(V(0, 0.8, 0.4)), { w: 1.4, h: 1.1, intensity: 7, color: 0xb8c8ff });
+softbox(setO, V(OX - 0.6, 2.6, 2.4), CHAIR.clone().add(V(-0.6, 1.2, 0)), { w: 2.2, h: 1.4, intensity: 2.4, color: 0xffd8b0 });
+softbox(setR, V(RX - 1.0, 4.6, 4.8), V(RX, 1.3, -1.6), { w: 4.5, h: 2.4, intensity: 2.8, color: 0xfff0dc });
+// instance scattering
+{ // price tags along every shelf edge
+  const per = Math.floor((RZ1 - RZ0) / 0.27);
+  scatter(setS, new THREE.BoxGeometry(0.07, 0.04, 0.006), M.std(0xffffff, { roughness: 0.5 }), ROWS.length * 2 * 3 * per, (i, rn, o, col) => {
+    const k = i % per, lv = Math.floor(i / per) % 3, sd = Math.floor(i / per / 3) % 2 ? 1 : -1, row = Math.floor(i / per / 6);
+    o.position.set(ROWS[row] + sd * 0.452, [0.42, 0.86, 1.3][lv] - 0.012, RZ0 + 0.15 + k * 0.27); o.rotation.y = sd * PI / 2;
+    col.setHSL([0.13, 0.95, 0.55, 0.33][Math.floor(rn() * 4)], 0.85, 0.62); }, { seed: 41, colors: true });
+  // tracked-in leaves and dirt by the door, paper scraps across the front of the store
+  scatter(setS, new THREE.CircleGeometry(0.05, 6), M.std(0xffffff, { roughness: 0.9, side: THREE.DoubleSide }), 60, (i, rn, o, col) => {
+    const out_ = i < 30; o.position.set(2.4 + rn() * 2.2, 0.004 + rn() * 0.002, out_ ? SZ1 + 0.2 + rn() * 3.5 : SZ1 - 0.3 - rn() * 2.2); o.rotation.set(-PI / 2, 0, rn() * 6); o.scale.set(0.7 + rn(), 0.4 + rn() * 0.5, 1);
+    col.setHSL(0.05 + rn() * 0.07, 0.7, 0.3 + rn() * 0.15); }, { seed: 42, colors: true });
+  scatter(setS, new THREE.PlaneGeometry(0.06, 0.13), M.std(0xfffbf0, { roughness: 0.85, side: THREE.DoubleSide }), 26, (i, rn, o) => {
+    o.position.set(-4.6 + rn() * 9.2, 0.005, 2.6 + rn() * 5.4); o.rotation.set(-PI / 2, 0, rn() * 6); }, { seed: 43 });
+  scatter(setS, new THREE.CylinderGeometry(0.018, 0.018, 0.004, 12), MAT.gold, 18, (i, rn, o) => {
+    o.position.set(REG.x - 0.6 + rn() * 1.6, 0.003, REG.z - 0.9 + rn() * 1.6); o.rotation.set(rn() * 0.2, 0, rn() * 0.2); }, { seed: 44 });
+  // office: bolts and washers around the chair, a few sketches on the floor
+  scatter(setO, new THREE.CylinderGeometry(0.025, 0.025, 0.018, 6), MAT.chrome, 34, (i, rn, o) => {
+    const a = rn() * 6.28, r = 0.4 + rn() * 0.9; o.position.set(CHAIR.x + Math.cos(a) * r, 0.009, CHAIR.z + Math.sin(a) * r); o.rotation.set(rn() < 0.5 ? PI / 2 : 0, rn() * 6, 0); }, { seed: 45 });
+  scatter(setO, new THREE.PlaneGeometry(0.21, 0.29), M.std(0xfff8e8, { roughness: 0.9, side: THREE.DoubleSide }), 9, (i, rn, o) => {
+    o.position.set(OX - 2.6 + rn() * 2.0, 0.004 + i * 0.0005, -1.2 + rn() * 1.4); o.rotation.set(-PI / 2, 0, rn() * 6); }, { seed: 46 });
+  // street: pebbles on the road, leaves on the pavement, grass tufts along the wall
+  scatter(setR, new THREE.DodecahedronGeometry(0.03, 0), M.std(0x8a8a90, { roughness: 0.9 }), 160, (i, rn, o, col) => {
+    o.position.set(RX - 10 + rn() * 20, 0.01, 0.8 + rn() * 5); o.scale.set(0.5 + rn(), 0.4 + rn() * 0.4, 0.5 + rn()); o.rotation.set(rn() * 3, rn() * 3, 0);
+    col.setHSL(0.6, 0.05, 0.35 + rn() * 0.3); }, { seed: 47, colors: true });
+  scatter(setR, new THREE.CircleGeometry(0.06, 5), M.std(0xffffff, { roughness: 0.9, side: THREE.DoubleSide }), 90, (i, rn, o, col) => {
+    o.position.set(RX - 9 + rn() * 18, 0.015, -2.4 + rn() * 4.0); o.rotation.set(-PI / 2 + (rn() - 0.5) * 0.4, 0, rn() * 6); o.scale.set(0.8 + rn(), 0.5 + rn() * 0.4, 1);
+    col.setHSL(0.04 + rn() * 0.1, 0.8, 0.35 + rn() * 0.15); }, { seed: 48, colors: true });
+  scatter(setR, new THREE.ConeGeometry(0.035, 0.22, 4), M.std(0xffffff, { roughness: 0.8 }), 120, (i, rn, o, col) => {
+    o.position.set(RX - 7 + rn() * 14, 0.1, -2.5 + rn() * 0.12); o.rotation.set((rn() - 0.5) * 0.6, rn() * 3, (rn() - 0.5) * 0.6); o.scale.setScalar(0.6 + rn() * 0.8);
+    col.setHSL(0.26 + rn() * 0.08, 0.6, 0.3 + rn() * 0.15); }, { seed: 49, colors: true });
+}
+// water refraction: a mopped puddle by the entrance (with a wet-floor sign), rain puddles outside the rival's store, a glass on the desk
+const WATER = [];
+{ waterPuddle(setS, V(1.1, 0, 6.9), 0.75, { seed: 3, reflectivity: 0.25 });
+  const sgn = new THREE.Group(); sgn.position.set(0.25, 0, 7.35); sgn.rotation.y = 0.5; setS.add(sgn);
+  for (const s_ of [-1, 1]) { const pl = box(0.34, 0.6, 0.015, MAT.yellow, 0, 0.29, s_ * 0.09, sgn); pl.rotation.x = s_ * 0.3; withOutline(pl, 0.004); }
+  const wl = makeBoard(0.3, 0.3, (g, w, h) => { g.clearRect(0, 0, w, h); signText(g, "⚠️", w / 2, h * 0.38, h * 0.36, "#14110f", null); signText(g, "WET", w / 2, h * 0.8, h * 0.22, "#14110f", null); }, { frame: false, glow: 0.4, parent: sgn, transparent: true });
+  wl.position.set(0, 0.36, 0.2); wl.rotation.x = -0.3;
+  const bucket = cyl(0.2, 0.17, 0.32, MAT.red, -0.5, 0.16, 7.95, setS, 20); withOutline(bucket, 0.005);
+  const mopW = mesh(new THREE.CircleGeometry(0.18, 20), waterMaterial({ repeat: 1 }), false, false); mopW.rotation.x = -PI / 2; mopW.position.set(-0.5, 0.3, 7.95); setS.add(mopW); WATER.push(mopW.material);
+  const stick = cyl(0.015, 0.015, 1.1, MAT.wood, -0.45, 0.62, 8.0, setS, 6); stick.rotation.z = 0.22;
+  waterPuddle(setR, V(RX - 1.6, 0.012, 0.3), 0.85, { seed: 5 });
+  waterPuddle(setR, V(RX + 2.4, 0.004, 2.7), 1.25, { seed: 6 });
+  waterPuddle(setR, V(RX - 3.6, 0.004, 4.2), 0.9, { seed: 7 });
+  const glassM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 1, ior: 1.5, thickness: 0.02, roughness: 0.02, metalness: 0, clearcoat: 1 });
+  const gl = mesh(new THREE.CylinderGeometry(0.05, 0.042, 0.15, 24, 1, true), glassM, false, false); gl.position.set(OX - 2.35, 0.915, -1.75); setO.add(gl);
+  const wt_ = mesh(new THREE.CylinderGeometry(0.046, 0.04, 0.1, 24), waterMaterial({ repeat: 1, strength: 0.1 }), false, false); wt_.position.set(OX - 2.35, 0.895, -1.75); setO.add(wt_); WATER.push(wt_.material); }
+const animWater = (t) => (setWaterTime(t), WATER).forEach((m, i) => m.normalMap.offset.set(t * 0.012 + i * 0.3, t * 0.008 - i * 0.2));
+
 // ================================================================== cast
 const hero = makeStick({ shirt: 0xfafcff, vest: 0x1a3a8a, collar: true, bowtie: 0xe8303a, buttons: 0xffd23f, hat: "bowler", hatColor: 0x6a3a1a, shoes: 0x3a2418, faceBase: { browCol: "#3a2418", browW: 14, cute: true }, cute: true });
 { const gm = M.std(0x2a2a30, { roughness: 0.3 }); for (const sx of [-1, 1]) { const r = mesh(new THREE.TorusGeometry(0.085, 0.014, 8, 24), gm); r.position.set(sx * 0.12, 0.04, 0.385); hero.headG.add(r); } const br = box(0.08, 0.014, 0.014, gm, 0, 0.05, 0.395, hero.headG); }
@@ -472,7 +543,7 @@ const freezeOf = (t) => FREEZES.find(([a, b]) => t > a && t < b);
 // ================================================================== store frames
 function frameS(tr, part) {
   CAMSEG = "S";
-  const fz = freezeOf(tr), t = fz ? fz[0] : tr;
+  const fz = freezeOf(tr), t = fz ? fz[0] : tr; animWater(t);
   hideAll(); POOLS_S.forEach(hide); CARTS_S.forEach((c) => (c.visible = false)); trophy.visible = false; trailer.visible = false; dropBasket.visible = false; handBaskets.forEach((b) => (b.visible = false));
   heroShades.visible = false; cashS.forEach((p) => (p.s.visible = false)); DOTS.forEach((d) => (d.visible = false));
   receipt.visible = false; counterBoard.visible = false; rimL.intensity = rimR.intensity = 0; setPath(0); pathHead.visible = false;
@@ -636,7 +707,7 @@ function frameS(tr, part) {
 
 // ================================================================== office: the folding chair becomes the cart
 function frameO(t) {
-  CAMSEG = "O"; hideAll(); [sparkO, sparkleO].forEach(hide);
+  CAMSEG = "O"; hideAll(); animWater(t); [sparkO, sparkleO].forEach(hide);
   const wh = popIn(t, tBolted - 0.15, 0.25), bk1 = popIn(t, tOnto - 0.1, 0.3), bk2 = popIn(t, tIt3 - 0.1, 0.3), hd = popIn(t, tInvented - 0.25, 0.3), gone = sstep(tInvented - 0.2, tInvented + 0.2, t);
   const P2 = chairCart.userData;
   P2.wheels.forEach((w, i) => w.scale.setScalar(Math.max(0.01, popIn(t, tBolted - 0.15 + i * 0.07, 0.25))));
@@ -665,7 +736,7 @@ function frameO(t) {
 
 // ================================================================== rival: laughs with floating cash / the apron drop
 function frameR(t, part) {
-  CAMSEG = "R"; hideAll(); hide(dustR); cashR.forEach((p) => (p.s.visible = false));
+  CAMSEG = "R"; hideAll(); animWater(t); hide(dustR); cashR.forEach((p) => (p.s.visible = false));
   poseAt(rival, RIV, 0.05);
   tumble.visible = part === 2; apron.visible = true;
   const apronLocal = V(0, 1.02, 0.2);
@@ -817,5 +888,5 @@ installFrames({
     { t0: L(12), t1: DUR + 1, show: [setS], setup: (t) => frameS(t, 4), push: 0 },
   ],
   allSets: [setS, setO, setR], flash: true, sat: 1.18, post: THUMB ? thumbText : post,
-  warm: THUMB || new URLSearchParams(location.search).has("nowarm") ? [] : [0.3, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 27.5, 30, 32.5, 35, 37.5, 40, 42.5, 45, 47.5, 50, 52.5, 55, 57.5, 60, 62.5],
+  warm: THUMB || new URLSearchParams(location.search).has("nowarm") ? [] : [0.3, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 27.5, 30, 32.5, 35, 37.5, 40, 42.5, 45, 47.5, 50],
 });
