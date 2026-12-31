@@ -1,0 +1,500 @@
+{
+ "name": "bridge_gap",
+ "scene": "bridge_gap",
+ "music": {
+  "file": "assets/music/bridge_bed.wav",
+  "volume": 0.14,
+  "fade_out": 0.15
+ },
+ "voice_gain": 1.6,
+ "radio_lines": [],
+ "tail": 1.0,
+ "voice_eq": "highpass=f=80,equalizer=f=260:t=q:w=1.1:g=-1.5,equalizer=f=3000:t=q:w=1.2:g=2,highshelf=f=4000:g=2,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2",
+ "trim_keep": 0.12,
+ "crossfade_ms": 30,
+ "caption_y": 0.66,
+ "pitch_clamp_st": 5.0,
+ "line_gain": [],
+ "master_boost": [],
+ "level_lines": true,
+ "master_lufs": -14,
+ "look": "real",
+ "end_hold": 0.9,
+ "beats": [
+  [
+   "up",
+   21,
+   1.0
+  ],
+  [
+   "taunt",
+   8,
+   1.0
+  ],
+  [
+   "taunt",
+   10,
+   1.0
+  ],
+  [
+   "quote",
+   33,
+   1.0
+  ],
+  [
+   "base",
+   8,
+   1.0
+  ],
+  [
+   "base",
+   8,
+   1.0
+  ],
+  [
+   "up",
+   12,
+   1.0
+  ],
+  [
+   "up",
+   10,
+   1.0
+  ],
+  [
+   "taunt",
+   14,
+   0.97
+  ],
+  [
+   "quote",
+   -12,
+   0.95
+  ],
+  [
+   "up",
+   21,
+   1.0
+  ],
+  [
+   "up",
+   21,
+   1.0
+  ],
+  [
+   "up",
+   25,
+   1.0
+  ],
+  [
+   "base",
+   0,
+   1.0
+  ],
+  [
+   "base",
+   0,
+   1.0
+  ],
+  [
+   "base",
+   8,
+   1.0
+  ],
+  [
+   "quote",
+   30,
+   1.0
+  ]
+ ],
+ "word_fx": [
+  [
+   6,
+   "bump",
+   -25,
+   0.95,
+   0.18,
+   0
+  ],
+  [
+   1,
+   "purpose",
+   12,
+   1.0,
+   0,
+   0
+  ],
+  [
+   13,
+   "coaster",
+   14,
+   1.0,
+   0,
+   0
+  ]
+ ],
+ "shake": {
+  "thwump": 0.15,
+  "bonk": 0.12,
+  "crash": 0.2,
+  "boom": 0.12,
+  "sub_drop": 0.12,
+  "cart_bump": 0.14,
+  "steel_groan": 0.06
+ },
+ "sfx_cues": [
+  [
+   1,
+   "he",
+   "saw_zip",
+   -0.1,
+   0.07
+  ],
+  [
+   1,
+   "leaves",
+   "saw_zip",
+   0,
+   0.06
+  ],
+  [
+   1,
+   "gap",
+   "clank",
+   0,
+   0.07
+  ],
+  [
+   1,
+   "purpose",
+   "thwump",
+   -0.03,
+   0.09
+  ],
+  [
+   1,
+   "purpose",
+   "cut_whoosh",
+   -0.12,
+   0.06
+  ],
+  [
+   2,
+   "neighbor",
+   "cut_whoosh",
+   -0.15,
+   0.06
+  ],
+  [
+   2,
+   "builds",
+   "hammer",
+   0,
+   0.06
+  ],
+  [
+   2,
+   "steel",
+   "clank",
+   0,
+   0.08
+  ],
+  [
+   2,
+   "single",
+   "shing",
+   0,
+   0.05
+  ],
+  [
+   3,
+   "look",
+   "q_pop",
+   0,
+   0.05
+  ],
+  [
+   3,
+   "howls",
+   "smug_chuckle",
+   0,
+   0.09
+  ],
+  [
+   4,
+   "mouse",
+   "squeak",
+   0,
+   0.07
+  ],
+  [
+   4,
+   "bridge",
+   "q_pop",
+   0,
+   0.05
+  ],
+  [
+   5,
+   "town",
+   "cut_whoosh",
+   -0.1,
+   0.05
+  ],
+  [
+   5,
+   "laughing",
+   "crowd_laugh",
+   -0.15,
+   0.1
+  ],
+  [
+   6,
+   "cart",
+   "cart_roll",
+   -0.1,
+   0.06
+  ],
+  [
+   6,
+   "bump",
+   "cart_bump",
+   0,
+   0.12
+  ],
+  [
+   6,
+   "bump",
+   "bonk",
+   0.02,
+   0.05
+  ],
+  [
+   7,
+   "heatwave",
+   "hiss_rise",
+   -0.2,
+   0.06
+  ],
+  [
+   7,
+   "heatwave",
+   "time_whoosh",
+   -0.15,
+   0.05
+  ],
+  [
+   8,
+   "melts",
+   "squish",
+   0,
+   0.07
+  ],
+  [
+   8,
+   "droop",
+   "slide_down",
+   0,
+   0.06
+  ],
+  [
+   8,
+   "chicken",
+   "cut_whoosh",
+   -0.1,
+   0.05
+  ],
+  [
+   8,
+   "egg",
+   "pop",
+   0,
+   0.07
+  ],
+  [
+   8,
+   "fried",
+   "sizzle",
+   -0.2,
+   0.08
+  ],
+  [
+   9,
+   "struts",
+   "trot",
+   0,
+   0.05
+  ],
+  [
+   9,
+   "perfect",
+   "sparkle",
+   0,
+   0.05
+  ],
+  [
+   10,
+   "melt",
+   "smug_chuckle",
+   0,
+   0.07
+  ],
+  [
+   11,
+   "groan",
+   "steel_groan",
+   -0.3,
+   0.11
+  ],
+  [
+   12,
+   "hot",
+   "cut_whoosh",
+   -0.1,
+   0.05
+  ],
+  [
+   12,
+   "grows",
+   "metal_hum",
+   0,
+   0.06
+  ],
+  [
+   12,
+   "nowhere",
+   "rock_crack",
+   0,
+   0.07
+  ],
+  [
+   13,
+   "degree",
+   "tick",
+   0,
+   0.07
+  ],
+  [
+   13,
+   "roller",
+   "riser",
+   -0.9,
+   0.07
+  ],
+  [
+   13,
+   "coaster",
+   "sub_drop",
+   0.0,
+   0.12
+  ],
+  [
+   13,
+   "coaster",
+   "crash",
+   0.0,
+   0.07
+  ],
+  [
+   14,
+   "gap",
+   "cut_whoosh",
+   -0.12,
+   0.05
+  ],
+  [
+   14,
+   "squeezes",
+   "squish",
+   0,
+   0.05
+  ],
+  [
+   14,
+   "flat",
+   "bell_ding",
+   0,
+   0.06
+  ],
+  [
+   15,
+   "bump",
+   "cart_bump",
+   0,
+   0.09
+  ],
+  [
+   15,
+   "car",
+   "car_horn",
+   0,
+   0.07
+  ],
+  [
+   16,
+   "top",
+   "drop_whoosh",
+   -0.2,
+   0.05
+  ],
+  [
+   17,
+   "okay",
+   "q_pop",
+   0,
+   0.04
+  ],
+  [
+   17,
+   "mouse",
+   "squeak",
+   0.25,
+   0.09
+  ]
+ ],
+ "caption_maxw": 0.74,
+ "word_shift": [],
+ "trim_db": -36,
+ "caption_active": true,
+ "music_gap_lift": 1.0,
+ "music_peaks": [
+  [
+   "heatwave",
+   7
+  ],
+  [
+   "coaster",
+   13
+  ]
+ ],
+ "music_end": [
+  "mouse",
+  17
+ ],
+ "accent_words": [],
+ "max_gap": 0.18,
+ "music_duck_depth": 0.673,
+ "caption_y_lines": [],
+ "tts": {
+  "voice": "am_puck",
+  "speed": 0.783,
+  "line_speed": {
+   "1": 0.827,
+   "4": 0.827,
+   "6": 0.739,
+   "9": 0.739,
+   "10": 0.713,
+   "11": 0.853,
+   "12": 0.853,
+   "13": 0.827,
+   "14": 0.739,
+   "15": 0.739,
+   "17": 0.739
+  },
+  "say": {
+   "6": "Every cart that crosses it goes... BUMP!",
+   "4": "Did a MOUSE eat your bridge?!"
+  }
+ },
+ "music_comedy": true
+}

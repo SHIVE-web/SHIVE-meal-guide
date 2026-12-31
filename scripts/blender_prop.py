@@ -36,7 +36,26 @@ def crate():  # rounded wooden crate with plank grooves (boolean) - example prop
         bpy.context.view_layer.objects.active = c; bpy.ops.object.modifier_apply(modifier=b.name); bpy.data.objects.remove(g)
     paint(c, mat("wood", (0.55, 0.33, 0.16), 0.7)); finish(c, bevel=0.02)
 
-PROPS = {"crate": crate}
+def roadster():  # cute 1930s roadster body (wheels are added in Three.js so they can spin); length along +z, ~2.2 long
+    red = mat("paint", (0.85, 0.06, 0.08), 0.25, 0.1); cream = mat("cream", (0.95, 0.86, 0.65), 0.4)
+    chrome = mat("chrome", (0.9, 0.9, 0.92), 0.12, 1.0); dark = mat("seat", (0.12, 0.06, 0.04), 0.6)
+    def part(op, loc, scale, m, sub=2, bev=0.0, rot=(0, 0, 0), **kw):
+        op(location=loc, rotation=rot, **kw); o = bpy.context.object; o.scale = scale; paint(o, m)
+        bpy.context.view_layer.objects.active = o; bpy.ops.object.transform_apply(scale=True)
+        finish(o, bevel=bev, subsurf=sub); return o
+    cube, cylr, sph = bpy.ops.mesh.primitive_cube_add, bpy.ops.mesh.primitive_cylinder_add, bpy.ops.mesh.primitive_uv_sphere_add
+    part(cube, (0, 0.42, 0), (0.42, 0.18, 1.0), red, 2, 0.05)            # tub (x half-width, y half-height, z half-length)
+    part(cube, (0, 0.55, 0.55), (0.34, 0.1, 0.45), red, 2, 0.04)          # hood
+    part(cylr, (0, 0.5, 1.02), (0.3, 0.2, 0.06), chrome, 1, rot=(math.pi / 2, 0, 0))  # grille
+    part(cube, (0, 0.54, -0.35), (0.36, 0.06, 0.3), dark, 1, 0.03)        # seat cushion
+    part(cube, (0, 0.78, -0.62), (0.36, 0.22, 0.06), dark, 2, 0.03)       # seat back
+    for sx in (-1, 1):
+        for sz in (0.62, -0.62):                                          # mudguards: flattened half spheres over the wheels
+            part(sph, (sx * 0.44, 0.38, sz), (0.16, 0.2, 0.3), cream, 1, segments=24, ring_count=12)
+        part(sph, (sx * 0.24, 0.62, 1.0), (0.08, 0.08, 0.05), chrome, 1, segments=16, ring_count=8)  # headlights
+    bpy.ops.object.select_all(action="SELECT"); bpy.context.view_layer.objects.active = bpy.context.selected_objects[0]; bpy.ops.object.join()
+
+PROPS = {"crate": crate, "roadster": roadster}
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)

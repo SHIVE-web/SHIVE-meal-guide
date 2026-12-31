@@ -161,3 +161,16 @@ export async function glbModel(name) {
   g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
   return g;
 }
+// a rectangular reflective + refractive water surface (rivers, lakes): w along x, d along z, lying at pos
+export function waterPlane(parent, pos, w, d, { seed = 9, color = 0xcfeaff, reflectivity = 0.35, scale = 6, flow = [1, 0.15], speed = 0.05, res = 512 } = {}) {
+  const geo = new THREE.PlaneGeometry(w, d);
+  const wm = new Water(geo, { color, scale, reflectivity, flowDirection: new THREE.Vector2(...flow), flowSpeed: speed, textureWidth: res, textureHeight: res,
+    normalMap0: rippleNormal(256, seed), normalMap1: rippleNormal(256, seed + 1) });
+  wm.rotation.x = -Math.PI / 2; wm.position.copy(pos);
+  const ob = wm.onBeforeRender;
+  wm.onBeforeRender = function (renderer, scene, camera) {
+    ob.call(this, renderer, scene, camera);
+    const c = wm.material.uniforms.config.value, cycle = 0.15, half = cycle / 2; c.x = (WT * speed + seed * 0.01) % cycle; c.y = (c.x + half) % cycle;
+  };
+  parent.add(wm); return wm;
+}

@@ -142,6 +142,51 @@ def sfx_cart():
     write(f"{S}/cart_roll.wav", (rum + clk) * env(len(tt), 0.15, 0.5))
 
 
+def formant(x, f, bw):  # two-pole resonator (vowel formant)
+    r = np.exp(-np.pi * bw / SR); c = 2 * r * np.cos(2 * np.pi * f / SR); y = np.zeros_like(x); y1 = y2 = 0.0
+    for i, v in enumerate(x): y0 = v + c * y1 - r * r * y2; y[i] = y0; y2, y1 = y1, y0
+    return y * (1 - r)
+
+
+def sfx_bridge():
+    S = os.path.join(ROOT, "assets/sfx")
+    # crowd laugh: 9 voices of "ha-ha-ha" (glottal pulse train through 'ah' formants), each its own pitch and rhythm
+    d = 2.2; tt = t_(d); mix = np.zeros_like(tt)
+    for v in range(9):
+        f0 = rng.uniform(130, 330); rate = rng.uniform(4.2, 6.2); st = rng.uniform(0, 0.35); ln = rng.uniform(1.1, 1.8)
+        f = f0 * (1 + 0.08 * np.sin(2 * np.pi * rate * tt)) * np.exp(-0.15 * tt)
+        src = (np.mod(np.cumsum(f) / SR, 1.0) < 0.12).astype(float) - 0.12 + 0.25 * noise(d) * 0.2
+        vow = formant(src, rng.uniform(700, 900), 90) * 1.0 + formant(src, rng.uniform(1100, 1350), 110) * 0.6 + formant(src, 2600, 200) * 0.2
+        gate = np.clip(np.sin(2 * np.pi * rate * (tt - st)), 0, 1) ** 1.5 * ((tt > st) & (tt < st + ln)) * np.exp(-(tt - st).clip(0) * 0.6)
+        mix += vow * gate * rng.uniform(0.6, 1.0)
+    write(f"{S}/crowd_laugh.wav", mix * env(len(tt), 0.05, 0.5))
+    # cart bump: wooden wheel hits the joint lip - knock + low body thump + rattle of the cake cart
+    d = 0.6; tt = t_(d)
+    thump = np.sin(2 * np.pi * (55 + 90 * np.exp(-tt * 25)) * tt) * np.exp(-tt * 10)
+    knock = sum(np.sin(2 * np.pi * fr * tt) * np.exp(-tt * dk) for fr, dk in [(310, 28), (520, 34), (870, 45)]) * 0.5
+    rat = np.zeros_like(tt)
+    for b in (0.07, 0.12, 0.19, 0.26):
+        c = t_(0.025); i = int(b * SR); rat[i:i + len(c)] += noise(0.025) * np.exp(-c * 220) * 0.35
+    write(f"{S}/cart_bump.wav", thump + knock + rat)
+    # steel groan: slow bowed-metal moan (inharmonic partials gliding down) over a sub rumble with creaks
+    d = 2.6; tt = t_(d); gl = 1 - 0.18 * (tt / d)
+    moan = sum(np.sin(2 * np.pi * np.cumsum(fr * gl * (1 + 0.01 * np.sin(2 * np.pi * 3.1 * tt))) / SR) * a for fr, a in [(92, 1), (151, 0.6), (237, 0.45), (389, 0.25)])
+    rum = lp(noise(d), 0.01) * 3
+    cr = np.zeros_like(tt)
+    for b in rng.uniform(0.2, 2.3, 7):
+        c = t_(0.06); i = int(b * SR); cr[i:i + len(c)] += noise(0.06) * np.exp(-c * 70) * 0.25
+    write(f"{S}/steel_groan.wav", (moan * 0.5 * (0.6 + 0.4 * np.sin(2 * np.pi * 0.7 * tt)) + rum + cr) * env(len(tt), 0.4, 0.6))
+    # saw: back-and-forth hand-saw strokes on steel (bright rasp, pitch rises on each push)
+    d = 1.4; tt = t_(d); stroke = np.sin(2 * np.pi * 3.0 * tt)
+    rasp = lp(noise(d), 0.6) * np.abs(stroke) ** 0.7
+    tone = np.sin(2 * np.pi * np.cumsum(1800 + 500 * stroke) / SR) * 0.15 * np.abs(stroke)
+    write(f"{S}/saw_zip.wav", (rasp + tone) * env(len(tt), 0.02, 0.15))
+    # car horn: two-tone vintage roadster "aa-oo-gah"
+    d = 0.7; tt = t_(d); f = 320 + 140 * np.clip(tt / 0.25, 0, 1) - 60 * np.clip((tt - 0.4) / 0.3, 0, 1)
+    ph = 2 * np.pi * np.cumsum(f) / SR; hn = sum(np.sign(np.sin(k * ph)) / k for k in (1, 2, 3))
+    write(f"{S}/car_horn.wav", lp(hn, 0.25) * env(len(tt), 0.02, 0.12))
+
+
 def music():
     tl = json.load(open(os.path.join(ROOT, "build/timeline.json")))
     D = tl["duration"] + 1.0; t = t_(D); ws = tl["words"]
@@ -178,7 +223,16 @@ def music():
         u = np.clip((t - (tp - pre)) / pre, 0, 1); g *= 1 + 0.9 * u ** 2 * (t < tp + 0.25)
     g *= np.clip((tEnd - t) / 0.04, 0, 1)                      # dead stop for the freeze + sub drop
     g *= np.clip(t / 0.6, 0, 1)
-    write(os.path.join(ROOT, "assets/music/tension_pulse.wav"), bed * g, 0.7)
+    # music_comedy: a light plucked bounce on top of the drone (a bouncy comedy-tension bed, not pure suspense)
+    if pj.get("music_comedy"):
+        notes = [220.0, 261.6, 329.6, 293.7, 246.9, 329.6, 392.0, 329.6]
+        pl = np.zeros_like(t)
+        for n_i, b in enumerate(np.arange(beat / 2, D, beat)):
+            fr = notes[n_i % len(notes)]; tt = t_(0.22); k = (np.sin(2 * np.pi * fr * tt) + 0.3 * np.sin(4 * np.pi * fr * tt)) * np.exp(-tt * 22)
+            i = int(b * SR); pl[i:i + len(k)] += k[: len(pl) - i] * 0.35
+        bed = bed + pl
+    outp = os.path.join(ROOT, pj.get("music", {}).get("file", "assets/music/tension_pulse.wav"))
+    write(outp, bed * g, 0.7)
 
 
 if __name__ == "__main__":
@@ -186,4 +240,5 @@ if __name__ == "__main__":
     if what in ("sfx", "all"): sfx(); sfx_bubble()
     if what == "bubble": sfx_bubble()
     if what == "cart": sfx_cart()
+    if what == "bridge": sfx_bridge()
     if what in ("music", "all"): music()
