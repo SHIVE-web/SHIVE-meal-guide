@@ -342,10 +342,10 @@ const head = (p, y = HY) => p.clone().add(V(0, y, 0));
 const NTOP = (t) => { const z = lerp(NSTR[1].z, 0.15, sstep(tRoller - 0.2, tCoaster + 0.4, t)); return V(BX - 0.1, onB(z, t), z); };
 const R = rig([
   // HOOK: tight on the saw biting the steel -> his tongue-out face -> dive under the deck (the canyon below) -> whip back up
-  KR(-0.3, V(1.7, 1.35, -2.65), V(0.2, 0.85, 0.5), 44), KR(0.42, V(1.55, 1.3, -2.45), V(0.2, 0.88, 0.5), 44),
-  KR(0.62, V(-0.4, 1.15, -2.45), V(0.22, 1.0, 0.82), 42), KR(1.15, V(-0.45, 1.1, -2.25), V(0.22, 0.98, 0.82), 42),
-  KR(1.45, V(2.9, 0.5, -2.2), V(0.7, -4.8, -0.3), 56), KR(1.85, V(2.6, -0.1, -1.8), V(0.4, -5.0, 0.2), 58),
-  KR(2.08, V(1.9, 2.0, -4.6), V(0.25, 0.95, 0.6), 46), KR(L(2) - 0.05, V(1.8, 2.05, -4.4), V(0.25, 0.95, 0.6), 44),
+  KR(-0.3, V(1.7, 1.35, -2.65), V(0.2, 0.85, 0.5), 44), KR(tBuilds + 0.9, V(1.5, 1.28, -2.4), V(0.2, 0.88, 0.5), 44),
+  KR(tBuilds + 1.12, V(-0.4, 1.15, -2.45), V(0.22, 1.0, 0.82), 42), KR(tGap1 - 0.2, V(-0.45, 1.1, -2.25), V(0.22, 0.98, 0.82), 42),
+  KR(tGap1 + 0.05, V(2.9, 0.5, -2.2), V(0.7, -4.8, -0.3), 56), KR(tPurpose - 0.4, V(2.5, -0.2, -1.7), V(0.4, -5.0, 0.2), 58),
+  KR(tPurpose - 0.12, V(1.9, 2.0, -4.6), V(0.25, 0.95, 0.6), 46), KR(L(2) - 0.05, V(1.8, 2.05, -4.4), V(0.25, 0.95, 0.6), 44),
   // the neighbour's gapless bridge next door
   KR(tNeigh - 0.15, V(3.4, 3.6, 7.6), V(BX - 0.6, 0.7, -0.6), 46), KR(tSame - 0.1, V(4.5, 2.3, 2.4), head(NB1, 1.35), 44),
   KR(tNot - 0.1, V(BX + 0.6, 0.75, ZB + 0.6), V(BX - 0.2, 0.25, -5.5), 50), KR(tSingle + 0.3, V(BX + 0.55, 0.7, ZB - 0.6), V(BX - 0.2, 0.25, -5.5), 50),
@@ -356,9 +356,9 @@ const R = rig([
   // the whole town laughing
   KR(L(5) + 0.02, V(2.85, 2.3, 3.4), V(2.85, 1.45, 9.0), 50), KR(L(6) - 0.1, V(2.85, 2.25, 4.0), V(2.85, 1.45, 9.0), 50),
   // every cart goes BUMP: low at the joint, the cart rolls at the lens
-  KR(L(6) + 0.02, V(1.3, 0.5, 2.6), V(0, 0.7, -2.0), 46), KR(tBump - 0.3, V(1.25, 0.45, 2.2), V(0, 0.7, -0.6), 46), KR(tBump + 0.25, V(1.4, 0.55, 2.5), V(0, 0.75, 0.4), 46),
+  KR(L(6) + 0.02, V(1.3, 0.5, 2.6), V(0, 0.7, -2.0), 46), KR(tBump - 0.3, V(1.25, 0.45, 2.2), V(0, 0.7, -0.6), 46), KR(tBump + 0.25, V(1.0, 0.55, 2.5), V(0, 0.75, 0.4), 46), KR(L(7) - 0.12, V(0.95, 0.6, 2.9), V(0, 0.8, 0.9), 46),
   // the heatwave rolls in: tilt up into the angry sun, push in
-  KR(L(7) + 0.02, V(1.5, 1.4, 5.0), SUNP.clone().multiplyScalar(0.15).add(V(0, 0.6, 0)), 50), KR(tHeat + 0.2, V(1.5, 1.4, 5.0), SUNP, 34), KR(L(8) - 0.1, V(1.5, 1.4, 5.0), SUNP, 20),
+  KR(L(7) + 0.02, V(0.9, 1.4, 5.0), SUNP.clone().multiplyScalar(0.15).add(V(0, 0.6, 0)), 50), KR(tHeat + 0.2, V(0.9, 1.4, 5.0), SUNP, 34), KR(L(8) - 0.1, V(0.9, 1.4, 5.0), SUNP, 20),
   // montage: ice cream melts / candles droop / the chicken's egg comes out fried
   KR(tIce - 0.05, V(CAFE_P.x + 0.6, 1.75, CAFE_P.z - 2.9), head(CAFE_P, 1.45), 42), KR(tCandles - 0.12, V(CAFE_P.x + 0.5, 1.7, CAFE_P.z - 2.6), head(CAFE_P, 1.4), 42),
   KR(tCandles - 0.07, V(-1.4, 2.5, 3.4), CART_PARK.clone().add(V(-0.8, 1.3, 1.2)), 40),
@@ -366,7 +366,7 @@ const R = rig([
   KR(tChicken - 0.02, CHICK.clone().add(V(-0.4, 0.75, -2.1)), CHICK.clone().add(V(0, 0.4, 0)), 42), KR(tEgg, CHICK.clone().add(V(-0.3, 0.6, -1.8)), CHICK.clone().add(V(0, 0.32, 0.15)), 42),
   KR(tFried + 0.3, CHICK.clone().add(V(-0.2, 0.75, -1.5)), CHICK.clone().add(V(0, 0.15, 0.35)), 40),
   // the neighbour struts onto his perfect bridge (tracking ahead of him), "Now watch yours melt."
-  KR(L(9) - 0.02, V(BX - 1.6, 2.0, ZB - 0.6), head(NSTR[0], 1.5), 46), KR(tPerfect9, V(BX - 1.8, 2.0, 2.0), head(V(BX, 0, 4.0), 1.5), 46),
+  KR(L(9) - 0.02, V(BX - 1.6, 2.0, ZB - 0.6), head(NSTR[0], 1.5), 46), KR(tPerfect9, V(BX - 2.6, 2.1, 1.2), head(V(BX, 0, 4.0), 1.5), 46),
   KR(tNow - 0.1, V(BX - 3.6, 2.25, 2.4), head(NSTR[1], 1.75), 44), KR(L(11) - 0.1, V(BX - 3.2, 2.15, 2.1), head(NSTR[1], 1.8), 44),
   // the perfect one groans: low along the span, then the 40 degree thermometer, then the ends jammed against the bank
   KR(L(11) + 0.02, V(BX + 2.9, 1.2, 6.6), V(BX - 0.4, 1.0, 0.6), 48), KR(tHot - 0.12, V(BX + 2.7, 1.3, 6.0), V(BX - 0.4, 1.1, 0.7), 48),
@@ -386,7 +386,7 @@ const R = rig([
   KR(tSend + 0.05, V(BX - 0.8, onB(3.4, 99) + 0.6, 5.0), V(BX - 0.1, onB(3.4, 99) + 0.3, 3.4), 40), KR(DUR + 0.3, V(BX - 0.75, onB(3.4, 99) + 0.55, 4.8), V(BX - 0.1, onB(3.4, 99) + 0.3, 3.4), 40),
 ]);
 const moodF = moodTrack([[0, "bridgeDay"], [L(7) - 0.1, "bridgeDay"], [tHeat + 0.6, "heat"], [DUR + 1, "heat"]]);
-const WHIPS = [[L(2) - 0.05, 1], [tMouse4 - 0.05, -1], [L(5), 1], [tIce - 0.08, -1, -1], [tCandles - 0.06, 1], [tChicken - 0.06, 1], [L(9) - 0.05, -1], [L(11), 1], [tHot - 0.06, -1], [tNowhere - 0.18, 1], [tDegree - 0.08, -1], [tRoller - 0.08, 1], [L(14), -1], [tStays - 0.27, 1], [tTop - 0.17, -1, -1], [tSend + 0.03, 1, 1]];
+const WHIPS = [[L(2) - 0.05, 1], [tMouse4 - 0.05, -1], [L(5), 1], [L(7) - 0.04, 1, 1], [tIce - 0.08, -1, -1], [tCandles - 0.06, 1], [tChicken - 0.06, 1], [L(9) - 0.05, -1], [L(11), 1], [tHot - 0.06, -1], [tNowhere - 0.18, 1], [tDegree - 0.08, -1], [tRoller - 0.08, 1], [L(14), -1], [tStays - 0.27, 1], [tTop - 0.17, -1, -1], [tSend + 0.03, 1, 1]];
 function pulse(c, t, tp, a, dur = 0.45) { const u = (t - tp) / dur; if (u > 0 && u < 1) { const k = u < 0.2 ? easeOut(u / 0.2) : 1 - easeIO((u - 0.2) / 0.8); c.fov *= 1 - a * k; } return c; }
 
 // ================================================================== per-frame

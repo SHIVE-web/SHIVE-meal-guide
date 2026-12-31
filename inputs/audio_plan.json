@@ -1,264 +1,577 @@
 {
   "trim_silence": true,
-  "trim_keep": 0.12,
-  "trim_db": -36.0,
-  "crossfade_ms": 30,
+  "trim_keep": 1.0,
+  "trim_db": -42.0,
+  "crossfade_ms": 5,
   "segments": [
     {
       "start": 0.0,
-      "end": 2.14,
-      "pitch_pct": 21,
+      "end": 4.18,
+      "pitch_pct": 0,
       "speed": 1.0,
       "beat": "up",
       "line": 1
     },
     {
-      "start": 2.14,
-      "end": 2.38,
-      "pitch_pct": 33,
-      "speed": 1.0,
-      "beat": "up+purpose",
-      "line": 1
-    },
-    {
-      "start": 2.38,
-      "end": 2.54,
-      "pitch_pct": 21,
-      "speed": 1.0,
-      "beat": "up",
-      "line": 1
-    },
-    {
-      "start": 2.54,
-      "end": 6.89,
-      "pitch_pct": 8,
+      "start": 4.18,
+      "end": 9.85,
+      "pitch_pct": 0,
       "speed": 1.0,
       "beat": "taunt",
       "line": 2
     },
     {
-      "start": 6.89,
-      "end": 8.58,
-      "pitch_pct": 10,
+      "start": 9.85,
+      "end": 12.7,
+      "pitch_pct": 0,
       "speed": 1.0,
       "beat": "taunt",
       "line": 3
     },
     {
-      "start": 8.58,
-      "end": 9.85,
-      "pitch_pct": 33,
+      "start": 12.7,
+      "end": 15.18,
+      "pitch_pct": 0,
       "speed": 1.0,
       "beat": "quote",
       "line": 4
     },
     {
-      "start": 9.85,
-      "end": 11.4,
-      "pitch_pct": 8,
+      "start": 15.18,
+      "end": 18.0,
+      "pitch_pct": 0,
       "speed": 1.0,
       "beat": "base",
       "line": 5
     },
     {
-      "start": 11.4,
-      "end": 13.34,
-      "pitch_pct": 8,
+      "start": 18.0,
+      "end": 21.52,
+      "pitch_pct": 0,
       "speed": 1.0,
       "beat": "base",
       "line": 6
     },
     {
-      "start": 13.34,
-      "end": 13.68,
-      "pitch_pct": -17,
-      "speed": 0.95,
-      "beat": "base+bump",
-      "line": 6
-    },
-    {
-      "start": 13.68,
-      "end": 13.78,
-      "pitch_pct": 8,
-      "speed": 1.0,
-      "beat": "base",
-      "line": 6
-    },
-    {
-      "start": 13.78,
-      "end": 15.18,
-      "pitch_pct": 12,
+      "start": 21.52,
+      "end": 23.99,
+      "pitch_pct": 0,
       "speed": 1.0,
       "beat": "up",
       "line": 7
     },
     {
-      "start": 15.18,
-      "end": 20.02,
-      "pitch_pct": 10,
+      "start": 23.99,
+      "end": 29.88,
+      "pitch_pct": 0,
       "speed": 1.0,
       "beat": "up",
       "line": 8
     },
     {
-      "start": 20.02,
-      "end": 22.34,
-      "pitch_pct": 14,
-      "speed": 0.97,
+      "start": 29.88,
+      "end": 33.5,
+      "pitch_pct": 0,
+      "speed": 1.0,
       "beat": "taunt",
       "line": 9
     },
     {
-      "start": 22.34,
-      "end": 23.78,
-      "pitch_pct": -12,
-      "speed": 0.95,
+      "start": 33.5,
+      "end": 35.83,
+      "pitch_pct": 0,
+      "speed": 1.0,
       "beat": "quote",
       "line": 10
     },
     {
-      "start": 23.78,
-      "end": 25.74,
-      "pitch_pct": 21,
+      "start": 35.83,
+      "end": 38.59,
+      "pitch_pct": 0,
       "speed": 1.0,
       "beat": "up",
       "line": 11
     },
     {
-      "start": 25.74,
-      "end": 28.38,
-      "pitch_pct": 21,
+      "start": 38.59,
+      "end": 42.5,
+      "pitch_pct": 0,
       "speed": 1.0,
       "beat": "up",
       "line": 12
     },
     {
-      "start": 28.38,
-      "end": 30.3027,
-      "pitch_pct": 25,
+      "start": 42.5,
+      "end": 45.2,
+      "pitch_pct": 0,
       "speed": 1.0,
       "beat": "up",
       "line": 13
     },
     {
-      "start": 30.3027,
-      "end": 30.74,
-      "pitch_pct": 39,
-      "speed": 1.0,
-      "beat": "up+coaster",
-      "line": 13
-    },
-    {
-      "start": 30.74,
-      "end": 34.42,
+      "start": 45.2,
+      "end": 50.06,
       "pitch_pct": 0,
       "speed": 1.0,
       "beat": "base",
       "line": 14
     },
     {
-      "start": 34.42,
-      "end": 36.28,
+      "start": 50.06,
+      "end": 52.62,
       "pitch_pct": 0,
       "speed": 1.0,
       "beat": "base",
       "line": 15
     },
     {
-      "start": 36.28,
-      "end": 38.96,
-      "pitch_pct": 8,
+      "start": 52.62,
+      "end": 56.36,
+      "pitch_pct": 0,
       "speed": 1.0,
       "beat": "base",
       "line": 16
     },
     {
-      "start": 38.96,
-      "end": 40.9915,
-      "pitch_pct": 30,
+      "start": 56.36,
+      "end": 59.2966,
+      "pitch_pct": 0,
       "speed": 1.0,
       "beat": "quote",
       "line": 17
     }
   ],
-  "voice_eq": "highpass=f=80,equalizer=f=260:t=q:w=1.1:g=-1.5,equalizer=f=3000:t=q:w=1.2:g=2,highshelf=f=4000:g=2,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2",
+  "voice_eq": "highpass=f=80,equalizer=f=3000:t=q:w=1.2:g=1.5,highshelf=f=4000:g=1.5",
   "music": {
-    "file": "assets/music/tension_pulse.wav",
+    "file": "assets/music/bridge_bed.wav",
     "volume": 0.14,
     "fade_out": 0.15
   },
   "voice_gain": 1.6,
-  "tail": 0.403,
-  "tail_echo_at": 39.66,
-  "sfx": [],
+  "tail": 0.866,
+  "tail_echo_at": 58.16,
+  "sfx": [
+    {
+      "time": 0.0,
+      "file": "assets/sfx/saw_zip.wav",
+      "volume": 0.0667,
+      "name": "saw_zip",
+      "line": 1,
+      "word": "he"
+    },
+    {
+      "time": 1.46,
+      "file": "assets/sfx/saw_zip.wav",
+      "volume": 0.0561,
+      "name": "saw_zip",
+      "line": 1,
+      "word": "leaves"
+    },
+    {
+      "time": 1.86,
+      "file": "assets/sfx/clank.wav",
+      "volume": 0.0683,
+      "name": "clank",
+      "line": 1,
+      "word": "gap"
+    },
+    {
+      "time": 3.13,
+      "file": "assets/sfx/thwump.wav",
+      "volume": 0.0836,
+      "name": "thwump",
+      "line": 1,
+      "word": "purpose"
+    },
+    {
+      "time": 3.04,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.0565,
+      "name": "cut_whoosh",
+      "line": 1,
+      "word": "purpose"
+    },
+    {
+      "time": 5.39,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.0586,
+      "name": "cut_whoosh",
+      "line": 2,
+      "word": "neighbor"
+    },
+    {
+      "time": 5.86,
+      "file": "assets/sfx/hammer.wav",
+      "volume": 0.0629,
+      "name": "hammer",
+      "line": 2,
+      "word": "builds"
+    },
+    {
+      "time": 7.46,
+      "file": "assets/sfx/clank.wav",
+      "volume": 0.0826,
+      "name": "clank",
+      "line": 2,
+      "word": "steel"
+    },
+    {
+      "time": 8.72,
+      "file": "assets/sfx/shing.wav",
+      "volume": 0.0514,
+      "name": "shing",
+      "line": 2,
+      "word": "single"
+    },
+    {
+      "time": 11.1,
+      "file": "assets/sfx/q_pop.wav",
+      "volume": 0.0476,
+      "name": "q_pop",
+      "line": 3,
+      "word": "look"
+    },
+    {
+      "time": 11.78,
+      "file": "assets/sfx/smug_chuckle.wav",
+      "volume": 0.0896,
+      "name": "smug_chuckle",
+      "line": 3,
+      "word": "howls"
+    },
+    {
+      "time": 13.3,
+      "file": "assets/sfx/squeak.wav",
+      "volume": 0.0671,
+      "name": "squeak",
+      "line": 4,
+      "word": "mouse"
+    },
+    {
+      "time": 14.32,
+      "file": "assets/sfx/q_pop.wav",
+      "volume": 0.0472,
+      "name": "q_pop",
+      "line": 4,
+      "word": "bridge"
+    },
+    {
+      "time": 16.44,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.0467,
+      "name": "cut_whoosh",
+      "line": 5,
+      "word": "town"
+    },
+    {
+      "time": 17.05,
+      "file": "assets/sfx/crowd_laugh.wav",
+      "volume": 0.095,
+      "name": "crowd_laugh",
+      "line": 5,
+      "word": "laughing"
+    },
+    {
+      "time": 18.56,
+      "file": "assets/sfx/cart_roll.wav",
+      "volume": 0.063,
+      "name": "cart_roll",
+      "line": 6,
+      "word": "cart"
+    },
+    {
+      "time": 20.66,
+      "file": "assets/sfx/cart_bump.wav",
+      "volume": 0.1243,
+      "name": "cart_bump",
+      "line": 6,
+      "word": "bump"
+    },
+    {
+      "time": 20.68,
+      "file": "assets/sfx/bonk.wav",
+      "volume": 0.0516,
+      "name": "bonk",
+      "line": 6,
+      "word": "bump"
+    },
+    {
+      "time": 22.12,
+      "file": "assets/sfx/hiss_rise.wav",
+      "volume": 0.0619,
+      "name": "hiss_rise",
+      "line": 7,
+      "word": "heatwave"
+    },
+    {
+      "time": 22.17,
+      "file": "assets/sfx/time_whoosh.wav",
+      "volume": 0.0474,
+      "name": "time_whoosh",
+      "line": 7,
+      "word": "heatwave"
+    },
+    {
+      "time": 24.74,
+      "file": "assets/sfx/squish.wav",
+      "volume": 0.0674,
+      "name": "squish",
+      "line": 8,
+      "word": "melts"
+    },
+    {
+      "time": 26.06,
+      "file": "assets/sfx/slide_down.wav",
+      "volume": 0.0605,
+      "name": "slide_down",
+      "line": 8,
+      "word": "droop"
+    },
+    {
+      "time": 27.0,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.0511,
+      "name": "cut_whoosh",
+      "line": 8,
+      "word": "chicken"
+    },
+    {
+      "time": 27.92,
+      "file": "assets/sfx/pop.wav",
+      "volume": 0.0728,
+      "name": "pop",
+      "line": 8,
+      "word": "egg"
+    },
+    {
+      "time": 28.78,
+      "file": "assets/sfx/sizzle.wav",
+      "volume": 0.0835,
+      "name": "sizzle",
+      "line": 8,
+      "word": "fried"
+    },
+    {
+      "time": 31.1,
+      "file": "assets/sfx/trot.wav",
+      "volume": 0.0466,
+      "name": "trot",
+      "line": 9,
+      "word": "struts"
+    },
+    {
+      "time": 32.16,
+      "file": "assets/sfx/sparkle.wav",
+      "volume": 0.0502,
+      "name": "sparkle",
+      "line": 9,
+      "word": "perfect"
+    },
+    {
+      "time": 34.78,
+      "file": "assets/sfx/smug_chuckle.wav",
+      "volume": 0.071,
+      "name": "smug_chuckle",
+      "line": 10,
+      "word": "melt"
+    },
+    {
+      "time": 37.38,
+      "file": "assets/sfx/steel_groan.wav",
+      "volume": 0.109,
+      "name": "steel_groan",
+      "line": 11,
+      "word": "groan"
+    },
+    {
+      "time": 38.82,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.0472,
+      "name": "cut_whoosh",
+      "line": 12,
+      "word": "hot"
+    },
+    {
+      "time": 39.58,
+      "file": "assets/sfx/metal_hum.wav",
+      "volume": 0.0592,
+      "name": "metal_hum",
+      "line": 12,
+      "word": "grows"
+    },
+    {
+      "time": 41.18,
+      "file": "assets/sfx/rock_crack.wav",
+      "volume": 0.0653,
+      "name": "rock_crack",
+      "line": 12,
+      "word": "nowhere"
+    },
+    {
+      "time": 43.14,
+      "file": "assets/sfx/tick.wav",
+      "volume": 0.0729,
+      "name": "tick",
+      "line": 13,
+      "word": "degree"
+    },
+    {
+      "time": 43.06,
+      "file": "assets/sfx/riser.wav",
+      "volume": 0.0736,
+      "name": "riser",
+      "line": 13,
+      "word": "roller"
+    },
+    {
+      "time": 44.2,
+      "file": "assets/sfx/sub_drop.wav",
+      "volume": 0.1196,
+      "name": "sub_drop",
+      "line": 13,
+      "word": "coaster"
+    },
+    {
+      "time": 44.2,
+      "file": "assets/sfx/crash.wav",
+      "volume": 0.0673,
+      "name": "crash",
+      "line": 13,
+      "word": "coaster"
+    },
+    {
+      "time": 45.66,
+      "file": "assets/sfx/cut_whoosh.wav",
+      "volume": 0.0524,
+      "name": "cut_whoosh",
+      "line": 14,
+      "word": "gap"
+    },
+    {
+      "time": 46.42,
+      "file": "assets/sfx/squish.wav",
+      "volume": 0.05,
+      "name": "squish",
+      "line": 14,
+      "word": "squeezes"
+    },
+    {
+      "time": 49.14,
+      "file": "assets/sfx/bell_ding.wav",
+      "volume": 0.0626,
+      "name": "bell_ding",
+      "line": 14,
+      "word": "flat"
+    },
+    {
+      "time": 50.76,
+      "file": "assets/sfx/cart_bump.wav",
+      "volume": 0.0935,
+      "name": "cart_bump",
+      "line": 15,
+      "word": "bump"
+    },
+    {
+      "time": 51.76,
+      "file": "assets/sfx/car_horn.wav",
+      "volume": 0.0694,
+      "name": "car_horn",
+      "line": 15,
+      "word": "car"
+    },
+    {
+      "time": 53.04,
+      "file": "assets/sfx/drop_whoosh.wav",
+      "volume": 0.0489,
+      "name": "drop_whoosh",
+      "line": 16,
+      "word": "top"
+    },
+    {
+      "time": 55.8,
+      "file": "assets/sfx/q_pop.wav",
+      "volume": 0.0402,
+      "name": "q_pop",
+      "line": 17,
+      "word": "okay"
+    },
+    {
+      "time": 58.41,
+      "file": "assets/sfx/squeak.wav",
+      "volume": 0.0882,
+      "name": "squeak",
+      "line": 17,
+      "word": "mouse"
+    }
+  ],
   "level_windows": [
     [
       0.0,
-      2.4
+      3.78
     ],
     [
-      2.51,
-      6.72
+      4.67,
+      9.5
     ],
     [
-      6.79,
-      8.4
+      10.19,
+      12.46
     ],
     [
-      8.45,
-      9.58
+      13.07,
+      14.8
     ],
     [
-      9.63,
-      10.94
+      15.49,
+      17.62
     ],
     [
-      11.29,
-      13.42
+      18.35,
+      21.08
     ],
     [
-      13.45,
-      14.76
+      21.87,
+      23.64
     ],
     [
-      14.89,
-      19.68
+      24.21,
+      29.46
     ],
     [
-      19.55,
-      21.84
+      29.77,
+      33.1
     ],
     [
-      21.91,
-      23.38
+      33.75,
+      35.36
     ],
     [
-      23.49,
-      25.3
-    ],
-    [
-      25.39,
-      28.02
-    ],
-    [
-      27.89,
-      30.34
-    ],
-    [
-      30.21,
-      33.82
-    ],
-    [
-      33.91,
-      35.64
-    ],
-    [
-      35.71,
+      36.07,
       38.4
     ],
     [
-      38.27,
-      39.9
+      38.51,
+      42.18
+    ],
+    [
+      42.57,
+      44.72
+    ],
+    [
+      45.43,
+      49.6
+    ],
+    [
+      50.23,
+      52.18
+    ],
+    [
+      52.85,
+      55.88
+    ],
+    [
+      55.75,
+      58.42
     ]
   ]
 }

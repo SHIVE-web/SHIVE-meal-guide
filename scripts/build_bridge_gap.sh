@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # Bridge Gap Short (expansion joints: "What happens when a bridge gets too hot?"), end to end
-#   -> outputs/bridge_gap_stickman.mp4 (1080x1920, 30 fps, -14 LUFS, ~40.7 s)
-#  voice: Kokoro TTS (offline, voice am_puck) of inputs/script.txt, one line at a time; the emotion tags become per-line
-#         pitch/speed beats in inputs/project.json (hook up, taunts +3-4 st, smug quote down, shocked lines up);
-#         every pause clamped to <= 0.18 s (max_gap). Kokoro model files: --model DIR (kokoro-v1.0.onnx + voices-v1.0.bin
-#         from github.com/thewh1teagle/kokoro-onnx releases, model-files-v1.0)
+#   -> outputs/bridge_gap_stickman.mp4 (1080x1920, 30 fps, -14 LUFS, 1:00)
+#  voice: the user's own voiceover (Fish Audio), cut from their screen recording into inputs/voice.mp3 as recorded:
+#         no pitch shifts, no speed change, natural pauses kept (trim_keep 1.0, no max_gap), 1.6 s hold after the last word
+#         USAGE: scripts/build_bridge_gap.sh [recording.mp4]   (with a recording it re-cuts inputs/voice.mp3 from it)
 #  sfx:   make_ricks_audio.py bridge (crowd laugh, cart bump, steel groan, saw, roadster horn) + the stock library
 #  music: make_ricks_audio.py music: drone + 100 bpm pulse + a plucked comedy bounce (music_comedy), ducked to -22 dB
 #         under the voice (music_duck_depth), swelling into the heatwave and the coaster, hard stop on "mouse"
@@ -15,11 +14,10 @@
 #         bridge B that groans and buckles, the town street, cafe, chicken coop, thermometer sign, angry sun)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-KOKORO=${KOKORO:?set KOKORO to the folder holding kokoro-v1.0.onnx and voices-v1.0.bin}
 for t in cliff_side aerial_grass_rock cobblestone_floor_01 brick_wall_001; do python3 scripts/polyhaven.py tex $t 1k; done
 python3 scripts/polyhaven.py hdri sunflowers_puresky 1k
 python3 scripts/blender_prop.py roadster
-python3 scripts/make_kokoro_voice.py --model "$KOKORO"
+if [ -n "${1:-}" ]; then ffmpeg -v error -y -ss 2.25 -to 61.55 -i "$1" -vn -af afade=t=in:d=0.05 -c:a libmp3lame -q:a 0 inputs/voice.mp3; fi
 python3 scripts/make_ricks_audio.py bridge
 python3 scripts/build_audio.py
 python3 scripts/make_ricks_audio.py music
