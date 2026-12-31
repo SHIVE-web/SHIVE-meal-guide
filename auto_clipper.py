@@ -3,10 +3,11 @@
 
     python auto_clipper.py "PASTE_YOUTUBE_LINK_HERE"
 
-Gameplay on top, facecam on the bottom:
+Streamer (facecam) on top, gameplay below. Say where the facecam is in the original video:
 
     python auto_clipper.py "LINK" --facecam bottom-left
     python auto_clipper.py "LINK" --facecam 0.00,0.68,0.24,0.32   (x,y,width,height, 0 to 1)
+    python auto_clipper.py "LINK" --facecam bottom-left --facecam-below         (gameplay on top)
 
 Results go to output_clips/. Downloads and transcripts are kept in clipper_work/,
 so running again on the same video is much faster.
@@ -501,7 +502,7 @@ def join_parts(source, parts, kind):
     return text + f"{joined}concat=n={n}:v={int(kind == 'v')}:a={int(kind == 'a')}[cut{kind}]"
 
 
-def video_filter(parts, facecam, fps):
+def video_filter(parts, facecam, below, fps):
     text = join_parts(f"[0:v:0]fps={fps},", parts, "v") + ";"
     tail = "ass=clip.ass,format=yuv420p[v]"
     if not facecam:
@@ -509,7 +510,7 @@ def video_filter(parts, facecam, fps):
     x, y, w, h = facecam
     return (f"{text}[cutv]split[a][b];[a]{fill(WIDTH, GAME_HEIGHT)}[game];"
             f"[b]crop=iw*{w}:ih*{h}:iw*{x}:ih*{y},{fill(WIDTH, HEIGHT - GAME_HEIGHT)}[face];"
-            f"[game][face]vstack,{tail}")
+            f"{'[game][face]' if below else '[face][game]'}vstack,{tail}")
 
 
 def audio_filter(seek, parts):
@@ -529,19 +530,19 @@ def audio_filter(seek, parts):
     return f"{chain}{target},aresample=48000[a]"
 
 
-def render(video, clip, words, target, facecam, font, fps):
+def render(video, clip, words, target, facecam, below, font, fps):
     parts = kept_parts(clip, fps)
     seek = ["-ss", f"{clip['start']:.3f}", "-t", f"{clip['end'] - clip['start']:.3f}", "-i", str(video.resolve())]
     spoken = [{"text": w["text"], "start": new_time(w["start"], clip, parts), "end": new_time(w["end"], clip, parts)}
               for w in words[clip["i"]:clip["j"] + 1]]
-    # In the facecam layout the captions sit on the seam, so they don't cover the face.
-    y = GAME_HEIGHT if facecam else 1400
+    # With the facecam at the bottom, captions sit on the seam so they don't cover the face.
+    y = GAME_HEIGHT if facecam and below else 1400
     with tempfile.TemporaryDirectory() as tmp:
         write_captions(Path(tmp) / "clip.ass", spoken, sum(b - a for a, b in parts), font, y)
         # Running inside tmp lets the filter use a plain file name (Windows paths break it).
         result = subprocess.run(
             ["ffmpeg", "-v", "error", "-y", *seek,
-             "-filter_complex", video_filter(parts, facecam, fps) + ";" + audio_filter(seek, parts),
+             "-filter_complex", video_filter(parts, facecam, below, fps) + ";" + audio_filter(seek, parts),
              "-map", "[v]", "-map", "[a]",
              "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-profile:v", "high",
              "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "out.mp4"],
@@ -641,7 +642,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("url", help="YouTube link, or a video file on this computer")
     parser.add_argument("--facecam", type=facecam_box, metavar="WHERE",
-                        help="put the facecam under the gameplay: a corner such as bottom-left, or x,y,w,h")
+                        help="put the facecam above the gameplay: a corner such as bottom-left, or x,y,w,h")
+    parser.add_argument("--facecam-below", action="store_true",
+                        help="with --facecam: gameplay on top and the facecam at the bottom")
     parser.add_argument("--model", default="small",
                         help="Whisper model: tiny, base, small (default), medium, large-v3")
     parser.add_argument("--language", help="spoken language, such as en (default: detect)")
@@ -682,7 +685,7 @@ def main():
         target = output / f"clip_{number}.mp4"
         print(f"  {target}: {stamp(clip['start'])} to {stamp(clip['end'])} "
               f"({sum(b - a for a, b in kept_parts(clip, fps)):.0f}s after cutting dead air)", flush=True)
-        render(video, clip, words, target, args.facecam, args.font, fps)
+        render(video, clip, words, target, args.facecam, args.facecam_below, args.font, fps)
     write_posts(output / "captions.txt", clips, words, title)
 
     step(f"Done: {len(clips)} clips and captions.txt are in {output.resolve()}")
