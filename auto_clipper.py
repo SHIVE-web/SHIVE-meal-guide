@@ -71,7 +71,8 @@ CURSE = re.compile(r"^(\w*fuck\w*|\w*shit\w*|bitch\w*|asshole\w*|ass|dick\w*|cun
                    r"damn\w*|goddamn\w*|pussy|cock|whore\w*|slut\w*|nigg\w*|fag\w*|retard\w*|"
                    r"wtf|stfu)$")
 BRANDS = re.compile(r"\b(stake|rain\s?bet|kalshi|polymarket|gamdom|roobet|casino|gambl\w*|"
-                    r"gta(?:\s?(?:5|v|five))?|grand theft auto|los santos)\b", re.I)
+                    # "GTA" alone is flagged because it could mean GTA 5. GTA 6 is not.
+                    r"(?:gta|grand theft auto)(?!\s?(?:6|vi|six)\b)(?:\s?(?:5|v|five))?|los santos)\b", re.I)
 
 WEAK_OPENERS = set("and but because or which that than then also with of to for".split())
 INTRO_TALK = re.compile(r"\b(welcome back|what's up guys|subscribe|like button|sponsor\w*|"
@@ -604,11 +605,11 @@ def write_posts(path, clips, words, video_title):
         if cursing:
             out.append(f"!! CURSING HEARD: {', '.join(cursing)}")
         if brands:
-            out.append(f"!! POSSIBLE BANNED BRAND OR GTA MENTION: {', '.join(brands)}")
+            out.append(f"!! POSSIBLE BANNED BRAND OR GTA 5 MENTION: {', '.join(brands)}")
         if cursing or brands:
             out.append("")
     if BRANDS.search(video_title):
-        out += [f"!! THE VIDEO'S TITLE MENTIONS A BANNED BRAND OR GTA: {video_title}", ""]
+        out += [f"!! THE VIDEO'S TITLE MAY MENTION A BANNED BRAND OR GTA 5: {video_title}", ""]
     out += ["===== CHECK EVERY CLIP BEFORE POSTING =====",
             "[ ] No cursing (listen to the whole clip)",
             "[ ] No external logos on screen (Stake, Rainbet, Kalshi or similar)",
