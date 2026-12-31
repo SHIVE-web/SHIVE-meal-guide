@@ -1,0 +1,5 @@
+# auto_clipper.py working files and results
+clipper_work/
+output_clips/
+__pycache__/
+.venv/
