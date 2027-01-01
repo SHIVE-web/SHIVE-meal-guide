@@ -1,0 +1,1 @@
+faster-whisper>=1.2   # optional: times the captions to the voice automatically

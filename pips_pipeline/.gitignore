@@ -1,0 +1,4 @@
+raw_footage/*
+audio/*
+output/*
+!.gitkeep
