@@ -285,6 +285,50 @@ footer :focus-visible{outline-color:var(--yellow);box-shadow:none}
     .combo .in .flow b::after{animation:spark .4s var(--ease) calc(.75s + var(--n)*110ms)}
   }
 }
+
+/* ---------- Language switcher ---------- */
+.lang{display:flex;align-items:center;flex:none}
+.lang>span{display:none}
+.seg{display:flex;border:1.5px solid #7b858e;border-radius:8px;overflow:hidden;background:#fff}
+.seg button{min-width:44px;min-height:44px;padding:0 9px;border:0;background:none;font-weight:600;font-size:.95rem;cursor:pointer}
+.seg button+button{border-left:1.5px solid #7b858e}
+.seg button:hover{background:var(--wash)}
+.seg [aria-pressed=true]{background:var(--yellow)}
+.seg button:focus-visible{outline-offset:-4px;box-shadow:none}
+@media(forced-colors:active){.seg [aria-pressed=true]{text-decoration:underline;text-decoration-thickness:3px}}
+/* Between 1021 and 1239px the bar has no room for links and switcher together, so the menu button takes over */
+@media(min-width:1021px) and (max-width:1239px){
+  #menu{display:grid}
+  .js nav{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 14px 24px #1f262d1f}
+  .js nav.open{display:block}
+  nav ul{display:block;padding:8px 20px 16px}
+  nav a{min-height:52px;padding:0 4px;border-bottom:1px solid var(--line);border-radius:0;font-size:1.1rem}
+}
+/* Small screens: a strip above the bar that scrolls away, so Call and WhatsApp keep their room */
+@media(max-width:760px){
+  header{top:-52px;background:linear-gradient(var(--wash) 52px,#fff 0)}
+  header:has(.seg :focus-visible){top:0}
+  .bar{padding-top:52px;min-height:120px}
+  .lang{position:absolute;inset:0 0 auto;height:52px;padding-inline:20px;justify-content:space-between}
+  .lang>span{display:block;font-size:.95rem;color:var(--soft)}
+  .seg button{min-width:56px}
+}
+/* Tamil: Barlow has no Tamil letters, so the device's Tamil font fills in; taller letters need more line height */
+html:lang(ta){--head:"Barlow Semi Condensed","Noto Sans Tamil","Tamil Sangam MN","Nirmala UI",Latha,sans-serif;--body:"Barlow","Noto Sans Tamil","Tamil Sangam MN","Nirmala UI",Latha,sans-serif}
+html:lang(ta) :is(h1,h2,h3,.urgent strong,.zones strong){line-height:1.28}
+html:lang(ta) h1{font-size:clamp(1.8rem,3.5vw,2.6rem)}
+html:lang(ta) h2{font-size:clamp(1.55rem,2.8vw,2.1rem)}
+html:lang(ta) h3{font-size:1.25rem}
+html:lang(ta) .btn{font-size:.96rem;line-height:1.4}
+html:lang(ta) :is(h1,h2,h3,p,li,.btn){overflow-wrap:break-word}
+html:lang(ta) header .nm{white-space:nowrap}
+@media(min-width:1240px){html:lang(ta) nav a{font-size:.9rem;padding:0 8px;white-space:nowrap}}
+@media(max-width:560px){
+  html:lang(ta) .reach a{font-size:.84rem;padding:0 8px}
+  html:lang(ta) .tag{font-size:.8rem;padding:0 7px}
+}
+@media(max-width:560px){.brand .nm .lo{display:none}}
+@media(max-width:340px){.flow b{width:34px}.reach a{min-width:46px;justify-content:center;padding:0 7px;font-size:.84rem}header .wrap{width:calc(100% - 24px)}html:lang(ta) header .nm{display:none}html:lang(ta) .tag{font-size:.74rem;padding:0 4px}}
 @keyframes hex{from{opacity:0;transform:scale(.4) rotate(-60deg)}}
 @keyframes bolt{from{opacity:0;transform:translate(18%,-70%)}}
 @keyframes ltr{from{opacity:0;transform:scale(1.7)}}
@@ -393,6 +437,14 @@ footer :focus-visible{outline-color:var(--yellow);box-shadow:none}
         <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
+    <div class="lang" role="group" aria-labelledby="l-lang">
+      <span id="l-lang">Language</span>
+      <div class="seg" translate="no">
+        <button type="button" data-lang="en" aria-pressed="true">EN<span class="sr" lang="en"> English</span></button>
+        <button type="button" data-lang="ms" aria-pressed="false">BM<span class="sr" lang="ms"> Bahasa Melayu</span></button>
+        <button type="button" data-lang="ta" aria-pressed="false">TA<span class="sr" lang="ta"> தமிழ்</span></button>
+      </div>
+    </div>
     <div class="reach">
       <a href="tel:+601133947020"><svg class="ic" aria-hidden="true"><use href="#i-call"/></svg>Call</a>
       <a href="https://wa.me/601133947020" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp</a>
@@ -531,7 +583,7 @@ footer :focus-visible{outline-color:var(--yellow);box-shadow:none}
         <li><strong>Klang</strong>Homes and shops across the Klang area</li>
         <li><strong>Surrounding Selangor areas</strong>Send your taman name and Raja will confirm whether it is covered</li>
       </ul>
-      <p class="note"><a href="https://wa.me/601133947020?text=Hi%20Raja%2C%20do%20you%20cover%20my%20area%3F%20I%27m%20in%3A%20" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--ink);font-size:1.06rem">Ask if your area is covered</a></p>
+      <p class="note"><a href="https://wa.me/601133947020?text=Hi%20Raja%2C%20do%20you%20cover%20my%20area%3F%20I%27m%20in%3A%20" target="_blank" rel="noopener" id="ask" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--ink);font-size:1.06rem">Ask if your area is covered</a></p>
     </div>
     <svg class="rings" viewBox="0 0 520 430" role="img" aria-label="Diagram of coverage: Kapar at the centre, then Klang, then surrounding Selangor areas. Not to scale.">
       <ellipse cx="260" cy="215" rx="256" ry="211" fill="#ffe9a8"/><ellipse cx="260" cy="243" rx="182" ry="150" fill="#ffd558"/><ellipse cx="260" cy="275" rx="106" ry="88" fill="#ffc20e"/>
@@ -614,10 +666,220 @@ footer :focus-visible{outline-color:var(--yellow);box-shadow:none}
 </footer>
 
 <script>
+/* Translations: [English as written in the page, Bahasa Melayu, Tamil].
+   Changing an English text in the page means changing it here too, or it stays English in BM and TA. */
+const WORDS=[
+['Cahaya Maju Generasi Enterprise | Plumbing, Wiring, Aircond & Renovation in Kapar & Klang','Cahaya Maju Generasi Enterprise | Paip, Pendawaian, Aircond & Ubah Suai di Kapar & Klang','Cahaya Maju Generasi Enterprise | Kapar & Klang பகுதியில் குழாய், வயரிங், ஏர்கான், சீரமைப்பு'],
+/* Header */
+['Language','Bahasa','மொழி'],
+['Skip to content','Terus ke kandungan','உள்ளடக்கத்திற்குச் செல்க'],
+['Cahaya Maju Generasi Enterprise, top of page','Cahaya Maju Generasi Enterprise, ke atas halaman','Cahaya Maju Generasi Enterprise, பக்கத்தின் மேற்பகுதி'],
+['Main','Utama','முதன்மை'],
+['Menu','Menu','மெனு'],
+['Services','Servis','சேவைகள்'],
+['Multi-job packages','Pakej gabungan','கூட்டுத் தொகுப்புகள்'],
+['Service area','Kawasan servis','சேவைப் பகுதி'],
+['Contact','Hubungi','தொடர்பு'],
+['Call','Telefon','அழைக்க'],
+/* Hero */
+['SSM registered: SA0458219-P','Berdaftar dengan SSM: SA0458219-P','SSM பதிவு பெற்றது: SA0458219-P'],
+['Plumbing, wiring, aircond and renovation in Kapar & Klang','Paip, pendawaian, aircond dan ubah suai di Kapar & Klang','Kapar & Klang பகுதியில் குழாய், வயரிங், ஏர்கான், சீரமைப்பு வேலைகள்'],
+['Reliable 4-in-1 maintenance for homes and shops, from one contractor. Send Raja a photo of the problem, or the whole list.','Penyelenggaraan 4-dalam-1 yang boleh diharap untuk rumah dan kedai, daripada satu kontraktor. Hantar gambar masalah atau senarai penuh kepada Raja.','வீடுகளுக்கும் கடைகளுக்கும் நம்பகமான 4-in-1 பராமரிப்பு, ஒரே ஒப்பந்ததாரரிடம். பிரச்சனையின் படத்தையோ முழுப் பட்டியலையோ Raja-வுக்கு அனுப்புங்கள்.'],
+['WhatsApp for a quote','WhatsApp untuk sebut harga','WhatsApp-இல் விலை கேளுங்கள்'],
+['Call 011-3394 7020','Telefon 011-3394 7020','அழைக்க 011-3394 7020'],
+['Talk directly to Raja,','Berurusan terus dengan Raja,','Raja-விடம் நேரடியாகப் பேசுங்கள்,'],
+['from first message to finished job','dari mesej pertama hingga kerja siap','முதல் செய்தியிலிருந்து வேலை முடியும் வரை'],
+['Transparent inspection','Pemeriksaan telus','வெளிப்படையான ஆய்வு,'],
+['before the price is confirmed','sebelum harga disahkan','விலை உறுதியாகும் முன்'],
+['Several jobs, one quote,','Banyak kerja, satu sebut harga,','பல வேலைகள், ஒரே விலைப்புள்ளி,'],
+['bundled from a single visit','digabungkan dalam satu lawatan','ஒரே வருகையில் தொகுக்கப்படும்'],
+['Cutaway drawing of a house: an aircond room and a wiring room upstairs, plumbing and renovation downstairs','Lukisan keratan rumah: bilik aircond dan bilik pendawaian di tingkat atas, paip dan ubah suai di tingkat bawah','வீட்டின் உட்தோற்ற வரைபடம்: மாடியில் ஏர்கான் அறையும் வயரிங் அறையும், கீழே குழாய் வேலையும் சீரமைப்பும்'],
+['Aircond','Aircond','ஏர்கான்'],
+['Wiring','Pendawaian','வயரிங்'],
+['Plumbing','Paip','குழாய் வேலை'],
+['Renovation','Ubah suai','சீரமைப்பு'],
+/* Urgent */
+['Urgent jobs','Kerja kecemasan','அவசர வேலைகள்'],
+['Burst pipe, no power or a burning smell?','Paip pecah, tiada elektrik atau bau hangit?','குழாய் வெடித்ததா, மின்சாரம் இல்லையா, எரியும் வாசனையா?'],
+['Shut off the main water valve or main switch if it is safe to reach, then phone. A call is faster than a message.','Tutup injap air utama atau suis utama jika selamat untuk dicapai, kemudian telefon. Panggilan lebih cepat daripada mesej.','பாதுகாப்பாக அணுக முடிந்தால் பிரதான நீர் வால்வை அல்லது பிரதான மின் சுவிட்சை அடைத்துவிட்டு, உடனே அழையுங்கள். செய்தியை விட அழைப்பு விரைவானது.'],
+['Call Raja now','Telefon Raja sekarang','Raja-வை இப்போதே அழையுங்கள்'],
+/* Services */
+['What needs fixing?','Apa yang perlu dibaiki?','எதைச் சரிசெய்ய வேண்டும்?'],
+['Pick a job and it will be ticked for you in the quote form. You can add more before sending.','Pilih kerja dan ia akan ditandakan dalam borang sebut harga. Anda boleh tambah lagi sebelum menghantar.','ஒரு வேலையைத் தேர்ந்தெடுங்கள்; அது விலைப்புள்ளிப் படிவத்தில் குறிக்கப்படும். அனுப்பும் முன் மேலும் சேர்க்கலாம்.'],
+['Leaks, blockages and worn fittings.','Bocor, tersumbat dan kelengkapan usang.','கசிவு, அடைப்பு, தேய்ந்த பொருத்திகள்.'],
+['Pipe leaks','Paip bocor','குழாய்க் கசிவு'],
+['Tap and fixture replacement','Tukar kepala paip dan kelengkapan','குழாய் மற்றும் பொருத்திகள் மாற்றுதல்'],
+['Slow or blocked drainage','Saliran perlahan atau tersumbat','மெதுவான அல்லது அடைபட்ட வடிகால்'],
+['Water heater and tank checks','Pemeriksaan pemanas air dan tangki','வாட்டர் ஹீட்டர், தண்ணீர்த் தொட்டி சோதனை'],
+['Request quote for this job','Minta sebut harga kerja ini','இந்த வேலைக்கு விலை கேளுங்கள்'],
+[': Plumbing',': Paip',': குழாய் வேலை'],
+['Trips, dead points and new fittings.','Elektrik trip, soket mati dan pemasangan baharu.','மின் ட்ரிப், வேலை செய்யாத பிளக், புதிய பொருத்தல்.'],
+['DB box checks','Pemeriksaan kotak DB','DB பெட்டி சோதனை'],
+['Socket and switch installation','Pemasangan soket dan suis','சாக்கெட், சுவிட்ச் பொருத்துதல்'],
+['Lighting','Lampu','விளக்குகள்'],
+['Fault troubleshooting','Mengesan dan membaiki kerosakan','மின் கோளாறு கண்டறிதல்'],
+[': Wiring',': Pendawaian',': வயரிங்'],
+['Aircond fixing','Baiki aircond','ஏர்கான் பழுது'],
+['Aircond Fixing','Baiki aircond','ஏர்கான் பழுது'],
+['Not cold, dripping or due for a wash.','Tidak sejuk, menitis atau perlu dicuci.','குளிரவில்லை, நீர் சொட்டுகிறது, கழுவ வேண்டும்.'],
+['Servicing and checkups','Servis dan pemeriksaan','சர்வீஸ் மற்றும் சோதனை'],
+['Chemical wash','Cucian kimia','கெமிக்கல் வாஷ்'],
+['Gas top-up enquiries','Pertanyaan tambah gas','கேஸ் நிரப்புதல் விசாரணை'],
+['Repairs and installation','Pembaikan dan pemasangan','பழுதுபார்ப்பு மற்றும் பொருத்துதல்'],
+[': Aircond fixing',': Baiki aircond',': ஏர்கான் பழுது'],
+['From small repairs to added space.','Dari pembaikan kecil hingga tambah ruang.','சிறு பழுது முதல் கூடுதல் இடம் வரை.'],
+['Minor repairs and partitions','Pembaikan kecil dan dinding sekatan','சிறு பழுதுகள், தடுப்புச் சுவர்கள்'],
+['Tiling and masonry','Jubin dan kerja batu','டைல்ஸ் மற்றும் கொத்து வேலை'],
+['Kitchen and bathroom upgrades','Naik taraf dapur dan bilik air','சமையலறை, குளியலறை மேம்பாடு'],
+['Extensions','Sambungan bangunan','கட்டட விரிவாக்கம்'],
+[': Renovation',': Ubah suai',': சீரமைப்பு'],
+/* Packages */
+['Two, three or all four jobs in one site visit','Dua, tiga atau keempat-empat kerja dalam satu lawatan','இரண்டு, மூன்று அல்லது நான்கு வேலைகளும் ஒரே வருகையில்'],
+['Combine the work and you explain it once, wait in for one inspection, and have one person putting the jobs in the right order. No chasing separate contractors.','Gabungkan kerja: terangkan sekali, tunggu satu pemeriksaan sahaja, dan seorang yang menyusun turutan kerja. Tidak perlu mengejar kontraktor berasingan.','வேலைகளைச் சேர்த்துச் செய்தால், ஒரு முறை விளக்கினால் போதும், ஒரே ஆய்வுக்குக் காத்திருந்தால் போதும், வேலைகளை ஒருவரே சரியான வரிசையில் அமைப்பார். தனித்தனி ஒப்பந்ததாரர்களைத் தேடி அலைய வேண்டாம்.'],
+['Wiring + aircond','Pendawaian + aircond','வயரிங் + ஏர்கான்'],
+['Check the power point and DB box in the same visit as the new or faulty unit.','Periksa punca kuasa dan kotak DB dalam lawatan yang sama dengan unit baharu atau rosak.','புதிய அல்லது பழுதான ஏர்கானைப் பார்க்கும் அதே வருகையில் மின் இணைப்பையும் DB பெட்டியையும் சோதிக்கலாம்.'],
+['Quote these 2','Sebut harga 2 kerja','2 வேலைக்கும் விலை'],
+[': wiring and aircond',': pendawaian dan aircond',': வயரிங் மற்றும் ஏர்கான்'],
+['Plumbing + renovation','Paip + ubah suai','குழாய் + சீரமைப்பு'],
+['Sort out pipes and drainage before new tiles cover them.','Selesaikan paip dan saliran sebelum ditutup jubin baharu.','புதிய டைல்ஸ் மூடும் முன் குழாய்களையும் வடிகாலையும் சரிசெய்யுங்கள்.'],
+[': plumbing and renovation',': paip dan ubah suai',': குழாய் மற்றும் சீரமைப்பு'],
+['Plumbing + wiring + renovation','Paip + pendawaian + ubah suai','குழாய் + வயரிங் + சீரமைப்பு'],
+['For a kitchen or bathroom upgrade: water points, sockets and lighting planned with the finishes.','Untuk naik taraf dapur atau bilik air: punca air, soket dan lampu dirancang bersama kemasan.','சமையலறை அல்லது குளியலறை மேம்பாட்டுக்கு: நீர் இணைப்பு, சாக்கெட், விளக்குகள் அனைத்தும் இறுதி வடிவமைப்புடன் சேர்த்துத் திட்டமிடப்படும்.'],
+['Quote these 3','Sebut harga 3 kerja','3 வேலைக்கும் விலை'],
+[': plumbing, wiring and renovation',': paip, pendawaian dan ubah suai',': குழாய், வயரிங் மற்றும் சீரமைப்பு'],
+['All four','Keempat-empat kerja','நான்கு வேலைகளும்'],
+['For moving in, refreshing a rental or opening a shop: one walk-through, one list.','Untuk pindah masuk, menyegarkan rumah sewa atau membuka kedai: satu lawatan, satu senarai.','புது வீடு குடிபுகுதல், வாடகை வீட்டைப் புதுப்பித்தல் அல்லது கடை திறப்புக்கு: ஒரே பார்வை, ஒரே பட்டியல்.'],
+['Quote all 4','Sebut harga 4 kerja','4 வேலைக்கும் விலை'],
+['jobs','',''],
+['Before Raja’s visit','Sebelum lawatan Raja','Raja வருவதற்கு முன்'],
+['Tick these off so the inspection covers everything.','Tandakan senarai ini supaya pemeriksaan meliputi semuanya.','ஆய்வில் எதுவும் விடுபடாமல் இருக்க இவற்றைக் குறித்துக்கொள்ளுங்கள்.'],
+['List every job, room by room','Senaraikan setiap kerja, bilik demi bilik','ஒவ்வோர் அறையிலும் உள்ள வேலைகளைப் பட்டியலிடுங்கள்'],
+['Take photos or a short video of each problem','Ambil gambar atau video pendek setiap masalah','ஒவ்வொரு பிரச்சனையையும் படம் அல்லது சிறு வீடியோ எடுங்கள்'],
+['Find the DB box, main water valve and water tank','Kenal pasti kotak DB, injap air utama dan tangki air','DB பெட்டி, பிரதான நீர் வால்வு, தண்ணீர்த் தொட்டி எங்குள்ளன எனப் பாருங்கள்'],
+['Note the aircond brand, horsepower and last service','Catat jenama aircond, kuasa kuda dan servis terakhir','ஏர்கான் பிராண்ட், குதிரைத்திறன், கடைசி சர்வீஸ் தேதியைக் குறித்துக்கொள்ளுங்கள்'],
+['Clear the space around the work area','Kosongkan ruang di sekitar tempat kerja','வேலை நடக்கும் இடத்தைச் சுற்றிக் காலி செய்யுங்கள்'],
+['Check parking, access and permitted work hours with your guardhouse or landlord','Semak tempat letak kereta, akses dan waktu kerja yang dibenarkan dengan pondok pengawal atau tuan rumah','வாகன நிறுத்தம், நுழைவு, அனுமதிக்கப்பட்ட வேலை நேரம் பற்றிப் பாதுகாவலர் அல்லது வீட்டு உரிமையாளரிடம் கேளுங்கள்'],
+/* Steps */
+['How it works','Cara ia berfungsi','எப்படிச் செயல்படுகிறது'],
+['Send details or photos','Hantar butiran atau gambar','விவரங்கள் அல்லது படங்களை அனுப்புங்கள்'],
+['WhatsApp Raja what is wrong, where you are and when suits you.','WhatsApp Raja tentang masalah, lokasi dan masa yang sesuai.','என்ன பிரச்சனை, எங்கே இருக்கிறீர்கள், எப்போது வசதி என Raja-வுக்கு WhatsApp செய்யுங்கள்.'],
+['On-site inspection and quote','Pemeriksaan di tapak dan sebut harga','நேரடி ஆய்வு, விலைப்புள்ளி'],
+['Raja looks at the job in person, then gives you the price.','Raja melihat sendiri kerja itu, kemudian memberi harga.','Raja நேரில் வந்து பார்த்த பிறகு விலையைச் சொல்வார்.'],
+['Work completed','Kerja disiapkan','வேலை முடிப்பு'],
+['Agree the quote, set the time, and the work gets done.','Setuju dengan sebut harga, tetapkan masa, dan kerja disiapkan.','விலையை ஏற்று, நேரத்தை முடிவு செய்யுங்கள்; வேலை முடிக்கப்படும்.'],
+/* Area */
+['Local coverage: Kapar, Klang and nearby Selangor','Liputan tempatan: Kapar, Klang dan Selangor berhampiran','உள்ளூர் சேவை: Kapar, Klang மற்றும் அருகிலுள்ள Selangor'],
+['Home base, at Taman Sungai Kapar Indah','Pangkalan kami, di Taman Sungai Kapar Indah','எங்கள் இருப்பிடம், Taman Sungai Kapar Indah'],
+['Homes and shops across the Klang area','Rumah dan kedai di seluruh kawasan Klang','Klang பகுதி முழுவதும் உள்ள வீடுகள், கடைகள்'],
+['Surrounding Selangor areas','Kawasan sekitar Selangor','Selangor சுற்றுவட்டாரப் பகுதிகள்'],
+['Send your taman name and Raja will confirm whether it is covered','Hantar nama taman anda dan Raja akan sahkan sama ada ia dalam liputan','உங்கள் தாமான் பெயரை அனுப்புங்கள்; அங்கு சேவை உண்டா என Raja உறுதி செய்வார்'],
+['Ask if your area is covered','Tanya jika kawasan anda dalam liputan','உங்கள் பகுதிக்குச் சேவை உண்டா எனக் கேளுங்கள்'],
+['Hi Raja, do you cover my area? I\'m in: ','Hai Raja, adakah kawasan saya dalam liputan? Saya di: ','வணக்கம் Raja, என் பகுதிக்குச் சேவை உண்டா? நான் இருக்கும் இடம்: '],
+['Surrounding Selangor','Sekitar Selangor','Selangor சுற்றுவட்டாரம்'],
+['Diagram of coverage: Kapar at the centre, then Klang, then surrounding Selangor areas. Not to scale.','Rajah liputan: Kapar di tengah, kemudian Klang, kemudian kawasan sekitar Selangor. Bukan mengikut skala.','சேவைப் பகுதி வரைபடம்: நடுவில் Kapar, அடுத்து Klang, பின்னர் Selangor சுற்றுவட்டாரம். அளவுகோலின்படி அல்ல.'],
+/* Form */
+['Build your quote request','Bina permintaan sebut harga anda','உங்கள் விலைக் கோரிக்கையை உருவாக்குங்கள்'],
+['Fill this in and it opens as a ready-written WhatsApp message to Raja. Nothing is stored on this website.','Isi borang ini dan ia dibuka sebagai mesej WhatsApp siap ditulis kepada Raja. Butiran anda tidak disimpan di laman web ini.','இதை நிரப்பினால் Raja-வுக்கான WhatsApp செய்தி தயாராகத் திறக்கும். உங்கள் விவரங்கள் எதுவும் இந்த இணையதளத்தில் சேமிக்கப்படாது.'],
+['Jobs needed','Kerja yang diperlukan','தேவையான வேலைகள்'],
+['Name','Nama','பெயர்'],
+['Phone','Telefon','தொலைபேசி'],
+['Area or taman','Kawasan atau taman','பகுதி அல்லது தாமான்'],
+['Preferred timing','Masa pilihan','விருப்பமான நேரம்'],
+['Flexible','Fleksibel','எப்போது வேண்டுமானாலும்'],
+['Urgent, as soon as possible','Segera, secepat mungkin','அவசரம், முடிந்தவரை விரைவில்'],
+['Within this week','Dalam minggu ini','இந்த வாரத்திற்குள்'],
+['Next week or later','Minggu depan atau kemudian','அடுத்த வாரம் அல்லது பின்னர்'],
+['Weekday','Hari bekerja','வார நாள்'],
+['Weekend','Hujung minggu','வார இறுதி'],
+['Notes','Catatan','குறிப்புகள்'],
+['(optional)','(pilihan)','(விருப்பத்திற்குரியது)'],
+['What is wrong, which room, aircond brand, landed or shop lot. Add photos in WhatsApp after the message opens.','Apa masalahnya, bilik mana, jenama aircond, rumah bertanah atau lot kedai. Tambah gambar dalam WhatsApp selepas mesej dibuka.','என்ன பிரச்சனை, எந்த அறை, ஏர்கான் பிராண்ட், தரை வீடா அல்லது கடையா. செய்தி திறந்த பிறகு WhatsApp-இல் படங்களைச் சேர்க்கவும்.'],
+['Your message to Raja','Mesej anda kepada Raja','Raja-வுக்கான உங்கள் செய்தி'],
+['Send on WhatsApp','Hantar melalui WhatsApp','WhatsApp-இல் அனுப்புங்கள்'],
+['Copy summary','Salin ringkasan','சுருக்கத்தை நகலெடு'],
+['Final pricing requires a site inspection.','Harga akhir memerlukan pemeriksaan di tapak.','இறுதி விலைக்கு நேரடி ஆய்வு தேவை.'],
+['Anything discussed before that is an estimate.','Sebarang harga yang dibincangkan sebelum itu hanyalah anggaran.','அதற்கு முன் பேசப்படும் எந்த விலையும் மதிப்பீடு மட்டுமே.'],
+/* Form messages */
+['Tick at least one job.','Tandakan sekurang-kurangnya satu kerja.','குறைந்தது ஒரு வேலையையாவது தேர்ந்தெடுங்கள்.'],
+['Enter your name.','Masukkan nama anda.','உங்கள் பெயரை உள்ளிடுங்கள்.'],
+['Enter a phone number with area code, such as 012-345 6789.','Masukkan nombor telefon dengan kod kawasan, contohnya 012-345 6789.','பகுதிக் குறியீட்டுடன் தொலைபேசி எண்ணை உள்ளிடுங்கள், எ.கா. 012-345 6789.'],
+['Enter your area or taman.','Masukkan kawasan atau taman anda.','உங்கள் பகுதி அல்லது தாமான் பெயரை உள்ளிடுங்கள்.'],
+['Some details are missing. Check the fields marked in red.','Ada butiran yang belum lengkap. Semak ruangan bertanda merah.','சில விவரங்கள் விடுபட்டுள்ளன. சிவப்பில் குறிக்கப்பட்டவற்றைச் சரிபாருங்கள்.'],
+['Ticked for you: {0}.','Telah ditandakan: {0}.','உங்களுக்காகக் குறிக்கப்பட்டவை: {0}.'],
+['Press send in WhatsApp to finish. Did it not open?','Tekan hantar dalam WhatsApp untuk selesai. Tidak terbuka?','முடிக்க WhatsApp-இல் அனுப்பு என்பதை அழுத்துங்கள். திறக்கவில்லையா?'],
+['Your message is ready.','Mesej anda sudah siap.','உங்கள் செய்தி தயார்.'],
+['Open WhatsApp','Buka WhatsApp','WhatsApp-ஐத் திற'],
+['Summary copied. Paste it into any chat.','Ringkasan disalin. Tampal dalam mana-mana sembang.','சுருக்கம் நகலெடுக்கப்பட்டது. எந்த உரையாடலிலும் ஒட்டலாம்.'],
+['Phone number copied','Nombor telefon disalin','தொலைபேசி எண் நகலெடுக்கப்பட்டது'],
+['Address copied','Alamat disalin','முகவரி நகலெடுக்கப்பட்டது'],
+['Copying is blocked here. Select the message above and copy it.','Salinan disekat di sini. Pilih mesej di atas dan salin sendiri.','இங்கு நகலெடுக்க முடியவில்லை. மேலுள்ள செய்தியைத் தேர்ந்தெடுத்து நகலெடுங்கள்.'],
+['Copying is blocked here. Select the text and copy it.','Salinan disekat di sini. Pilih teks dan salin sendiri.','இங்கு நகலெடுக்க முடியவில்லை. உரையைத் தேர்ந்தெடுத்து நகலெடுங்கள்.'],
+/* WhatsApp message */
+['Hi Raja, I would like a quote.','Hai Raja, saya ingin mendapatkan sebut harga.','வணக்கம் Raja, எனக்கு விலைப்புள்ளி வேண்டும்.'],
+['Jobs','Kerja','வேலைகள்'],
+['({0} jobs, one visit)','({0} kerja, satu lawatan)','({0} வேலைகள், ஒரே வருகை)'],
+['Area','Kawasan','பகுதி'],
+['Timing','Masa','நேரம்'],
+['I understand the final price is confirmed after site inspection.','Saya faham harga akhir disahkan selepas pemeriksaan di tapak.','நேரடி ஆய்வுக்குப் பிறகே இறுதி விலை உறுதியாகும் என்பதைப் புரிந்துகொள்கிறேன்.'],
+/* Contact and footer */
+['Contact Raja','Hubungi Raja','Raja-வின் தொடர்பு விவரங்கள்'],
+['Phone and WhatsApp','Telefon dan WhatsApp','தொலைபேசி மற்றும் WhatsApp'],
+['Copy phone','Salin nombor','எண்ணை நகலெடு'],
+['Address','Alamat','முகவரி'],
+['Copy address','Salin alamat','முகவரியை நகலெடு'],
+['Open in Google Maps','Buka di Google Maps','Google Maps-இல் திற'],
+['The map loads from Google only when you ask, to save your data.','Peta dimuatkan dari Google hanya apabila diminta, untuk menjimatkan data anda.','உங்கள் டேட்டாவைச் சேமிக்க, நீங்கள் கேட்கும்போது மட்டுமே Google வரைபடம் திறக்கும்.'],
+['Show map here','Tunjuk peta di sini','வரைபடத்தை இங்கே காட்டு'],
+['Google map of Cahaya Maju Generasi Enterprise','Peta Google Cahaya Maju Generasi Enterprise','Cahaya Maju Generasi Enterprise Google வரைபடம்'],
+['SSM registration: SA0458219-P','Pendaftaran SSM: SA0458219-P','SSM பதிவு: SA0458219-P'],
+['Contact: Raja','Hubungi: Raja','தொடர்புக்கு: Raja'],
+['Photos, illustrations and packages shown are for information only until confirmed on-site. Scope, timing and final price are agreed after inspection.','Gambar, ilustrasi dan pakej yang ditunjukkan hanyalah untuk makluman sehingga disahkan di tapak. Skop, masa dan harga akhir dipersetujui selepas pemeriksaan.','காட்டப்பட்டுள்ள படங்கள், வரைபடங்கள், தொகுப்புகள் அனைத்தும் நேரில் உறுதி செய்யப்படும் வரை தகவலுக்காக மட்டுமே. வேலை அளவு, நேரம், இறுதி விலை ஆகியவை ஆய்வுக்குப் பிறகு முடிவு செய்யப்படும்.']
+];
+</script>
+
+<script>
 {
 const WA='601133947020';
 const $=id=>document.getElementById(id);
 const form=$('form'), state=$('state'), jobs=[...form.querySelectorAll('[name=job]')];
+
+/* Language */
+const LANGS={en:'en-MY',ms:'ms-MY',ta:'ta-MY'}, col={ms:1,ta:2};
+const book=new Map(WORDS.map(w=>[w[0],w]));
+let lang='en';
+try{const l=localStorage.getItem('cmg-lang');if(Object.hasOwn(LANGS,l))lang=l}catch{}
+/* t('text {0}', x): the text in the current language, or the English if there is no translation */
+const t=(en,...v)=>(book.get(en)?.[col[lang]??0]??en).replace(/\{(\d)\}/g,(_,i)=>v[i]);
+/* Every fixed text and label on the page, remembered in English */
+const fixed=[];
+for(const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);w.nextNode();){
+  const n=w.currentNode, en=n.data.replace(/\s+/g,' ').trim();
+  if(!book.has(en)||n.parentElement.closest('script,style,[translate=no]'))continue;
+  const [a]=n.data.match(/^\s*/), [z]=n.data.match(/\s*$/);
+  fixed.push(()=>{n.data=a+t(en)+z});
+}
+document.querySelectorAll('[aria-label]').forEach(el=>{const en=el.getAttribute('aria-label');fixed.push(()=>el.setAttribute('aria-label',t(en)))});
+const title=document.title; fixed.push(()=>{document.title=t(title)});
+fixed.push(()=>{$('ask').href=`https://wa.me/${WA}?text=`+encodeURIComponent(t("Hi Raja, do you cover my area? I'm in: "))});
+const langBtns=[...document.querySelectorAll('[data-lang]')];
+const paint=()=>{
+  document.documentElement.lang=LANGS[lang];
+  fixed.forEach(f=>f());
+  langBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+};
+langBtns.forEach(b=>b.addEventListener('click',()=>{
+  lang=b.dataset.lang;
+  try{localStorage.setItem('cmg-lang',lang)}catch{}
+  paint(); draw(); say(said);
+  Object.keys(rules).forEach(k=>{if($('e-'+k).textContent)check(k)});
+  $('copied').textContent=''; $('toast').classList.remove('on');
+  const f=document.querySelector('#map iframe'); if(f)f.title=t('Google map of Cahaya Maju Generasi Enterprise');
+}));
+paint();
+
+/* Form status line, kept as a function so it can be said again in another language */
+let said=null;
+const say=f=>{said=f;state.replaceChildren(...(f?[f()].flat():[]))};
 
 /* Menu */
 const nav=$('nav'), menu=$('menu');
@@ -652,8 +914,8 @@ if(!CSS.supports('animation-timeline: scroll()')){
   addEventListener('scroll',()=>{due||=requestAnimationFrame(set)},{passive:true});set();
 }
 let off;
-const toast=t=>{
-  const el=$('toast'); el.lastElementChild.textContent=t; el.classList.add('on');
+const toast=m=>{
+  const el=$('toast'); el.lastElementChild.textContent=m; el.classList.add('on');
   clearTimeout(off); off=setTimeout(()=>el.classList.remove('on'),2800);
 };
 /* Quote tiles pop one after another once they are on screen */
@@ -667,23 +929,23 @@ const pop=list=>{
 
 /* Message */
 const val=id=>$(id).value.trim();
-const picked=()=>jobs.filter(j=>j.checked).map(j=>j.value);
+const picked=()=>jobs.filter(j=>j.checked).map(j=>t(j.value));
 const build=()=>{
   const p=picked(), n=val('notes');
-  return ['Hi Raja, I would like a quote.','',
-    `*Jobs:* ${p.length?p.join(', '):'-'}${p.length>1?` (${p.length} jobs, one visit)`:''}`,
-    `*Name:* ${val('name')||'-'}`,`*Phone:* ${val('phone')||'-'}`,`*Area:* ${val('place')||'-'}`,
-    `*Timing:* ${$('when').value}`,...(n?[`*Notes:* ${n}`]:[]),'',
-    'I understand the final price is confirmed after site inspection.'].join('\n');
+  return [t('Hi Raja, I would like a quote.'),'',
+    `*${t('Jobs')}:* ${p.length?p.join(', '):'-'}${p.length>1?' '+t('({0} jobs, one visit)',p.length):''}`,
+    `*${t('Name')}:* ${val('name')||'-'}`,`*${t('Phone')}:* ${val('phone')||'-'}`,`*${t('Area')}:* ${val('place')||'-'}`,
+    `*${t('Timing')}:* ${$('when').value}`,...(n?[`*${t('Notes')}:* ${n}`]:[]),'',
+    t('I understand the final price is confirmed after site inspection.')].join('\n');
 };
 const draw=()=>{$('msg').textContent=build().replace(/^\*(.+?:)\*/gm,'$1')};
 
 /* Checks */
 const rules={
-  jobs:()=>picked().length?'':'Tick at least one job.',
-  name:()=>val('name')?'':'Enter your name.',
-  phone:()=>/^\+?[\d\s()-]+$/.test(val('phone'))&&/^\d{9,13}$/.test(val('phone').replace(/\D/g,''))?'':'Enter a phone number with area code, such as 012-345 6789.',
-  place:()=>val('place')?'':'Enter your area or taman.'
+  jobs:()=>picked().length?'':t('Tick at least one job.'),
+  name:()=>val('name')?'':t('Enter your name.'),
+  phone:()=>/^\+?[\d\s()-]+$/.test(val('phone'))&&/^\d{9,13}$/.test(val('phone').replace(/\D/g,''))?'':t('Enter a phone number with area code, such as 012-345 6789.'),
+  place:()=>val('place')?'':t('Enter your area or taman.')
 };
 const check=k=>{
   const m=rules[k](); $('e-'+k).textContent=m;
@@ -693,7 +955,7 @@ const check=k=>{
 const valid=()=>{
   const bad=Object.keys(rules).filter(k=>!check(k));
   if(!bad.length)return true;
-  state.textContent='Some details are missing. Check the fields marked in red.';
+  say(()=>t('Some details are missing. Check the fields marked in red.'));
   (bad[0]==='jobs'?jobs[0]:$(bad[0])).focus();
   return false;
 };
@@ -706,7 +968,7 @@ const cue=()=>{
 form.addEventListener('input',e=>{
   cue();
   if(e.target.name==='job'&&e.target.checked)play(e.target.parentElement,[{transform:'scale(.96)'},{transform:'scale(1)'}],{duration:350});
-  draw(); state.textContent='';
+  draw(); say(null);
   const k=e.target.name==='job'?'jobs':e.target.id;
   if(rules[k]&&$('e-'+k).textContent)check(k);
 });
@@ -714,13 +976,15 @@ form.addEventListener('input',e=>{
 form.addEventListener('submit',e=>{
   e.preventDefault();
   if(!valid())return;
-  const url=`https://wa.me/${WA}?text=${encodeURIComponent(build())}`;
-  const w=window.open(url,'_blank');
+  const url=()=>`https://wa.me/${WA}?text=${encodeURIComponent(build())}`;
+  const w=window.open(url(),'_blank');
   if(w)w.opener=null;
-  const a=document.createElement('a');
-  a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Open WhatsApp';
-  a.style.cssText='display:inline-flex;align-items:center;min-height:44px';
-  state.replaceChildren(w?'Press send in WhatsApp to finish. Did it not open? ':'Your message is ready. ',a);
+  say(()=>{
+    const a=document.createElement('a');
+    a.href=url();a.target='_blank';a.rel='noopener';a.textContent=t('Open WhatsApp');
+    a.style.cssText='display:inline-flex;align-items:center;min-height:44px';
+    return [t(w?'Press send in WhatsApp to finish. Did it not open?':'Your message is ready.')+' ',a];
+  });
 });
 
 /* Copy */
@@ -734,13 +998,13 @@ const copy=async t=>{
 };
 $('copy').onclick=async()=>{
   if(!valid())return;
-  if(await copy(build())){state.textContent='';toast('Summary copied. Paste it into any chat.')}
-  else state.textContent='Copying is blocked here. Select the message above and copy it.';
+  if(await copy(build())){say(null);toast(t('Summary copied. Paste it into any chat.'))}
+  else say(()=>t('Copying is blocked here. Select the message above and copy it.'));
 };
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
   const ok=await copy(b.dataset.copy);
-  $('copied').textContent=ok?'':'Copying is blocked here. Select the text and copy it.';
-  if(ok)toast(b.textContent==='Copy phone'?'Phone number copied':'Address copied');
+  $('copied').textContent=ok?'':t('Copying is blocked here. Select the text and copy it.');
+  if(ok)toast(t(b.dataset.copy.startsWith('011')?'Phone number copied':'Address copied'));
 });
 
 /* Service buttons tick the matching jobs; the link itself scrolls to the form */
@@ -748,14 +1012,14 @@ document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',(
   const now=b.dataset.pick.split(',').map(k=>$('j-'+k));
   now.forEach(j=>j.checked=true);
   check('jobs');draw();cue();pop(now);
-  state.textContent=`Ticked for you: ${picked().join(', ')}.`;
+  say(()=>t('Ticked for you: {0}.',picked().join(', ')));
   setTimeout(()=>$('h-form').focus({preventScroll:true}));
 }));
 
 /* Map */
 $('loadmap').onclick=()=>{
   const f=document.createElement('iframe');
-  f.title='Google map of Cahaya Maju Generasi Enterprise';
+  f.title=t('Google map of Cahaya Maju Generasi Enterprise');
   f.src='https://www.google.com/maps?output=embed&q='+encodeURIComponent('No. 7, Jalan Sungai Kapar Indah, Taman Sungai Kapar Indah 4C, 42200 Kapar, Selangor');
   f.referrerPolicy='no-referrer-when-downgrade';
   $('map').replaceChildren(f);
